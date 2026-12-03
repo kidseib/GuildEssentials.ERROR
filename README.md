@@ -1,5 +1,9 @@
 # GuildEssentials.ERROR
 
+[![CI](https://github.com/kidseib/GuildEssentials.ERROR/actions/workflows/ci.yml/badge.svg)](https://github.com/kidseib/GuildEssentials.ERROR/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/kidseib/GuildEssentials.ERROR?label=release)](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest)
+[![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 **One link. One installation. Three essentials. A curated set of optional extras.**
 
 GuildEssentials.ERROR is a free, open-source guild companion for **World of Warcraft: Forever**
@@ -149,6 +153,11 @@ automatically when the window has no drawing area, and `/ge simple` switches bac
 | `/ge scan` | Rescan installed addons |
 
 ## Installation
+
+**GitHub release:** download `GuildEssentialsERROR-<version>.zip` from the
+[latest release](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest), verify the
+`.sha256` next to it, and unzip it into `Interface/AddOns/` so you get
+`Interface/AddOns/GuildEssentialsERROR/`.
 
 **CurseForge app (recommended):** search for *GuildEssentials.ERROR*, click Install. The three
 essentials arrive with it.

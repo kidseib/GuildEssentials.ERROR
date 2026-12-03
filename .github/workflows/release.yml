@@ -36,16 +36,27 @@ jobs:
       - name: Verify checksum
         run: |
           cd dist
-          sha256sum -c GuildEssentialsERROR-1.0.0.zip.sha256
+          sha256sum -c ./*.zip.sha256
+
+      - name: Resolve version from tag
+        id: version
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          test -f "dist/GuildEssentialsERROR-$VERSION.zip" || {
+            echo "No archive built for $VERSION"; ls -l dist; exit 1; }
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          NOTES=$(awk '/^## \[1\.0\.0\]/{flag=1} flag' CHANGELOG.md)
+          NOTES=$(awk -v v="$VERSION" '$0 ~ "^## \\["v"\\]" {flag=1} flag' CHANGELOG.md)
           gh release create "$TAG" \
-            dist/GuildEssentialsERROR-1.0.0.zip \
-            dist/GuildEssentialsERROR-1.0.0.zip.sha256 \
-            --title "GuildEssentials.ERROR 1.0.0" \
-            --notes "$NOTES"
+            "dist/GuildEssentialsERROR-$VERSION.zip" \
+            "dist/GuildEssentialsERROR-$VERSION.zip.sha256" \
+            --title "GuildEssentials.ERROR $VERSION" \
+            --notes "${NOTES:-Release $VERSION}"
