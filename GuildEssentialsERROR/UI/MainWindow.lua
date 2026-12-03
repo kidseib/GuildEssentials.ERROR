@@ -48,7 +48,7 @@ function UI.UpdateHeader()
 
     local sharing
     if ns.Guild and not ns.Guild.IsHome() then
-        sharing = "readiness off - not your guild"
+        sharing = "readiness off - pinned to " .. ns.Guild.Describe()
     else
         sharing = ns.Store.GetSetting("share") and "sharing on" or "sharing off"
     end

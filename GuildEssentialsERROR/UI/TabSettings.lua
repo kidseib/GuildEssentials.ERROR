@@ -49,14 +49,14 @@ function Tab:Build(host)
 
     local lockRow = CreateFrame("Frame", nil, content)
     lockRow:SetHeight(24)
-    self.lockClaim = W.Button(lockRow, "Lock to this guild", 150, function()
-        local ok, message = ns.Guild.Claim()
+    self.lockClaim = W.Button(lockRow, "Pin to this guild", 140, function()
+        local ok, message = ns.Guild.Pin()
         ns.Util.print(message)
         if ok then Tab:Refresh() end
     end)
     self.lockClaim:SetPoint("LEFT", 0, 0)
-    self.lockUnlock = W.Button(lockRow, "Remove lock", 110, function()
-        local ok, message = ns.Guild.Clear()
+    self.lockUnlock = W.Button(lockRow, "Follow any guild", 130, function()
+        local ok, message = ns.Guild.Unpin()
         ns.Util.print(message)
         if ok then Tab:Refresh() end
     end)
@@ -178,16 +178,19 @@ function Tab:Refresh()
 
     if self.lockText and ns.Guild then
         local lock = ns.Guild.Lock()
+        local guildName = ns.Guild.Current()
         if lock then
-            self.lockText:SetText("Locked to " .. ns.Guild.Describe()
-                .. ". Readiness is only shared inside that guild. Only the guild master or an officer can change this.")
+            self.lockText:SetText("Pinned to " .. ns.Guild.Describe()
+                .. ". This copy only serves that guild; anywhere else readiness stays off.")
         else
-            self.lockText:SetText("Not locked yet. Anyone who installs the addon collects readiness for their own guild, "
-                .. "so lock it to yours once. Only the guild master or an officer can lock or unlock it.")
+            self.lockText:SetText("Works in any guild. Each copy serves the guild its player is in: "
+                .. "readiness only travels on the guild channel, so guilds never see each other's data. "
+                .. "You are in " .. tostring(guildName or "no guild") .. ". "
+                .. "Pinning is optional and only useful if you want this copy tied to one guild.")
         end
         self.lockText:SetWidth(math.max(280, (self.scroll:GetWidth() or 620) - 24))
-        self.lockClaim:SetShown(lock == nil)
-        self.lockUnlock:SetShown(lock ~= nil)
+        self.lockClaim:SetShown(lock == nil and guildName ~= nil)
+        self.lockUnlock:SetShown(lock ~= nil and not ns.Guild.IsFixed())
     end
 
     self.diag:SetText(self:DiagnosticsText())

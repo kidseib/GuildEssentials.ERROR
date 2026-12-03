@@ -2,12 +2,13 @@ local addonName, ns = ...
 
 --- Release configuration.
 ---
---- Set homeGuild before building the release ZIP to make every copy of the addon belong to
---- one guild. Anywhere else the addon still opens, still shows the local dashboard, but it
---- never sends, never accepts readiness and never collects a roster.
+--- Leave both empty for the normal release: every copy then serves whichever guild its player
+--- is in, and guilds never see each other's data because readiness only travels on the guild
+--- channel and the roster cache is cleared when the guild changes.
 ---
---- Leave the name empty to ship an unlocked build: the guild master or an officer then locks
---- each copy once with /ge claim, and /ge unlock reverses it.
+--- Set a name only if you want this particular build pinned to one guild. Anywhere else the
+--- addon still opens and still shows the local dashboard, but it never sends, never accepts
+--- readiness and never collects a roster.
 ns.Config = {
     homeGuild = {
         name = "",  -- e.g. "Error Cult"

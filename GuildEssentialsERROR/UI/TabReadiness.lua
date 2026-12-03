@@ -96,8 +96,8 @@ function Tab:Build(host)
     self.lockBody = W.Body(self.lockCard, "", T.color.muted, 12)
     self.lockBody:SetPoint("TOPLEFT", self.lockTitle, "BOTTOMLEFT", 0, -8)
     self.lockBody:SetWidth(560)
-    self.lockClaim = W.Button(self.lockCard, "This is my guild", 150, function()
-        local ok, message = ns.Guild.Claim()
+    self.lockClaim = W.Button(self.lockCard, "Use my current guild", 160, function()
+        local ok, message = ns.Guild.Unpin()
         ns.Util.print(message)
         if ok then Tab:Refresh() end
     end)
@@ -185,20 +185,11 @@ function Tab:Refresh()
     end
     self.lockCard:SetShown(not home)
     if not home then
-        local lock = ns.Guild and ns.Guild.Lock()
-        if lock then
-            self.lockTitle:SetText("Guild readiness is off")
-            self.lockBody:SetText("This copy of GuildEssentials.ERROR belongs to " .. ns.Guild.Describe()
-                .. ". You are in a different guild, so nothing is shared and no roster is collected. "
-                .. "Your own dashboard on the Overview tab still works normally.")
-            self.lockClaim:Hide()
-        else
-            self.lockTitle:SetText("Lock this addon to your guild")
-            self.lockBody:SetText("GuildEssentials.ERROR shares readiness inside one guild. Claim it for the guild "
-                .. "you are in now and the roster, sharing and this tab start working. Only the guild master "
-                .. "or an officer can claim it, and /ge unlock reverses it.")
-            self.lockClaim:Show()
-        end
+        self.lockTitle:SetText("Readiness is pinned to " .. ns.Guild.Describe())
+        self.lockBody:SetText("You are in a different guild, so nothing is shared and no roster is collected here. "
+            .. "Your own dashboard on the Overview tab still works normally. "
+            .. "Pinning is optional - switch to your current guild to use readiness wherever you are.")
+        self.lockClaim:SetShown(not ns.Guild.IsFixed())
         return
     end
     self.privacy:SetWidth(math.max(280, (self.host:GetWidth() or 640) - 12))

@@ -54,21 +54,23 @@ be ignored; ignoring only hides them from you.
 **Settings** - sharing, minimap button, login notification (off by default), diagnostics, data
 reset, and the welcome card replay.
 
-## One guild per build
+## Any guild, no setup
 
-Readiness is guild data, so the addon is locked to a guild. Two ways to set that lock:
+Every copy serves the guild its player is in. Nothing has to be claimed or configured: install
+it, join a guild, and the roster is that guild's roster.
 
-- **Baked in (recommended for a guild release).** Set `homeGuild` in
-  `GuildEssentialsERROR/Core/Config.lua` before building the ZIP. Every copy then belongs to
-  that guild; anywhere else the addon opens, explains why readiness is off, and never sends,
-  accepts or stores readiness.
-- **Claimed in game.** With an empty `homeGuild`, the guild master or an officer runs
-  `/ge claim` once. The lock is stored in that player's SavedVariables, so each member who
-  wants the roster claims their own copy. `/ge unlock` reverses it.
+Data separation is structural rather than a setting:
 
-Independently of the lock, readiness messages travel only on the `GUILD` addon channel, which
-never reaches players outside the guild, and every incoming message is rejected unless the
-sender is a guild member.
+- Readiness travels only on the `GUILD` addon channel, which never reaches players outside the
+  guild.
+- Every incoming message is rejected unless the sender resolves as a guild member.
+- The cached roster is keyed by guild and wiped when the guild changes, so a transfer or a new
+  guild never shows the old roster.
+
+**Optional pin.** A player can tie their own copy to one guild with `/ge pin` (or Settings →
+Guild). A release can be pinned for everyone by setting `homeGuild` in
+`GuildEssentialsERROR/Core/Config.lua` before building the ZIP. Pinning is never required;
+`/ge unpin` restores the follow-the-guild behaviour.
 
 ## Privacy contract
 

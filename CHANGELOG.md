@@ -3,6 +3,14 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.0.7] - 2026-12-03
+
+### Changed
+- Works in any guild with no setup. Readiness follows whichever guild the player is in; the
+  guild lock is now an optional pin (`/ge pin`, `/ge unpin`) instead of a required claim.
+  Data separation stays structural: guild-only channel, guild-member sender check, roster
+  cache cleared on guild change.
+
 ## [1.0.6] - 2026-12-03
 
 ### Added

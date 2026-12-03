@@ -1,12 +1,16 @@
 local addonName, ns = ...
 
---- Guild lock. Without it, anyone who installs the addon would start collecting readiness
---- for their own guild, which is not what this tool is for. A lock records the home guild:
---- while the player is in it everything works; outside it the addon still shows the local
---- dashboard but never sends, never accepts readiness and never builds a roster.
+--- Guild scoping.
 ---
---- The lock is stored in SavedVariables and set by the guild master or an officer with
---- /ge claim, so no data has to be baked into the download.
+--- Every copy of the addon serves the guild its player is in. That is already safe by
+--- construction: readiness travels only on the GUILD addon channel, which never leaves the
+--- guild, every incoming message is rejected unless the sender resolves as a guild member,
+--- and the cached roster is wiped whenever the guild key changes. Two guilds that install
+--- the addon never see each other's data.
+---
+--- On top of that a player can pin their own copy to one guild (Settings or /ge pin), and a
+--- release can be pinned for everyone through Config.homeGuild. Pinning is optional: an
+--- unpinned copy simply follows whatever guild the player is in.
 local G = {}
 ns.Guild = G
 
@@ -26,8 +30,8 @@ function G.Current()
     return name, realm
 end
 
---- The guild baked into the build, if the release was configured for one guild only.
-local function configLock()
+--- The guild baked into the build, if this release was pinned for one guild only.
+local function configPin()
     local config = ns.Config and ns.Config.homeGuild
     if type(config) == "table" and type(config.name) == "string" and config.name ~= "" then
         return config
@@ -36,68 +40,57 @@ local function configLock()
 end
 
 function G.IsFixed()
-    return configLock() ~= nil
+    return configPin() ~= nil
 end
 
+--- The pin in force: the build's own pin, or the one this player chose. nil means the copy
+--- follows the current guild.
 function G.Lock()
-    local fixed = configLock()
+    local fixed = configPin()
     if fixed then return fixed end
-    local lock = ns.Store.GetSetting("guildLock")
-    if type(lock) == "table" and type(lock.name) == "string" and lock.name ~= "" then
-        return lock
+    local pin = ns.Store.GetSetting("guildLock")
+    if type(pin) == "table" and type(pin.name) == "string" and pin.name ~= "" then
+        return pin
     end
     return nil
 end
 
---- True when the addon is unlocked, or when the player is in the guild the addon belongs to.
+--- True when there is no pin, or when the player is in the pinned guild.
 function G.IsHome()
-    local lock = G.Lock()
-    if not lock then return true end
+    local pin = G.Lock()
+    if not pin then return true end
     local name, realm = G.Current()
     if not name then return false end
-    if name ~= lock.name then return false end
-    if lock.realm and lock.realm ~= "" and realm and realm ~= "" and realm ~= lock.realm then
+    if name ~= pin.name then return false end
+    if pin.realm and pin.realm ~= "" and realm and realm ~= "" and realm ~= pin.realm then
         return false
     end
     return true
 end
 
 function G.Describe()
-    local lock = G.Lock()
-    if not lock then return "not locked" end
-    if lock.realm and lock.realm ~= "" then return lock.name .. " - " .. lock.realm end
-    return lock.name
+    local pin = G.Lock()
+    if not pin then return "any guild" end
+    if pin.realm and pin.realm ~= "" then return pin.name .. " - " .. pin.realm end
+    return pin.name
 end
 
---- Only the guild master (rank 0) or an officer (rank 1) may change the lock. If the client
---- does not expose ranks we allow it and say so, rather than locking officers out entirely.
-function G.CanManage()
-    local name, rankName, rankIndex = guildInfo("player")
-    if not name then return false, "Join a guild first." end
-    if type(rankIndex) == "number" and rankIndex > 1 then
-        return false, "Only the guild master or an officer can do that (your rank: " .. tostring(rankName) .. ")."
-    end
-    return true
-end
-
-function G.Claim()
+--- Pins this copy to the guild the player is in now.
+function G.Pin()
     if G.IsFixed() then
-        return false, "This build belongs to " .. G.Describe() .. " and cannot be re-locked."
+        return false, "This build is pinned to " .. G.Describe() .. " and cannot be changed."
     end
-    local allowed, why = G.CanManage()
-    if not allowed then return false, why end
     local name, realm = G.Current()
     if not name then return false, "Join a guild first." end
     ns.Store.SetSetting("guildLock", { name = name, realm = realm or "" })
-    return true, "Guild locked to " .. tostring(G.Describe()) .. ". Readiness is now shared with this guild only."
+    return true, "Pinned to " .. tostring(G.Describe()) .. ". This copy now only serves that guild."
 end
 
-function G.Clear()
+--- Removes the pin so the copy follows whatever guild the player is in.
+function G.Unpin()
     if G.IsFixed() then
-        return false, "This build belongs to " .. G.Describe() .. " and cannot be unlocked."
+        return false, "This build is pinned to " .. G.Describe() .. " and cannot be changed."
     end
-    local allowed, why = G.CanManage()
-    if not allowed then return false, why end
     ns.Store.SetSetting("guildLock", nil)
-    return true, "Guild lock removed. The addon now works in any guild."
+    return true, "Pin removed. This copy now follows whichever guild you are in."
 end
