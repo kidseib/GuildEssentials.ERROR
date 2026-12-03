@@ -54,6 +54,22 @@ be ignored; ignoring only hides them from you.
 **Settings** - sharing, minimap button, login notification (off by default), diagnostics, data
 reset, and the welcome card replay.
 
+## One guild per build
+
+Readiness is guild data, so the addon is locked to a guild. Two ways to set that lock:
+
+- **Baked in (recommended for a guild release).** Set `homeGuild` in
+  `GuildEssentialsERROR/Core/Config.lua` before building the ZIP. Every copy then belongs to
+  that guild; anywhere else the addon opens, explains why readiness is off, and never sends,
+  accepts or stores readiness.
+- **Claimed in game.** With an empty `homeGuild`, the guild master or an officer runs
+  `/ge claim` once. The lock is stored in that player's SavedVariables, so each member who
+  wants the roster claims their own copy. `/ge unlock` reverses it.
+
+Independently of the lock, readiness messages travel only on the `GUILD` addon channel, which
+never reaches players outside the guild, and every incoming message is rejected unless the
+sender is a guild member.
+
 ## Privacy contract
 
 When sharing is on, the addon sends exactly one small record over the guild addon channel:

@@ -41,6 +41,28 @@ function Tab:Build(host)
         ns.Util.print("Window position reset.")
     end), 24, 16)
 
+    row(W.SectionTitle(content, "Guild", nil), 20, 6)
+
+    self.lockText = W.Body(content, "", T.color.muted, 11)
+    self.lockText:SetWidth(620)
+    row(self.lockText, 30, 4, true)
+
+    local lockRow = CreateFrame("Frame", nil, content)
+    lockRow:SetHeight(24)
+    self.lockClaim = W.Button(lockRow, "Lock to this guild", 150, function()
+        local ok, message = ns.Guild.Claim()
+        ns.Util.print(message)
+        if ok then Tab:Refresh() end
+    end)
+    self.lockClaim:SetPoint("LEFT", 0, 0)
+    self.lockUnlock = W.Button(lockRow, "Remove lock", 110, function()
+        local ok, message = ns.Guild.Clear()
+        ns.Util.print(message)
+        if ok then Tab:Refresh() end
+    end)
+    self.lockUnlock:SetPoint("LEFT", self.lockClaim, "RIGHT", 8, 0)
+    row(lockRow, 24, 14)
+
     row(W.SectionTitle(content, "Guild sharing", nil), 20, 6)
 
     self.share = row(W.Checkbox(content, "Share my addon readiness with my guild", ns.Store.GetSetting("share"), function(checked)
@@ -153,6 +175,20 @@ function Tab:Refresh()
     self.minimap:SetChecked(ns.Store.GetSetting("minimap"))
     self.notify:SetChecked(ns.Store.GetSetting("notify"))
     self.share:SetChecked(ns.Store.GetSetting("share"))
+
+    if self.lockText and ns.Guild then
+        local lock = ns.Guild.Lock()
+        if lock then
+            self.lockText:SetText("Locked to " .. ns.Guild.Describe()
+                .. ". Readiness is only shared inside that guild. Only the guild master or an officer can change this.")
+        else
+            self.lockText:SetText("Not locked yet. Anyone who installs the addon collects readiness for their own guild, "
+                .. "so lock it to yours once. Only the guild master or an officer can lock or unlock it.")
+        end
+        self.lockText:SetWidth(math.max(280, (self.scroll:GetWidth() or 620) - 24))
+        self.lockClaim:SetShown(lock == nil)
+        self.lockUnlock:SetShown(lock ~= nil)
+    end
 
     self.diag:SetText(self:DiagnosticsText())
     local width = self.scroll:GetWidth() or 620

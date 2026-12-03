@@ -81,6 +81,7 @@ end
 local function canSend()
     if InCombatLockdown and InCombatLockdown() then return false end
     if not inGuild() then return false end
+    if ns.Guild and not ns.Guild.IsHome() then return false end
     if not (C_ChatInfo and type(C_ChatInfo.SendAddonMessage) == "function") then return false end
     return true
 end
@@ -229,6 +230,7 @@ end
 function C.OnAddonMessage(prefix, payload, channel, sender)
     if prefix ~= C.PREFIX then return false end
     if channel ~= "GUILD" then return false end
+    if ns.Guild and not ns.Guild.IsHome() then return false end
     if type(payload) ~= "string" or #payload > C.MAX_PAYLOAD then
         ns.Store.Stats().dropped = ns.Store.Stats().dropped + 1
         return false

@@ -83,6 +83,26 @@ function Tab:Build(host)
     self.list = W.List(host, 42)
     self.list.scroll:SetPoint("TOPLEFT", self.privacy, "BOTTOMLEFT", 0, -8)
     self.list.scroll:SetPoint("BOTTOMRIGHT", 0, 0)
+
+    -- Shown instead of the roster when this player is not in the guild the addon belongs to.
+    self.lockCard = W.Card(host)
+    self.lockCard:SetPoint("TOPLEFT", 0, 0)
+    self.lockCard:SetPoint("TOPRIGHT", 0, 0)
+    self.lockCard:SetHeight(150)
+    self.lockCard:Hide()
+
+    self.lockTitle = W.Label(self.lockCard, "Guild readiness is off", T.color.goldBright, 14)
+    self.lockTitle:SetPoint("TOPLEFT", 14, -12)
+    self.lockBody = W.Body(self.lockCard, "", T.color.muted, 12)
+    self.lockBody:SetPoint("TOPLEFT", self.lockTitle, "BOTTOMLEFT", 0, -8)
+    self.lockBody:SetWidth(560)
+    self.lockClaim = W.Button(self.lockCard, "This is my guild", 150, function()
+        local ok, message = ns.Guild.Claim()
+        ns.Util.print(message)
+        if ok then Tab:Refresh() end
+    end)
+    self.lockClaim:SetPoint("TOPLEFT", self.lockBody, "BOTTOMLEFT", 0, -12)
+    self.lockClaim:Hide()
 end
 
 local function collect()
@@ -157,6 +177,30 @@ end
 
 function Tab:Refresh()
     if not self.list then return end
+
+    local home = ns.Guild == nil or ns.Guild.IsHome()
+    for _, widget in ipairs({ self.title, self.summary, self.officer, self.share, self.refresh,
+        self.search, self.privacy, self.list.scroll }) do
+        widget:SetShown(home)
+    end
+    self.lockCard:SetShown(not home)
+    if not home then
+        local lock = ns.Guild and ns.Guild.Lock()
+        if lock then
+            self.lockTitle:SetText("Guild readiness is off")
+            self.lockBody:SetText("This copy of GuildEssentials.ERROR belongs to " .. ns.Guild.Describe()
+                .. ". You are in a different guild, so nothing is shared and no roster is collected. "
+                .. "Your own dashboard on the Overview tab still works normally.")
+            self.lockClaim:Hide()
+        else
+            self.lockTitle:SetText("Lock this addon to your guild")
+            self.lockBody:SetText("GuildEssentials.ERROR shares readiness inside one guild. Claim it for the guild "
+                .. "you are in now and the roster, sharing and this tab start working. Only the guild master "
+                .. "or an officer can claim it, and /ge unlock reverses it.")
+            self.lockClaim:Show()
+        end
+        return
+    end
     self.privacy:SetWidth(math.max(280, (self.host:GetWidth() or 640) - 12))
     self.share:SetChecked(ns.Store.GetSetting("share"))
 

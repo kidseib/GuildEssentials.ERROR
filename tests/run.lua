@@ -8,6 +8,7 @@ require("test_registry")
 require("test_detect")
 require("test_store")
 require("test_comms")
+require("test_guild")
 require("test_ui")
 require("test_edge_cases")
 

@@ -68,6 +68,15 @@ function S.Normalize(raw)
     settings.onboarded = isBoolean(settings.onboarded, defaults.settings.onboarded)
     settings.debug = isBoolean(settings.debug, defaults.settings.debug)
     settings.minimapAngle = isNumber(settings.minimapAngle, defaults.settings.minimapAngle, 0, 360)
+    local lock = settings.guildLock
+    if type(lock) ~= "table" or type(lock.name) ~= "string" or lock.name == "" then
+        settings.guildLock = nil
+    else
+        settings.guildLock = {
+            name = lock.name:sub(1, 64),
+            realm = isString(lock.realm, ""):sub(1, 64),
+        }
+    end
     settings.lastTab = isString(settings.lastTab, defaults.settings.lastTab)
     settings.catalogCategory = isString(settings.catalogCategory, defaults.settings.catalogCategory)
     if not isTable(settings.ignored) then settings.ignored = {} end

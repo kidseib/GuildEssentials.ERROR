@@ -3,6 +3,18 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.0.6] - 2026-12-03
+
+### Added
+- Guild lock. The addon belongs to one guild: either baked into the build through
+  `Core/Config.lua`, or claimed in game with `/ge claim` (guild master or officer only).
+  Outside the home guild nothing is sent, accepted or collected, and the Readiness tab
+  explains why instead of showing an empty roster.
+- `/ge claim` and `/ge unlock`, plus a Guild section in Settings with the same two actions.
+
+### Changed
+- The footer reports `readiness off - not your guild` instead of claiming sharing is on.
+
 ## [1.0.5] - 2026-12-03
 
 ### Fixed

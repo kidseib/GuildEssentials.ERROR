@@ -291,9 +291,16 @@ function Mock:Install()
     }
 
     _G.IsInGuild = function() return mock.guild ~= nil end
-    _G.GetGuildInfo = function()
+    _G.GetGuildInfo = function(unit)
         if not mock.guild then return nil end
-        return mock.guild.name
+        if unit and unit ~= "player" then
+            local found = false
+            for _, member in ipairs(mock.guild.members or {}) do
+                if member.name == unit then found = true break end
+            end
+            if not found then return nil end
+        end
+        return mock.guild.name, mock.guild.rank or "Guild Master", mock.guild.rankIndex or 0, mock.guild.realm
     end
     _G.GetRealmName = function() return mock.guild and mock.guild.realm or "Forever" end
     _G.GetNumGuildMembers = function()

@@ -167,6 +167,8 @@ local function printHelp()
     ns.Util.print("/ge scan - rescan installed addons")
     ns.Util.print("/ge debug - print what the addon and the client support")
     ns.Util.print("/ge welcome - show the welcome card again")
+    ns.Util.print("/ge claim - lock the addon to this guild (guild master or officer)")
+    ns.Util.print("/ge unlock - remove the guild lock")
 end
 
 local function handleSlash(message)
@@ -210,6 +212,14 @@ local function handleSlash(message)
             ns.Util.print(line)
         end
         ns.Util.print("Client probe: " .. table.concat(ns.UI.Probe(), "  "))
+    elseif command == "claim" then
+        local ok, message = ns.Guild.Claim()
+        ns.Util.print(message)
+        if ok and ns.UI then ns.UI.Refresh() end
+    elseif command == "unlock" then
+        local ok, message = ns.Guild.Clear()
+        ns.Util.print(message)
+        if ok and ns.UI then ns.UI.Refresh() end
     elseif command == "scan" then
         ns.Detect.Scan()
         ns.Detect.Invalidate()
