@@ -6,3 +6,4 @@ dist/
 
 # renderer scratch
 docs/preview/
+__pycache__/
