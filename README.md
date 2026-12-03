@@ -128,7 +128,7 @@ query CurseForge.
 <td><a href="docs/screenshots/05-settings.png"><img src="docs/screenshots/05-settings.png" alt="Settings"></a><br><sub><b>Settings</b> - sharing, pinning, diagnostics</sub></td>
 </tr>
 <tr>
-<td colspan="2"><a href="docs/screenshots/02-first-launch.png"><img src="docs/screenshots/02-first-launch.png" alt="First launch"></a><br><sub><b>First launch</b> - what is required, what is optional, what is shared</sub></td>
+<td colspan="2" align="center"><a href="docs/screenshots/02-first-launch.png"><img src="docs/screenshots/02-first-launch.png" width="62%" alt="First launch"></a><br><sub><b>First launch</b> - what is required, what is optional, what is shared</sub></td>
 </tr>
 </table>
 
