@@ -208,8 +208,11 @@ function GuildEssentialsERROR_OnCompartmentClick()
     ns.UI.Toggle()
 end
 
-function GuildEssentialsERROR_OnCompartmentEnter(_, tooltip)
+function GuildEssentialsERROR_OnCompartmentEnter(button)
     if GameTooltip and GameTooltip.SetText then
+        if GameTooltip.SetOwner then
+            GameTooltip:SetOwner(button or UIParent, "ANCHOR_RIGHT")
+        end
         GameTooltip:SetText("GuildEssentials.ERROR", 0.95, 0.82, 0.48, 1, true)
         GameTooltip:AddLine("Guild companion for WoW Forever", 0.85, 0.84, 0.81, 1)
         GameTooltip:Show()

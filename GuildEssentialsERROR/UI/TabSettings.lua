@@ -17,11 +17,9 @@ function Tab:Build(host)
     local content = self.scroll.content
     self.content = content
 
-    self.y = 0
-    local function row(frame, height, gap)
-        frame:ClearAllPoints()
-        frame:SetPoint("TOPLEFT", 0, -self.y)
-        self.y = self.y + height + (gap or 6)
+    self.rows = {}
+    local function row(frame, height, gap, auto)
+        self.rows[#self.rows + 1] = { frame = frame, height = height, gap = gap or 6, auto = auto }
         return frame
     end
 
@@ -56,7 +54,7 @@ function Tab:Build(host)
         .. "No character data, gear, location, notes or play times are included, and nothing leaves the game client.",
         T.color.muted, 11)
     self.shareText:SetWidth(620)
-    row(self.shareText, 46, 8)
+    row(self.shareText, 46, 8, true)
 
     self.clearData = row(W.Button(content, "Clear shared guild data", 170, function()
         ns.Store.ClearMembers()
@@ -87,7 +85,7 @@ function Tab:Build(host)
 
     self.diag = W.Body(content, "", T.color.muted, 11)
     self.diag:SetWidth(620)
-    row(self.diag, 178, 6)
+    row(self.diag, 178, 6, true)
 
     self.copyDiag = row(W.Button(content, "Copy diagnostics", 140, function()
         W.ShowCopyDialog(Tab:DiagnosticsText(), "Diagnostics")
@@ -105,9 +103,9 @@ function Tab:Build(host)
 
     self.commandList = W.Body(content, "", T.color.muted, 11)
     self.commandList:SetWidth(620)
-    row(self.commandList, 96, 10)
+    row(self.commandList, 96, 10, true)
 
-    self.scroll:SetContentHeight(self.y + 20)
+    self:ApplyLayout()
 end
 
 function Tab:DiagnosticsText()
@@ -131,6 +129,22 @@ function Tab:DiagnosticsText()
             .. (resolved.folder and (" [" .. resolved.folder .. "]") or "")
     end
     return table.concat(lines, "\n")
+end
+
+--- Positions every settings row in reading order and grows rows that wrap to more lines.
+function Tab:ApplyLayout()
+    local y = 0
+    for _, item in ipairs(self.rows or {}) do
+        local frame = item.frame
+        frame:ClearAllPoints()
+        frame:SetPoint("TOPLEFT", 0, -y)
+        local height = item.height
+        if item.auto and frame.GetStringHeight then
+            height = math.max(height, frame:GetStringHeight() or 0)
+        end
+        y = y + height + item.gap
+    end
+    self.scroll:SetContentHeight(y + 20)
 end
 
 function Tab:Refresh()
@@ -157,6 +171,7 @@ function Tab:Refresh()
         "/ge scan - rescan installed addons",
         "/guildessentials - same as /ge",
     }, "\n"))
+    self:ApplyLayout()
 end
 
 function Tab:Relayout()

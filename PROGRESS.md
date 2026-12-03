@@ -23,8 +23,8 @@ make all        # lint + 73 tests + dist zip + sha256
 
 * `make lint` -> 16 files checked, 0 errors, 0 warnings
 * `make test` -> 73/73 tests passed, 429 assertions, 0 failures
-* `dist/GuildEssentialsERROR-1.0.0.zip` - 18 files, 42955 bytes,
-  sha256 `11c3cfd290b7d5293285bc8a42e167899d5336032dced00346c94dc7d4fc264a`
+* `dist/GuildEssentialsERROR-1.0.0.zip` - 18 files, 43169 bytes,
+  sha256 `8c04538b550d45f465d1e0e20d6ce60c2020a8a5befd79c20cfaec4deff2c1ee`
   (fixed timestamps, reproducible)
 * `dist/GuildEssentialsERROR-1.0.0.bundle` - full git history including tag `v1.0.0`
 * `docs/ui-preview.html` - labelled layout reference for the two main tabs
