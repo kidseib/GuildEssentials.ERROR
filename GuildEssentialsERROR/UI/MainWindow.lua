@@ -94,16 +94,15 @@ local function selectTab(key)
     local module = moduleFor(key)
     if not module then return end
 
-    -- Build the tab the first time it is opened. Without this, switching tabs showed an
-    -- empty host for every tab except the one the window opened on.
-    hostFor(key)
-
     UI.activeKey = key
     ns.Store.SetSetting("lastTab", key)
 
+    -- Visibility first. If anything later fails, the player still sees the tab they clicked
+    -- instead of a stack of hosts with the last built one on top.
     for tabKey, host in pairs(UI.hosts) do
         ns.Util.show(host, tabKey == key)
     end
+    pcall(hostFor, key)
     for tabKey, button in pairs(UI.tabButtons) do
         local active = tabKey == key
         if button.underline then ns.Util.show(button.underline, active) end
@@ -121,6 +120,94 @@ local function selectTab(key)
     if layout then
         local ok, err = pcall(layout, module)
         if not ok then UI.ShowError("layout " .. key .. ": " .. tostring(err)) end
+    end
+end
+
+--- One-shot relayout on the next frame. Widgets built while the frame was hidden can hold a
+--- stale parent size, and a single pass after the client has laid the window out fixes that.
+--- The handler removes itself, so this is not an OnUpdate loop.
+function UI.RequestRelayout()
+    if not UI.frame or UI.relayoutQueued then return end
+    UI.relayoutQueued = true
+    if C_Timer and C_Timer.After then
+        C_Timer.After(0.05, function()
+            UI.relayoutQueued = false
+            UI.relayoutAll()
+        end)
+        return
+    end
+    local waited = 0
+    UI.frame:SetScript("OnUpdate", function(self, elapsed)
+        waited = waited + (elapsed or 0)
+        if waited < 0.05 then return end
+        self:SetScript("OnUpdate", nil)
+        UI.relayoutQueued = false
+        UI.relayoutAll()
+    end)
+end
+
+function UI.relayoutAll()
+    if not UI.frame then return end
+    for key, host in pairs(UI.hosts) do
+        if host.ClearAllPoints then
+            host:ClearAllPoints()
+            host:SetPoint("TOPLEFT", UI.frame.content, "TOPLEFT", 0, 0)
+            host:SetPoint("BOTTOMRIGHT", UI.frame.content, "BOTTOMRIGHT", 0, 0)
+        end
+        local module = moduleFor(key)
+        local layout = module and (module.Layout or module.Relayout)
+        if layout then pcall(layout, module) end
+    end
+    if ns.Simple and ns.Simple.frame and ns.Simple.frame:IsShown() then ns.Simple.Refresh() end
+    UI.VerifyDrawable()
+end
+
+--- Counts visible non-empty text regions below a frame. Used once per session to prove that a
+--- tab actually drew something; a tab with zero text is a blank page whatever the cause.
+local function countText(frame, depth)
+    if not frame or depth > 4 then return 0 end
+    local found = 0
+    if frame.GetRegions then
+        local ok, regions = pcall(frame.GetRegions, frame)
+        if ok and regions then
+            for _, region in ipairs(regions) do
+                if region.GetText and region.IsShown then
+                    local textOk, text = pcall(region.GetText, region)
+                    if textOk and type(text) == "string" and text ~= "" and region:IsShown() then
+                        found = found + 1
+                    end
+                end
+            end
+        end
+    end
+    if frame.GetChildren then
+        local ok, children = pcall(frame.GetChildren, frame)
+        if ok and children then
+            for _, child in ipairs(children) do
+                if child.IsShown and child:IsShown() then
+                    found = found + countText(child, depth + 1)
+                end
+            end
+        end
+    end
+    return found
+end
+
+--- Runs once per session: if the visible tab drew no text at all, show the plain view so the
+--- player still gets the information instead of an empty window.
+function UI.VerifyDrawable()
+    if UI.verifiedDrawable then return end
+    UI.verifiedDrawable = true
+    local host = UI.hosts[UI.activeKey]
+    if not host or not host.GetRegions then return end
+    -- Only judge a tab that actually holds frames. A client that cannot report its regions
+    -- tells us nothing, and guessing would swap the window for the plain view for no reason.
+    local okChildren, children = pcall(host.GetChildren, host)
+    if not okChildren or not children or #children == 0 then return end
+    local texts = countText(host, 0)
+    if texts == 0 and ns.Simple then
+        ns.Util.print("The tabbed window drew no text on this client. Switching to the plain view; /ge window tries the tabs again.")
+        ns.Simple.Toggle(true)
     end
 end
 
@@ -371,15 +458,21 @@ function UI.Show(tabKey)
         return
     end
 
-    hostFor(tabKey)
-    -- Build every tab once instead of waiting for a click. Four tabs of static widgets is a
-    -- cheap price for never showing an empty page, and it removes the whole class of "the tab
-    -- I clicked was never built" bugs.
-    for _, tab in ipairs(UI.TABS) do hostFor(tab.key) end
-
+    -- Show the frame before building anything. Widgets built while the frame is hidden can
+    -- anchor to a parent that still reports zero size, and a zero-sized scroll frame clips its
+    -- whole content away - which looks exactly like an empty page.
     UI.frame:Show()
-    selectTab(tabKey)
+
+    pcall(hostFor, tabKey)
+    for _, tab in ipairs(UI.TABS) do pcall(hostFor, tab.key) end
+
+    -- Exactly one host visible, whatever happened above.
+    for key, host in pairs(UI.hosts) do ns.Util.show(host, key == tabKey) end
+    UI.activeKey = tabKey
+
+    pcall(selectTab, tabKey)
     UI.UpdateHeader()
+    UI.RequestRelayout()
 
     -- If the tab that should be visible has no drawing area, the window is not usable on this
     -- client. Say so once and switch to the plain view rather than leaving a black page.

@@ -3,6 +3,19 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.2.0] - 2026-12-03
+
+### Fixed
+- Tabs were built while the window was still hidden, so a tab could anchor to a parent that
+  reported zero size and a zero-sized scroll frame clipped its whole content away. The window
+  is now shown first, then built, then laid out again once on the next frame.
+- Visibility is applied before any build or refresh, so a failure in one tab can no longer
+  leave another tab's empty host stacked on top of the page you asked for.
+
+### Added
+- A one-time draw check: if the visible tab contains no text at all, the addon switches to the
+  plain view by itself and says so. `/ge window` goes back to the tabs.
+
 ## [1.1.1] - 2026-12-03
 
 ### Fixed

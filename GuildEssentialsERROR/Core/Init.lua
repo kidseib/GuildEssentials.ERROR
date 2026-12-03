@@ -209,6 +209,8 @@ local function handleSlash(message)
         if ns.UI then ns.UI.Refresh() end
     elseif command == "simple" then
         ns.Simple.Toggle()
+    elseif command == "window" then
+        ns.Simple.Toggle(false)
     elseif command == "tabs" then
         for line in tostring(ns.UI.TabReport()):gmatch("[^\n]+") do
             ns.Util.print(line)

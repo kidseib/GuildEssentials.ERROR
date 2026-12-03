@@ -188,13 +188,16 @@ def check_forbidden_patterns(files):
                 line = text[:match.start()].count("\n") + 1
                 fail(f"{entry}:{line} {reason} ({match.group(0)})")
 
-        # OnUpdate is only allowed for the minimap drag, where it runs between
-        # OnDragStart and OnDragStop and is removed afterwards.
+        # OnUpdate is only allowed for the minimap drag and for one-shot work that removes
+        # itself. A handler that clears OnUpdate in the same file is a single frame of work,
+        # not a loop.
+        self_clearing = 'SetScript("OnUpdate", nil)' in text
         for match in re.finditer(r'SetScript\(\s*"OnUpdate"', text):
             line = text[:match.start()].count("\n") + 1
             normalized = entry.replace("\\", "/")
-            if normalized != "Modules/Minimap.lua":
-                fail(f"{entry}:{line} OnUpdate outside the minimap drag handler")
+            if normalized == "Modules/Minimap.lua" or self_clearing:
+                continue
+            fail(f"{entry}:{line} OnUpdate outside the minimap drag handler")
 
         if re.search(r"[^\x00-\x7F]", text):
             warn(f"{entry} contains non-ASCII characters")

@@ -195,5 +195,5 @@ local function tocField(field)
     return nil
 end
 
-ns.version = tostring(tocField("Version") or "1.1.1")
+ns.version = tostring(tocField("Version") or "1.2.0")
 ns.interfaceVersion = tonumber(tocField("Interface")) or 16001
