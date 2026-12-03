@@ -254,4 +254,77 @@ F.describe("Detect", function()
         F.assertContains(ns.Detect.Describe(resolved), "FDB Loot Rolls")
         F.assertContains(ns.Detect.Describe(resolved), "1.2.0")
     end)
+
+    F.test("the published TOC title of every checked addon resolves to its own entry", function()
+        -- Titles read from the published CurseForge packages on 2026-12-03.
+        local titles = {
+            guildroster = "Guild Roster Manager",
+            cheapupgrades = "Cheap Upgrades",
+            layerswap = "LayerSwap",
+            auctionator = "Auctionator",
+            tradeboard = "|cffDA8CFFTrade Board |c999999FFMoP",
+            posty = "Posty (Forever)",
+            buggrabber = "BugGrabber",
+            bugsack = "BugSack",
+            readyforever = "Ready Forever",
+            dungeonmanager = "|cffe3b55bDungeonManager|r",
+            openmap = "|cffe6b85cOpen|rMap",
+            goblinpawnstars = "Goblin Pawn Stars",
+            maxdps = "MaxDps",
+            habibiperf = "Habibi Perf",
+            snrnrummage = "|cff33ccffSNRN|r Rummage",
+            questie = "Questie|cFF00FF00 v12.18.0|r",
+            baganator = "Baganator",
+            syndicator = "Syndicator",
+            dungeonjournal = "DungeonJournal",
+            professionmaster = "|cffDA8CFFProfession Master |c999999FFCataclysm",
+            fdblootrolls = "FDB Loot Rolls",
+            guildtool = "|cff7fd4c1GuildTool|r",
+        }
+        for key, title in pairs(titles) do
+            local mock, ns = F.NewAddon()
+            mock:AddAddon("zzUnrelatedFolder", title)
+            ns.Detect.Scan()
+            F.assertEquals(ns.Detect.Get(key).status, "loaded", "title resolves " .. key)
+        end
+    end)
+
+    F.test("similarly named addons are not mistaken for each other", function()
+        local decoys = {
+            { "TradeSkillMaster", "TradeSkillMaster", "tradeboard" },
+            { "AuctionatorLite", "Auctionator Lite", "auctionator" },
+            { "BugSackLite", "BugSack Lite", "bugsack" },
+            { "MaxDpsPlus", "MaxDps Plus", "maxdps" },
+            { "DungeonManagerPlus", "Dungeon Manager Plus", "dungeonmanager" },
+            { "Spoken_Developer", "|cffb48cffSpoken|r |cff6cb8ffDeveloper|r", "spokenenglish" },
+            { "QuestHelper", "QuestHelper", "questie" },
+        }
+        for _, decoy in ipairs(decoys) do
+            local mock, ns = F.NewAddon()
+            mock:AddAddon(decoy[1], decoy[2])
+            ns.Detect.Scan()
+            F.assertEquals(ns.Detect.Get(decoy[3]).status, "missing",
+                decoy[1] .. " must not resolve " .. decoy[3])
+        end
+    end)
+
+    F.test("folders that only the published packages reveal resolve on their own", function()
+        local folders = {
+            { "!BugGrabber", "buggrabber" },
+            { "Posty_Forever", "posty" },
+            { "social_diary", "socialdiary" },
+            { "ForeverDungeonJournal", "dungeonjournal" },
+            { "SpokenPlacesAudio", "spokenenglish" },
+            { "Spoken_Bosses", "spokenenglish" },
+            { "MaxDps", "maxdps" },
+        }
+        for _, pair in ipairs(folders) do
+            local mock, ns = F.NewAddon()
+            mock:AddAddon(pair[1], "something else entirely")
+            ns.Detect.Scan()
+            local resolved = ns.Detect.Get(pair[2])
+            F.assertEquals(resolved.status, "loaded", pair[1] .. " resolves " .. pair[2])
+            F.assertEquals(resolved.matchedBy, "folder")
+        end
+    end)
 end)

@@ -176,15 +176,47 @@ F.describe("Registry", function()
         end
     end)
 
-    F.test("a guessed install folder is flagged instead of presented as fact", function()
+    F.test("every entry names an install folder that was checked against the published package", function()
         local _, ns = F.NewAddon()
         for _, entry in ipairs(ns.Registry.ENTRIES) do
-            if entry.folderUnverified then
-                F.assertTrue(entry.verified ~= nil, "flagged folder still needs a verification block")
-                F.assertEquals(entry.linkUrl, entry.url, "a flagged entry still links to its real project page")
+            F.assertTrue(#(entry.folders or {}) > 0, "at least one folder for " .. entry.key)
+            F.assertNil(entry.folderUnverified, "no guessed folder left in the catalog: " .. entry.key)
+            F.assertTrue(entry.verified ~= nil, "verification block for " .. entry.key)
+            F.assertTrue(entry.verified.date ~= nil, "check date for " .. entry.key)
+            F.assertTrue(entry.verified.note ~= nil, "evidence note for " .. entry.key)
+        end
+    end)
+
+    F.test("folders that only the published packages reveal are in the alias list", function()
+        local _, ns = F.NewAddon()
+        local function has(key, folder)
+            for _, alias in ipairs(ns.Registry.Get(key).folders) do
+                if alias == folder then return true end
+            end
+            return false
+        end
+        -- Each of these differs from what the project page suggests.
+        F.assertTrue(has("posty", "Posty_Forever"), "Posty ships Posty_Forever")
+        F.assertTrue(has("buggrabber", "!BugGrabber"), "BugGrabber ships !BugGrabber so it loads first")
+        F.assertTrue(has("socialdiary", "social_diary"), "Social Diary ships social_diary")
+        F.assertTrue(has("maxdps", "MaxDps"), "MaxDps ships MaxDps")
+        F.assertTrue(has("dungeonjournal", "ForeverDungeonJournal"), "DungeonJournal ships ForeverDungeonJournal")
+        F.assertTrue(has("spokenenglish", "Spoken_Places"), "Spoken content module")
+        F.assertTrue(has("spokenenglish", "SpokenPlacesAudio"), "Spoken English audio pack")
+        F.assertFalse(has("spokenenglish", "Spoken_English"), "there is no Spoken_English folder upstream")
+    end)
+
+    F.test("title patterns are anchored, so a short prefix cannot claim another addon", function()
+        local _, ns = F.NewAddon()
+        local seen = {}
+        for _, entry in ipairs(ns.Registry.ENTRIES) do
+            local pattern = entry.titlePattern
+            if pattern then
+                F.assertEquals(pattern:sub(1, 1), "^", "title pattern is anchored: " .. entry.key)
+                F.assertNil(seen[pattern], "duplicate title pattern: " .. pattern)
+                seen[pattern] = entry.key
             end
         end
-        F.assertTrue(ns.Registry.Get("professionmaster").folderUnverified == nil, "known folder is not flagged")
     end)
 
     F.test("the removed officer addon cannot come back unnoticed", function()

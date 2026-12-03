@@ -64,9 +64,22 @@ local function words(value)
     return out
 end
 
-local function hasWord(value, wanted)
-    for _, word in ipairs(words(value)) do
-        if word == wanted then return true end
+--- True when every word of `phrase` appears in `value`, in order and next to each other.
+--- "trade board" matches "Trade Board MoP" but not "TradeSkillMaster", and "auctionator"
+--- does not match "AuctionatorLite" the way a plain substring test would.
+local function hasPhrase(value, phrase)
+    local wanted = words(phrase)
+    if #wanted == 0 then return false end
+    local haystack = words(value)
+    for start = 1, #haystack - #wanted + 1 do
+        local hit = true
+        for offset = 1, #wanted do
+            if haystack[start + offset - 1] ~= wanted[offset] then
+                hit = false
+                break
+            end
+        end
+        if hit then return true end
     end
     return false
 end
@@ -160,19 +173,18 @@ local function findRecord(entry)
         end
     end
 
-    -- Match phrases written for addons whose folder name is not known in advance. A short
-    -- phrase such as "gbm" must appear as a whole word, so it cannot match inside another word.
+    -- Match phrases written for addons whose folder name is not known in advance. Every phrase
+    -- is compared word by word: a substring test would let "trade board" match "TradeSkillMaster"
+    -- and "auctionator" match "AuctionatorLite", which are different addons.
     for _, phrase in ipairs(entry.match or {}) do
         local wanted = normalize(phrase)
         if wanted ~= "" then
             for _, record in ipairs(records) do
-                if #wanted <= 4 then
-                    if hasWord(record.title, phrase:lower()) or hasWord(record.folder, phrase:lower()) then
-                        return record, "word"
-                    end
-                else
-                    if normalize(record.title):find(wanted, 1, true) then return record, "title" end
-                    if normalize(record.folder):find(wanted, 1, true) then return record, "folder" end
+                if normalize(record.folder) == wanted or hasPhrase(record.folder, phrase) then
+                    return record, "folder"
+                end
+                if normalize(record.title) == wanted or hasPhrase(record.title, phrase) then
+                    return record, "title"
                 end
             end
         end

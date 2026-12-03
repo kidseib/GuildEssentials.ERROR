@@ -258,7 +258,7 @@ function Tab:Refresh()
             meta = resolved.hint
         end
         if resolved.outdated then
-            meta = meta .. " - older than the snapshot this build was tested with ("
+            meta = meta .. " - older than the version this build was checked against ("
                 .. resolved.knownVersion .. "); check CurseForge for updates"
         end
         row.meta:SetText(meta)
