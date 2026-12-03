@@ -2,7 +2,7 @@ local F = require("framework")
 
 local ADDONS = {
     { "ProfessionMaster", "Profession Master", { version = "7.3.1" } },
-    { "ForeverDB", "ForeverDB", { version = "0.81.1" } },
+    { "FDBLootRolls", "FDB Loot Rolls", { version = "1.2.0" } },
     { "GuildTool", "GuildTool", { version = "1.15.9" } },
     { "Auctionator", "Auctionator", { version = "358" } },
     { "Guild_Roster_Manager", "Guild Roster Manager", { version = "1.99531" } },
@@ -135,7 +135,7 @@ F.describe("UI", function()
         F.assertTrue(ns.Detect.Get("auctionator").installed, "ignore never disables the addon")
 
         catalog.category = "all"
-        catalog.query = "dungeon"
+        catalog.query = "journal"
         catalog:RefreshList()
         F.assertEquals(catalog.list.count, 1)
         F.assertEquals(catalog.selectedKey, "dungeonjournal")
@@ -149,6 +149,20 @@ F.describe("UI", function()
         F.assertContains(catalog.dOverlap:GetText(), "GuildTool")
         F.assertTrue(catalog.dOverlap:IsShown())
         F.assertContains(catalog.dVerified:GetText(), "269644")
+    end)
+
+    F.test("the copy dialog opens with the link selected", function()
+        local mock, ns = boot()
+        local entry = ns.Registry.Get("fdblootrolls")
+        ns.Widgets.ShowCopyDialog(entry.url, "Copy link")
+        local dialog
+        for _, frame in ipairs(mock.frames) do
+            if frame.name == "GuildEssentialsERRORCopyDialog" then dialog = frame end
+        end
+        F.assertNotNil(dialog, "copy dialog created")
+        F.assertTrue(dialog:IsShown(), "copy dialog visible")
+        F.assertEquals(dialog.edit:GetText(), entry.url)
+        F.assertContains(entry.url, "curseforge.com/wow/addons/")
     end)
 
     F.test("the window can be closed from the header and the footer", function()

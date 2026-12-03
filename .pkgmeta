@@ -20,5 +20,5 @@ ignore:
 # here: they must stay opt-in, so they are only described inside the in-game catalog.
 required-dependencies:
   - profession-master
-  - foreverdb
+  - fdb-loot-rolls
   - guildtool

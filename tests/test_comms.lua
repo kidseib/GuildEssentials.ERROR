@@ -3,7 +3,7 @@ local F = require("framework")
 local function allLoaded()
     return {
         { "ProfessionMaster", "Profession Master", { version = "7.3.1" } },
-        { "ForeverDB", "ForeverDB", { version = "0.81.1" } },
+        { "FDBLootRolls", "FDB Loot Rolls", { version = "1.2.0" } },
         { "GuildTool", "GuildTool", { version = "1.15.9" } },
     }
 end
@@ -23,7 +23,7 @@ F.describe("Comms", function()
         local mock, ns = withComms({ addons = allLoaded() })
         local data = ns.Detect.Snapshot()
         local payload = ns.Comms.BuildState(data)
-        F.assertContains(payload, "GEX1|S|111|3|7.3.1|0.81.1|1.15.9|")
+        F.assertContains(payload, "GEX1|S|111|3|7.3.1|1.2.0|1.15.9|")
 
         local accepted = ns.Comms.OnAddonMessage(ns.Comms.PREFIX, payload, "GUILD", "Alice")
         F.assertTrue(accepted, "valid state from a guild member is accepted")
@@ -33,7 +33,7 @@ F.describe("Comms", function()
         F.assertEquals(record.score, 3)
         F.assertEquals(record.bits, "111")
         F.assertEquals(record.v[1], "7.3.1")
-        F.assertEquals(record.v[2], "0.81.1")
+        F.assertEquals(record.v[2], "1.2.0")
         F.assertEquals(record.v[3], "1.15.9")
         F.assertEquals(ns.Store.Stats().receives, 1)
     end)

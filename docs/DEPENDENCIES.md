@@ -1,7 +1,13 @@
 # Dependencies and CurseForge relations
 
-This document is the exact configuration record for the three required addons and the six
-optional recommendations. It separates three different things that are easy to confuse:
+This document is the exact configuration record for the three required addons and the
+optional recommendations.
+
+> **Open item (1.0.4):** the third essential is FDB Loot Rolls, per the guild owner. Its
+> CurseForge slug, project ID and installed folder are not confirmed yet, so the entry is
+> marked `verifiedPending` in the registry, no project ID is claimed, and the CurseForge
+> relation must not be created until the link is confirmed. ForeverDB is now an optional
+> recommendation instead of a required addon. It separates three different things that are easy to confuse:
 
 1. **CurseForge installation relations** - what the CurseForge app downloads automatically.
 2. **TOC load order hints** - `OptionalDeps`, which only makes another addon load first.
@@ -14,7 +20,7 @@ Exactly three relations, no more:
 | Project | Slug | Project ID | Verified file | Installed folder |
 | --- | --- | --- | --- | --- |
 | Profession Master | `profession-master` | 574050 | 7.3.1 (file 9969134) | `ProfessionMaster` |
-| ForeverDB | `foreverdb` | 1725334 | 0.81.1 (file 9961174) | `ForeverDB` (+ `ForeverDB_Helper`) |
+| FDB Loot Rolls | `fdb-loot-rolls` (unconfirmed) | not yet confirmed | not yet confirmed | `FDBLootRolls` (alias `FDB_LootRolls`, `FDBLootRoll`, `LootRollsForever`) |
 | GuildTool | `guildtool` | 1791591 | 1.15.9 (file 9936529) | `GuildTool` |
 
 Reproducible declaration (`.pkgmeta`, already committed at the repository root):
@@ -22,7 +28,7 @@ Reproducible declaration (`.pkgmeta`, already committed at the repository root):
 ```yaml
 required-dependencies:
   - profession-master
-  - foreverdb
+  - fdb-loot-rolls
   - guildtool
 ```
 
@@ -42,7 +48,7 @@ only asks the client to load those addons earlier when they exist, which is all 
 ## 2. TOC load order hints
 
 ```
-## OptionalDeps: ProfessionMaster, ForeverDB, GuildTool
+## OptionalDeps: ProfessionMaster, FDBLootRolls, GuildTool
 ```
 
 This is a load-order hint, not an installation instruction. Removing it does not break anything;
@@ -53,7 +59,7 @@ keeping it means the three addons finish loading before our detection runs on lo
 | Addon | Brings with it | Extra CurseForge relation needed |
 | --- | --- | --- |
 | Profession Master | its own embedded libraries | none |
-| ForeverDB | `ForeverDB_Helper`, a second addon folder inside the same ZIP | none |
+| FDB Loot Rolls | none confirmed yet; the project identity is unverified | none |
 | GuildTool | Ace3 (AceConsole, AceComm, AceSerializer, AceEvent, AceTimer) inside its ZIP | none |
 
 No transitive CurseForge project relation exists for the three essentials at the verified file

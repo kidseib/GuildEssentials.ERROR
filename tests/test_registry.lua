@@ -4,11 +4,12 @@ local F = require("framework")
 -- break the CurseForge relations or the dependency detection.
 local EXPECTED_REQUIRED = {
     { key = "professionmaster", slug = "profession-master", id = 574050, folder = "ProfessionMaster" },
-    { key = "foreverdb", slug = "foreverdb", id = 1725334, folder = "ForeverDB" },
+    { key = "fdblootrolls", slug = "fdb-loot-rolls", id = nil, folder = "FDBLootRolls" },
     { key = "guildtool", slug = "guildtool", id = 1791591, folder = "GuildTool" },
 }
 
 local EXPECTED_RECOMMENDED = {
+    ["foreverdb"] = true,
     ["spoken-english"] = true,
     ["cheap-upgrades"] = true,
     ["layer"] = true,
@@ -34,7 +35,7 @@ F.describe("Registry", function()
 
     F.test("six recommended addons, none of them required", function()
         local _, ns = F.NewAddon()
-        F.assertEquals(#ns.Registry.recommended, 6)
+        F.assertEquals(#ns.Registry.recommended, 7)
         local seen = {}
         for _, entry in ipairs(ns.Registry.recommended) do
             F.assertTrue(EXPECTED_RECOMMENDED[entry.slug] ~= nil, "unexpected recommendation " .. tostring(entry.slug))
@@ -98,17 +99,22 @@ F.describe("Registry", function()
         local result = ns.Registry.Filter("", "dungeons")
         F.assertEquals(#result, 1)
         F.assertEquals(result[1].slug, "dungeonjournal")
-        F.assertEquals(#ns.Registry.Filter("", "all"), 9)
+        F.assertEquals(#ns.Registry.Filter("", "all"), 10)
     end)
 
     F.test("verified metadata is present for every addon with a project id", function()
         local _, ns = F.NewAddon()
         for _, entry in ipairs(ns.Registry.ENTRIES) do
-            F.assertNotNil(entry.verified, "verified block for " .. entry.key)
-            F.assertMatches(entry.verified.date, "^%d%d%d%d%-%d%d%-%d%d$", "verified date for " .. entry.key)
-            if entry.projectId then
-                F.assertTrue(entry.projectId > 0, "project id for " .. entry.key)
-                F.assertNotNil(entry.verified.version, "verified version for " .. entry.key)
+            if entry.verifiedPending then
+                F.assertNil(entry.projectId, "a pending entry must not claim a project id: " .. entry.key)
+                F.assertNil(entry.verified, "a pending entry must not claim verification: " .. entry.key)
+            else
+                F.assertNotNil(entry.verified, "verified block for " .. entry.key)
+                F.assertMatches(entry.verified.date, "^%d%d%d%d%-%d%d%-%d%d$", "verified date for " .. entry.key)
+                if entry.projectId then
+                    F.assertTrue(entry.projectId > 0, "project id for " .. entry.key)
+                    F.assertNotNil(entry.verified.version, "verified version for " .. entry.key)
+                end
             end
         end
     end)

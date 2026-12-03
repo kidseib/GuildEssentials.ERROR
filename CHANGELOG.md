@@ -3,6 +3,18 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.0.4] - 2026-12-03
+
+### Fixed
+- Copy link did nothing when the copy window could not be created. The window now sits above
+  the main frame, survives a missing `ChatFontNormal`, and if anything still fails the link is
+  printed to chat so the button never looks dead.
+
+### Changed
+- The third essential is **FDB Loot Rolls**, not ForeverDB. ForeverDB moved to the optional
+  catalog. The FDB Loot Rolls project link is not confirmed yet, so the entry claims no
+  project id and is marked pending until the exact CurseForge URL is known.
+
 ## [1.0.3] - 2026-12-03
 
 ### Added

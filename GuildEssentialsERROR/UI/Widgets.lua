@@ -387,12 +387,13 @@ end
 --- Modal with a preselected, copyable string. The client has no clipboard API, so we
 --- select the text and tell the player to press Ctrl+C.
 local copyDialog
-function W.ShowCopyDialog(text, title)
+
+local function buildCopyDialog(text, title)
     if not copyDialog then
         local dialog = CreateFrame("Frame", "GuildEssentialsERRORCopyDialog", UIParent, "BackdropTemplate")
         dialog:SetSize(520, 170)
         dialog:SetPoint("CENTER")
-        dialog:SetFrameStrata("DIALOG")
+        dialog:SetFrameStrata("FULLSCREEN_DIALOG")
         dialog:EnableMouse(true)
         dialog:SetMovable(true)
         dialog:RegisterForDrag("LeftButton")
@@ -423,9 +424,15 @@ function W.ShowCopyDialog(text, title)
         local edit = CreateFrame("EditBox", nil, box)
         edit:SetPoint("TOPLEFT", 6, -6)
         edit:SetPoint("BOTTOMRIGHT", -6, 6)
-        edit:SetMultiLine(true)
-        edit:SetAutoFocus(false)
-        edit:SetFontObject(ChatFontNormal)
+        if edit.SetMultiLine then edit:SetMultiLine(true) end
+        if edit.SetAutoFocus then edit:SetAutoFocus(false) end
+        local styled = false
+        if ChatFontNormal then
+            styled = pcall(edit.SetFontObject, edit, ChatFontNormal)
+        end
+        if not styled then
+            T.StyleText(edit, T.color.text, 12)
+        end
         edit:SetTextColor(T.Color(T.color.text))
         edit:SetScript("OnEscapePressed", function() dialog:Hide() end)
         dialog.edit = edit
@@ -433,8 +440,8 @@ function W.ShowCopyDialog(text, title)
         local close = W.Button(dialog, "Close", 90, function() dialog:Hide() end)
         close:SetPoint("BOTTOMRIGHT", -16, 14)
         dialog:SetScript("OnShow", function(self)
-            self.edit:SetFocus()
-            self.edit:HighlightText()
+            if self.edit.SetFocus then self.edit:SetFocus() end
+            if self.edit.HighlightText then self.edit:HighlightText() end
         end)
 
         table.insert(UISpecialFrames, "GuildEssentialsERRORCopyDialog")
@@ -444,8 +451,20 @@ function W.ShowCopyDialog(text, title)
     copyDialog.title:SetText(title or "Copy link")
     copyDialog.edit:SetText(text or "")
     copyDialog:Show()
-    copyDialog.edit:SetFocus()
-    copyDialog.edit:HighlightText()
+    if copyDialog.Raise then copyDialog:Raise() end
+    if copyDialog.edit.SetFocus then copyDialog.edit:SetFocus() end
+    if copyDialog.edit.HighlightText then copyDialog.edit:HighlightText() end
+    return copyDialog
+end
+
+--- Some clients refuse the EditBox or the dialog; the link is still printed to chat so a
+--- player is never left with a button that appears to do nothing.
+function W.ShowCopyDialog(text, title)
+    local ok, err = pcall(buildCopyDialog, text, title)
+    if not ok then
+        ns.Util.print("|cffff6060Copy window unavailable|r: " .. tostring(err))
+        ns.Util.print((title or "Link") .. ": " .. tostring(text))
+    end
 end
 
 --- Small section header with an optional icon.

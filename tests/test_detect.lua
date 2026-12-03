@@ -2,7 +2,7 @@ local F = require("framework")
 
 local REQUIRED_FOLDERS = {
     { folder = "ProfessionMaster", title = "Profession Master", version = "7.3.1" },
-    { folder = "ForeverDB", title = "ForeverDB", version = "0.81.1" },
+    { folder = "FDBLootRolls", title = "FDB Loot Rolls", version = "1.2.0" },
     { folder = "GuildTool", title = "GuildTool", version = "1.15.9" },
 }
 
@@ -56,12 +56,12 @@ F.describe("Detect", function()
     F.test("disabled and incompatible addons count as installed but not ready", function()
         local _, ns = F.NewAddon({ addons = {
             { "ProfessionMaster", "Profession Master", { loaded = false, loadable = false, reason = "DISABLED" } },
-            { "ForeverDB", "ForeverDB", { loaded = false, loadable = false, reason = "INTERFACE_VERSION" } },
+            { "FDBLootRolls", "FDB Loot Rolls", { loaded = false, loadable = false, reason = "INTERFACE_VERSION" } },
             { "GuildTool", "GuildTool", { loaded = false, loadable = false, reason = "DEP_MISSING" } },
         } })
         local map, data = resolvedByKey(ns)
         F.assertEquals(map.professionmaster.status, "disabled")
-        F.assertEquals(map.foreverdb.status, "incompatible")
+        F.assertEquals(map.fdblootrolls.status, "incompatible")
         F.assertEquals(map.guildtool.status, "incompatible")
         F.assertEquals(data.bits, "222")
         F.assertEquals(data.score, 0)
@@ -129,7 +129,7 @@ F.describe("Detect", function()
         local data = ns.Detect.Snapshot()
         F.assertEquals(data.score, 0)
         F.assertEquals(data.bits, "000")
-        F.assertEquals(#data.recommended, 6)
+        F.assertEquals(#data.recommended, 7)
     end)
 
     F.test("snapshot is invalidated when addons change", function()
@@ -154,8 +154,8 @@ F.describe("Detect", function()
 
     F.test("describe returns label and version for tooltips", function()
         local _, ns = F.NewAddon({ addons = addonsFor(7) })
-        local resolved = ns.Detect.Get("foreverdb")
-        F.assertContains(ns.Detect.Describe(resolved), "ForeverDB")
-        F.assertContains(ns.Detect.Describe(resolved), "0.81.1")
+        local resolved = ns.Detect.Get("fdblootrolls")
+        F.assertContains(ns.Detect.Describe(resolved), "FDB Loot Rolls")
+        F.assertContains(ns.Detect.Describe(resolved), "1.2.0")
     end)
 end)

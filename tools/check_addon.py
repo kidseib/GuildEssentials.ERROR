@@ -18,10 +18,11 @@ TOC_PATH = os.path.join(ADDON_DIR, "GuildEssentialsERROR.toc")
 REQUIRED_PROJECTS = [
     # (slug, project id, installed folder)
     ("profession-master", "574050", "ProfessionMaster"),
-    ("foreverdb", "1725334", "ForeverDB"),
+    ("fdb-loot-rolls", None, "FDBLootRolls"),
     ("guildtool", "1791591", "GuildTool"),
 ]
 RECOMMENDED_PROJECTS = [
+    ("foreverdb", "ForeverDB"),
     ("spoken-english", "SpokenAll"),
     ("cheap-upgrades", "CheapUpgrades"),
     ("layer", "LayerSwap"),
@@ -204,7 +205,7 @@ def check_registry_metadata():
     for slug, project_id, folder in REQUIRED_PROJECTS:
         if f'slug = "{slug}"' not in text:
             fail(f"registry is missing required slug {slug}")
-        if f"projectId = {project_id}" not in text:
+        if project_id and f"projectId = {project_id}" not in text:
             fail(f"registry is missing project id {project_id} for {slug}")
         if f'"{folder}"' not in text:
             fail(f"registry is missing folder {folder} for {slug}")
