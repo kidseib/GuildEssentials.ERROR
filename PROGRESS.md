@@ -33,10 +33,13 @@ make all        # lint + 73 tests + dist zip + sha256
 2. **Capture screenshots** listed at the bottom of `docs/CURSEFORGE.md`, from the real client.
 3. **Publish.** Create the GitHub repository `kidseib/GuildEssentials.ERROR`, push `master`, then:
    ```bash
-   git remote add origin https://github.com/kidseib/GuildEssentials.ERROR.git
+   # On a machine with repository-create permission, either create the repo in the UI, or
+   # import the prepared history straight from the bundle:
+   git clone dist/GuildEssentialsERROR-1.0.0.bundle GuildEssentials.ERROR
+   cd GuildEssentials.ERROR
+   git remote set-url origin https://github.com/kidseib/GuildEssentials.ERROR.git
    git push -u origin master
-   git tag -a v1.0.0 -m "GuildEssentials.ERROR 1.0.0"
-   git push origin v1.0.0
+   git push origin v1.0.0      # the tag already exists; this triggers the release workflow
    ```
    The tag triggers `.github/workflows/release.yml`, which re-runs the tests and attaches the ZIP
    and checksum to a GitHub release.
@@ -45,9 +48,13 @@ make all        # lint + 73 tests + dist zip + sha256
 
 ## Blockers
 
-* No interactive GitHub credentials in this environment (`gh` is unauthenticated; `git push`
-  to `kidseib/*` returned `Resource not accessible by integration`). The repository, tag and
-  release therefore do not exist yet.
+* **GitHub repository creation is denied for this token.** `gh auth status` shows a logged in
+  account (`kidseib`), but `gh repo create` returns
+  `GraphQL: Resource not accessible by integration (createRepository)` and the token reports no
+  OAuth scopes (fine-grained, permissionless). The repository therefore does not exist and
+  nothing is pushed. All commits, the annotated tag `v1.0.0` and the release ZIP are ready
+  locally, and `dist/GuildEssentialsERROR-1.0.0.bundle` is a complete git bundle of the
+  history for a one-command transfer once a repository exists.
 * No CurseForge API key or author account, so the project and its relations cannot be created.
 * No Forever game client in this container, so no in-game validation, screenshots or CurseForge
   installation test has been done. Nothing in the repository claims otherwise.
