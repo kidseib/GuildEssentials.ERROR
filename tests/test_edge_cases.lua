@@ -104,4 +104,88 @@ F.describe("Edge cases", function()
         F.assertTrue(ns.Util.count(ns.Store.GetMembers()) <= 400, "member cache is capped")
         F.assertTrue(#payload < 80, "wire payload stays small")
     end)
+
+    F.test("detection works on a client that only has the pre-10.0 global addon API", function()
+        local mock, ns = F.NewAddon({ addons = {
+            { "ProfessionMaster", "Profession Master", { version = "7.3.1" } },
+            { "FDBLootRolls", "FDB Loot Rolls", { version = "1.2.0" } },
+            { "GuildTool", "GuildTool", { version = "1.15.9" } },
+        } })
+        -- Same information, older signature: name, title, notes, enabled, loadable, reason.
+        _G.C_AddOns = nil
+        local addons = mock.addons
+        _G.GetNumAddOns = function() return #addons end
+        _G.GetAddOnName = function(position) return addons[position] and addons[position].folder end
+        _G.GetAddOnInfo = function(folder)
+            for _, addon in ipairs(addons) do
+                if addon.folder:lower() == tostring(folder):lower() then
+                    return addon.folder, addon.title, "", true, addon.loadable, addon.reason
+                end
+            end
+            return nil
+        end
+        _G.IsAddOnLoaded = function(folder)
+            for _, addon in ipairs(addons) do
+                if addon.folder:lower() == tostring(folder):lower() then return addon.loaded, addon.loadable end
+            end
+            return false
+        end
+        _G.GetAddOnMetadata = function(folder, field)
+            for _, addon in ipairs(addons) do
+                if addon.folder:lower() == tostring(folder):lower() and field == "Version" then
+                    return addon.version
+                end
+            end
+        end
+
+        ns.Detect.Invalidate()
+        local data = ns.Detect.Snapshot()
+        F.assertEquals(data.score, 3, "all three essentials still resolve")
+        F.assertEquals(data.required[1].version, "7.3.1")
+    end)
+
+    F.test("a disabled addon on the legacy API reports disabled, not missing", function()
+        local mock, ns = F.NewAddon({ addons = {
+            { "GuildTool", "GuildTool", { loaded = false, loadable = false, reason = "DISABLED" } },
+        } })
+        _G.C_AddOns = nil
+        local addons = mock.addons
+        _G.GetNumAddOns = function() return #addons end
+        _G.GetAddOnName = function(position) return addons[position].folder end
+        _G.GetAddOnInfo = function(folder)
+            for _, addon in ipairs(addons) do
+                if addon.folder == folder then
+                    return addon.folder, addon.title, "", false, false, "DISABLED"
+                end
+            end
+        end
+        _G.IsAddOnLoaded = function() return false, false end
+
+        ns.Detect.Invalidate()
+        F.assertEquals(ns.Detect.Get("guildtool").status, "disabled")
+    end)
+
+    F.test("the guild roster also works through the legacy global API", function()
+        local mock, ns = F.NewAddon({})
+        mock.guild.members = { { name = "Alice", online = true }, { name = "Bob", online = false } }
+        _G.C_GuildInfo = nil
+        _G.GuildRoster = function() end
+        ns.Comms.RefreshRoster()
+        F.assertEquals(ns.Comms.RosterSize(), 2)
+        F.assertEquals(ns.Comms.RosterState("alice"), "online")
+    end)
+
+    F.test("a version with a different shape is never called outdated", function()
+        local mock, ns = F.NewAddon({ addons = {
+            { "Synthetic", "Synthetic Addon", { version = "358" } },
+        } })
+        local entry = { key = "synthetic", name = "Synthetic", folders = { "Synthetic" },
+            verified = { version = "1.7.1" } }
+        local resolved = ns.Detect.Resolve(entry)
+        F.assertEquals(resolved.version, "358")
+        F.assertNil(resolved.outdated, "a build number is not compared against a three part snapshot")
+        F.assertNil(ns.Util.compareSameShape("358", "1.7.1"))
+        F.assertEquals(ns.Util.compareSameShape("1.6.0", "1.7.1"), -1)
+        F.assertEquals(ns.Util.compareSameShape("2.0.0", "1.7.1"), 1)
+    end)
 end)

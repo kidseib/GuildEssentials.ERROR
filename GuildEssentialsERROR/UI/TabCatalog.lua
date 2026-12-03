@@ -174,7 +174,8 @@ function Tab:ShowDetail(key)
     local statusLine = "Status: " .. (resolved and resolved.label or "not checked")
     if resolved and resolved.version then statusLine = statusLine .. "  |  version " .. resolved.version end
     if resolved and resolved.outdated then
-        statusLine = statusLine .. "  |  update available, this build knows " .. resolved.knownVersion
+        statusLine = statusLine .. "  |  older than the tested snapshot "
+            .. resolved.knownVersion .. " - check CurseForge"
     end
     if resolved and resolved.detectedFolder then
         -- Shown so a player can confirm what was actually found, even when the folder name

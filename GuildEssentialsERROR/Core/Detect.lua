@@ -76,24 +76,25 @@ end
 --- Reads the whole addon list once. Cheap enough to run on demand, never on a timer.
 function D.Scan()
     index, byTitle, records = {}, {}, {}
-    local addons = C_AddOns
-    if not addons or type(addons.GetNumAddOns) ~= "function" then
+    -- C_AddOns on current clients, the global functions on older ones. Both arrive in one shape.
+    local addons = ns.Util.addonApi()
+    if not addons then
         snapshot = nil
         return false
     end
 
-    local count = safe(addons.GetNumAddOns) or 0
+    local count = safe(addons.count) or 0
     for position = 1, count do
-        local folder = safe(addons.GetAddOnName, position)
+        local folder = safe(addons.name, position)
         if folder and folder ~= "" then
-            local name, title, _, loadable, reason, security = safeMany(addons.GetAddOnInfo, folder)
+            local name, title, _, loadable, reason, security = safeMany(addons.info, folder)
             local record = {
                 folder = folder,
                 title = title or name or folder,
                 loadable = loadable and true or false,
                 reason = reason or "",
                 security = security or "",
-                loaded = (safe(addons.IsAddOnLoaded, folder) == true),
+                loaded = (safe(addons.loaded, folder) == true),
             }
             index[folder:lower()] = record
             records[#records + 1] = record
@@ -170,8 +171,9 @@ function D.Resolve(entry)
     local record, matchedBy = findRecord(entry)
     local status = statusFromRecord(record)
     local version = nil
-    if record and C_AddOns and type(C_AddOns.GetAddOnMetadata) == "function" then
-        version = safe(C_AddOns.GetAddOnMetadata, record.folder, "Version")
+    local addons = ns.Util.addonApi()
+    if record and addons then
+        version = safe(addons.meta, record.folder, "Version")
         if type(version) ~= "string" or version == "" then version = nil end
     end
 
@@ -198,7 +200,9 @@ function D.Resolve(entry)
     -- in the registry and say so instead of pretending it is the newest release.
     local known = entry.verified and entry.verified.version
     if resolved.installed and resolved.version and known then
-        local comparison = ns.Util.compareVersions(resolved.version, known)
+        -- Only compare versions shaped alike: an addon that versions itself "358" is not older
+        -- than a snapshot "1.7.1", and saying so would be a false update warning.
+        local comparison = ns.Util.compareSameShape(resolved.version, known)
         if comparison and comparison < 0 then
             resolved.outdated = true
             resolved.knownVersion = known

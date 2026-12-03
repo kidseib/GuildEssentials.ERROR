@@ -40,14 +40,15 @@ end
 --- Guild roster names and online state, refreshed only on roster events.
 function C.RefreshRoster()
     roster, rosterNames, rosterSize = {}, {}, 0
-    if not (C_GuildInfo and type(C_GuildInfo.GuildRoster) == "function") then return end
-    pcall(C_GuildInfo.GuildRoster)
+    local request, count, get = ns.Util.rosterApi()
+    if not request then return end
+    pcall(request)
     local total = 0
-    local ok, value = pcall(GetNumGuildMembers)
+    local ok, value = pcall(count)
     if ok and type(value) == "number" then total = value end
     if total > C.MAX_ROSTER then total = C.MAX_ROSTER end
     for position = 1, total do
-        local result = { pcall(GetGuildRosterInfo, position) }
+        local result = { pcall(get, position) }
         if result[1] and type(result[2]) == "string" and result[2] ~= "" then
             local key = normalizeName(result[2])
             if key ~= "" and not roster[key] then

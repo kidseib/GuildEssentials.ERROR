@@ -133,6 +133,8 @@ function handlers:PLAYER_GUILD_UPDATE()
         ns.Comms.ResetPeerState()
         ns.Comms.ClearRoster()
         ns.Comms.RefreshRoster()
+        -- A player who joins a guild after login should see readiness without reloading.
+        if ns.Store.GetSetting("share") and (IsInGuild and IsInGuild()) then scheduleHello() end
     end
     if ns.UI then ns.UI.Refresh() end
 end

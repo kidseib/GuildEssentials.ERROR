@@ -115,6 +115,73 @@ function U.humanTime(seconds)
     return string.format("%d d ago", seconds / 86400)
 end
 
+--- Resolves the addon-list API at call time. 10.0 moved everything under C_AddOns; before that
+--- the same information came from global functions. Both are normalised to one shape, and the
+--- legacy signature (name, title, notes, enabled, loadable, reason) is folded so callers only
+--- see one "loadable" flag.
+function U.addonApi()
+    local api = _G.C_AddOns
+    if api and type(api.GetNumAddOns) == "function" and type(api.GetAddOnName) == "function"
+        and type(api.GetAddOnInfo) == "function" then
+        return {
+            count = function() return api.GetNumAddOns() end,
+            name = function(position) return api.GetAddOnName(position) end,
+            info = function(folder) return api.GetAddOnInfo(folder) end,
+            loaded = function(folder) return api.IsAddOnLoaded(folder) end,
+            meta = function(folder, field)
+                if type(api.GetAddOnMetadata) ~= "function" then return nil end
+                return api.GetAddOnMetadata(folder, field)
+            end,
+        }
+    end
+    if type(_G.GetNumAddOns) ~= "function" or type(_G.GetAddOnInfo) ~= "function" then
+        return nil
+    end
+    return {
+        count = function() return _G.GetNumAddOns() end,
+        name = function(position) return _G.GetAddOnName and _G.GetAddOnName(position) or nil end,
+        info = function(folder)
+            local name, title, notes, enabled, loadable, reason, security = _G.GetAddOnInfo(folder)
+            if name == nil then return nil end
+            return name, title, notes, (enabled ~= false) and (loadable ~= false), reason, security
+        end,
+        loaded = function(folder)
+            if type(_G.IsAddOnLoaded) ~= "function" then return nil end
+            return _G.IsAddOnLoaded(folder)
+        end,
+        meta = function(folder, field)
+            if type(_G.GetAddOnMetadata) ~= "function" then return nil end
+            return _G.GetAddOnMetadata(folder, field)
+        end,
+    }
+end
+
+--- Resolves the guild roster API the same way: C_GuildInfo on current clients, globals before.
+function U.rosterApi()
+    local info = _G.C_GuildInfo
+    local request = info and info.GuildRoster or _G.GuildRoster
+    local count = info and info.GetNumGuildMembers or _G.GetNumGuildMembers
+    local get = info and info.GetGuildRosterInfo or _G.GetGuildRosterInfo
+    if type(request) ~= "function" or type(count) ~= "function" or type(get) ~= "function" then
+        return nil
+    end
+    return request, count, get
+end
+
+--- Officer status is only used to show an extra summary line, never to gate data.
+function U.isOfficer()
+    local info = _G.C_GuildInfo
+    if info and type(info.IsGuildOfficer) == "function" then
+        local ok, value = pcall(info.IsGuildOfficer)
+        if ok then return value == true end
+    end
+    if type(_G.IsGuildOfficer) == "function" then
+        local ok, value = pcall(_G.IsGuildOfficer)
+        if ok then return value == true end
+    end
+    return false
+end
+
 --- Splits "7.3.1" into numeric parts. Non numeric suffixes become 0 so "1.2.3-beta" still parses.
 function U.versionParts(value)
     local parts = {}
@@ -123,6 +190,16 @@ function U.versionParts(value)
         if #parts >= 4 then break end
     end
     return parts
+end
+
+--- Compares two versions only when they are shaped alike, i.e. they carry the same number of
+--- numeric components. Addons renumber themselves ("358", "1.99531", "0.81.1"), and comparing a
+--- single-number build against a three-part snapshot produces update warnings that are wrong.
+function U.compareSameShape(left, right)
+    local a, b = U.versionParts(left), U.versionParts(right)
+    if #a == 0 or #b == 0 then return nil end
+    if #a ~= #b then return nil end
+    return U.compareVersions(left, right)
 end
 
 --- Compares two version strings. Returns -1, 0 or 1, and nil when neither has numbers.

@@ -256,7 +256,8 @@ function Tab:Refresh()
             meta = resolved.hint
         end
         if resolved.outdated then
-            meta = meta .. " - update available (this build knows " .. resolved.knownVersion .. ")"
+            meta = meta .. " - older than the snapshot this build was tested with ("
+                .. resolved.knownVersion .. "); check CurseForge for updates"
         end
         row.meta:SetText(meta)
         row.pill:Set(resolved.status, resolved.label)

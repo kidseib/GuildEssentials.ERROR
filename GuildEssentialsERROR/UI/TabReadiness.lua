@@ -20,11 +20,7 @@ local STATE_LABEL = {
 }
 
 local function isOfficer()
-    if C_GuildInfo and type(C_GuildInfo.IsGuildOfficer) == "function" then
-        local ok, value = pcall(C_GuildInfo.IsGuildOfficer)
-        if ok and value == true then return true end
-    end
-    return false
+    return ns.Util.isOfficer()
 end
 
 function Tab:Build(host)
