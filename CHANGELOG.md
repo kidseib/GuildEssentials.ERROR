@@ -3,6 +3,15 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.5.0] - 2026-12-03
+
+### Added
+- Seven optional catalog entries that fill gaps the first set left open: Questie, AtlasLoot,
+  Bagnon, Postal, Deadly Boss Mods, Leatrix Plus and Guild Calendar. Each one explains what it
+  does, why a guild member would want it, and which existing entry it overlaps with.
+- All seven are unconfirmed projects, so they copy a CurseForge search link rather than a guessed
+  project page, and none of them is ever installed automatically.
+
 ## [1.4.0] - 2026-12-03
 
 ### Fixed

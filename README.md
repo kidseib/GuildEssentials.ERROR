@@ -47,6 +47,13 @@ and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
 | OneForAll | search link in game | Immersion |
 | Social Diary | search link in game | Immersion |
 | SNRN Rummage - Smart Consumables | search link in game | Gear |
+| Questie | search link in game | Immersion |
+| AtlasLoot | search link in game | Dungeons |
+| Bagnon | search link in game | Gear |
+| Postal | search link in game | Economy |
+| Deadly Boss Mods | search link in game | Dungeons |
+| Leatrix Plus | search link in game | Immersion |
+| Guild Calendar | search link in game | Guild Leadership |
 
 The fifteen entries marked "search link in game" were requested by guildmates but their exact
 CurseForge project pages are not confirmed yet, so the catalog copies a CurseForge search link

@@ -125,7 +125,7 @@ F.describe("UI", function()
         local _, fresh = F.NewAddon({ addons = {} })
         fresh.UI.Show("catalog")
         F.assertEquals(fresh.Tabs.catalog.category, "all")
-        F.assertEquals(fresh.Tabs.catalog.list.count, 22)
+        F.assertEquals(fresh.Tabs.catalog.list.count, 29)
     end)
 
     F.test("catalog filters by category and search, and ignore does not uninstall", function()
@@ -134,7 +134,7 @@ F.describe("UI", function()
         local catalog = ns.Tabs.catalog
         catalog.category = "economy"
         catalog:RefreshList()
-        F.assertEquals(catalog.list.count, 3)
+        F.assertEquals(catalog.list.count, 4)
         F.assertEquals(catalog.selectedKey, "auctionator")
 
         catalog:Focus("auctionator")
@@ -146,8 +146,17 @@ F.describe("UI", function()
         catalog.category = "all"
         catalog.query = "journal"
         catalog:RefreshList()
+        -- Overlap copy is searchable too, so "journal" also finds entries that mention it.
+        local found = false
+        for _, entry in ipairs(ns.Registry.Filter("journal", "all")) do
+            if entry.key == "dungeonjournal" then found = true end
+        end
+        F.assertTrue(found, "the journal is found by its own name")
+
+        catalog.query = "browsable"
+        catalog:RefreshList()
         F.assertEquals(catalog.list.count, 1)
-        F.assertEquals(catalog.selectedKey, "dungeonjournal")
+        F.assertEquals(catalog.selectedKey, "atlasloot")
     end)
 
     F.test("catalog detail explains overlap and links to CurseForge", function()
