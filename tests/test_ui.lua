@@ -448,4 +448,47 @@ F.describe("UI", function()
         ns.UI.UpdateHeader()
         F.assertContains(ns.UI.frame.footer:GetText(), "Optional addons installed")
     end)
+
+    F.test("settings checkboxes show the stored state after a refresh", function()
+        local mock, ns = boot()
+        ns.UI.Show("settings")
+        local tab = ns.Tabs.settings
+        F.assertEquals(tab.share.checked, ns.Store.GetSetting("share"))
+        F.assertEquals(tab.minimap.checked, ns.Store.GetSetting("minimap"))
+        F.assertEquals(tab.notify.checked, ns.Store.GetSetting("notify"))
+
+        ns.Store.SetSetting("share", false)
+        ns.Store.SetSetting("minimap", false)
+        ns.UI.Refresh()
+        F.assertFalse(tab.share.checked, "the checkbox follows the store, not its own memory")
+        F.assertFalse(tab.minimap.checked)
+        F.assertContains(tab.share.label:GetText(), "[ ]")
+    end)
+
+    F.test("clicking the plain window checkbox persists the choice", function()
+        local mock, ns = boot()
+        ns.UI.Show("settings")
+        local tab = ns.Tabs.settings
+        F.assertFalse(tab.simple.checked)
+        tab.simple.button.scripts.OnClick()
+        F.assertTrue(ns.Store.GetSetting("simpleUI"), "the setting is saved")
+        F.assertTrue(tab.simple.checked)
+        F.assertTrue(ns.Simple.frame:IsShown(), "the plain view takes over immediately")
+        F.assertFalse(ns.UI.frame:IsShown(), "the tabbed window steps aside")
+        tab.simple.button.scripts.OnClick()
+        F.assertFalse(ns.Store.GetSetting("simpleUI"))
+    end)
+
+    F.test("the catalog count has its own strip below the list", function()
+        local mock, ns = boot()
+        ns.UI.Show("catalog")
+        local tab = ns.Tabs.catalog
+        local points = tab.list.scroll.points
+        local bottom
+        for _, point in ipairs(points) do
+            if point.point == "BOTTOMLEFT" then bottom = point.y end
+        end
+        F.assertEquals(bottom, 16, "the list stops above the count line")
+        F.assertContains(tab.count:GetText(), "25 optional addons")
+    end)
 end)

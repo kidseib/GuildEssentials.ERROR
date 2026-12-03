@@ -357,6 +357,7 @@ function W.Checkbox(parent, label, checked, onClick)
     check:SetPoint("CENTER")
     check:SetColorTexture(T.Color(T.color.goldBright))
     box.check = check
+    box.button = button
 
     local text = W.Label(box, label, T.color.text, 12)
     text:SetPoint("LEFT", button, "RIGHT", 6, 0)
@@ -377,8 +378,10 @@ function W.Checkbox(parent, label, checked, onClick)
         box:SetChecked(not box.checked)
         if onClick then onClick(box.checked) end
     end)
-    button:SetScript("OnEnter", function() button:SetBackdropBorderColor(T.Color(T.color.gold)) end)
-    button:SetScript("OnLeave", function() button:SetBackdropBorderColor(T.Color(T.color.border)) end)
+    button:SetScript("OnEnter", function() button:SetBackdropBorderColor(T.Color(T.color.goldBright)) end)
+    button:SetScript("OnLeave", function()
+        button:SetBackdropBorderColor(T.Color(box.checked and T.color.gold or T.color.border))
+    end)
 
     return box
 end

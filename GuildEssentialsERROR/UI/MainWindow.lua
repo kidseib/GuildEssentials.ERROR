@@ -428,6 +428,13 @@ local function buildFrame()
             button:SetScript("OnMouseUp", function(_, mouse)
                 if mouse == "LeftButton" then selectTab(tab.key) end
             end)
+            button:SetScript("OnEnter", function()
+                if UI.activeKey ~= tab.key then label:SetTextColor(T.Color(T.color.text)) end
+            end)
+            button:SetScript("OnLeave", function()
+                if UI.activeKey ~= tab.key then label:SetTextColor(T.Color(T.color.muted)) end
+            end)
+            W.Tooltip(button, tab.label, { "Switch to the " .. tab.label .. " tab." })
             UI.tabButtons[tab.key] = button
             previous = button
         end

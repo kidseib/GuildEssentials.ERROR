@@ -57,7 +57,19 @@ function Tab:Build(host)
         Tab:Flash(checked and "Login notes on." or "Login notes off.")
     end), 20, 2)
 
-    row(W.Label(content, "Off by default. When on, one short chat line on login if something is missing or disabled.", T.color.dim, 10), 14, 10)
+    row(W.Label(content, "Off by default. When on, one short chat line on login if something is missing or disabled.", T.color.dim, 10), 14, 8)
+
+    self.simple = row(W.Checkbox(content, "Use the plain window instead of tabs", ns.Store.GetSetting("simpleUI") and true or false, function(checked)
+        ns.Store.SetSetting("simpleUI", checked and true or false)
+        if checked and ns.Simple then
+            ns.Simple.Toggle(true)
+        else
+            Tab:Flash("Tabbed window on. /ge opens it.")
+        end
+    end), 20, 2)
+
+    row(W.Label(content, "A single scrolling page with the same facts. Use it if the tabbed window draws badly on your client.",
+        T.color.dim, 10), 14, 10)
 
     row(W.Button(content, "Reset window position", 170, function()
         ns.UI.ResetPosition()
@@ -200,6 +212,7 @@ function Tab:Refresh()
     self.minimap:SetChecked(ns.Store.GetSetting("minimap"))
     self.notify:SetChecked(ns.Store.GetSetting("notify"))
     self.share:SetChecked(ns.Store.GetSetting("share"))
+    self.simple:SetChecked(ns.Store.GetSetting("simpleUI") and true or false)
 
     if self.lockText and ns.Guild then
         local lock = ns.Guild.Lock()

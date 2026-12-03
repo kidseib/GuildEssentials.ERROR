@@ -51,12 +51,14 @@ function Tab:Build(host)
         previous = button
     end
 
+    -- Sits in its own strip below the list; anchored to the host's bottom edge it covered the
+    -- last row of the list.
     self.count = W.Label(host, "", T.color.dim, 10)
-    self.count:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -2, 2)
+    self.count:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -2, 1)
 
     self.list = W.List(host, 40)
     self.list.scroll:SetPoint("TOPLEFT", 0, -74)
-    self.list.scroll:SetPoint("BOTTOMLEFT", host, "BOTTOM", 0, 0)
+    self.list.scroll:SetPoint("BOTTOMLEFT", host, "BOTTOM", 0, 16)
     self.list.scroll:SetWidth(300)
 
     self.detail = W.Card(host)
