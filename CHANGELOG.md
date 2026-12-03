@@ -3,6 +3,22 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.4.0] - 2026-12-03
+
+### Fixed
+- Installed addons showed "Unknown" or "Not installed" when their folder name did not match the
+  guessed alias. Detection now ignores case, spacing and punctuation (`SNRN_Rummage`,
+  `snrn-rummage` and `SNRN Rummage` are the same), and falls back to the addon's title.
+- Optional entries can now carry match phrases for addons whose folder name is not known in
+  advance. Short phrases must match a whole word, so `GBM` cannot match inside `GBMadness`.
+
+### Changed
+- "Rec Posty Forever" is now "Posty Forever" and matches the Posty folder or title.
+- "SNRN Ruumage" is now "SNRN Rummage - Smart Consumables", matching the real addon name.
+
+### Added
+- The catalog detail line names the folder an addon was detected as, so a mismatch is visible.
+
 ## [1.3.0] - 2026-12-03
 
 ### Fixed

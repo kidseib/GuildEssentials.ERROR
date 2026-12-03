@@ -103,6 +103,45 @@ F.describe("Detect", function()
         F.assertEquals(journal.matchedBy, "title")
     end)
 
+    F.test("folders that differ only in punctuation or spacing are still matched", function()
+        local mock, ns = F.NewAddon()
+        mock:AddAddon("SNRN_Rummage", "SNRN Rummage - Smart Consumables")
+        mock:AddAddon("GBM", "GuildByMorricette")
+        mock:AddAddon("Posty", "Posty Forever")
+        ns.Detect.Scan()
+        local byKey = {}
+        for _, entry in ipairs(ns.Registry.recommended) do byKey[entry.key] = entry end
+        F.assertEquals(ns.Detect.Resolve(byKey.snrnrummage).status, "loaded")
+        F.assertEquals(ns.Detect.Resolve(byKey.snrnrummage).detectedFolder, "SNRN_Rummage")
+        F.assertEquals(ns.Detect.Resolve(byKey.guildbymorricette).status, "loaded")
+        F.assertEquals(ns.Detect.Resolve(byKey.guildbymorricette).detectedTitle, "GuildByMorricette")
+        F.assertEquals(ns.Detect.Resolve(byKey.posty).status, "loaded")
+    end)
+
+    F.test("an addon is matched by title when its folder name is unexpected", function()
+        local mock, ns = F.NewAddon()
+        mock:AddAddon("SomeRandomFolder", "GuildByMorricette")
+        ns.Detect.Scan()
+        local entry
+        for _, candidate in ipairs(ns.Registry.recommended) do
+            if candidate.key == "guildbymorricette" then entry = candidate end
+        end
+        local resolved = ns.Detect.Resolve(entry)
+        F.assertEquals(resolved.status, "loaded")
+        F.assertEquals(resolved.matchedBy, "title")
+    end)
+
+    F.test("a short match phrase only matches as a whole word", function()
+        local mock, ns = F.NewAddon()
+        mock:AddAddon("GBMadness", "Something Else")
+        ns.Detect.Scan()
+        local entry
+        for _, candidate in ipairs(ns.Registry.recommended) do
+            if candidate.key == "guildbymorricette" then entry = candidate end
+        end
+        F.assertEquals(ns.Detect.Resolve(entry).status, "missing")
+    end)
+
     F.test("folder aliases win and the documented folders are found", function()
         local _, ns = F.NewAddon({ addons = {
             { "Guild_Roster_Manager", "Guild Roster Manager" },

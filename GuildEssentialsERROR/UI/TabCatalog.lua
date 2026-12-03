@@ -176,6 +176,14 @@ function Tab:ShowDetail(key)
     if resolved and resolved.outdated then
         statusLine = statusLine .. "  |  update available, this build knows " .. resolved.knownVersion
     end
+    if resolved and resolved.detectedFolder then
+        -- Shown so a player can confirm what was actually found, even when the folder name
+        -- differs from the project name.
+        statusLine = statusLine .. "  |  detected as " .. resolved.detectedFolder
+        if resolved.detectedTitle and resolved.detectedTitle ~= resolved.detectedFolder then
+            statusLine = statusLine .. " (" .. resolved.detectedTitle .. ")"
+        end
+    end
     if ignored then statusLine = statusLine .. "  |  ignored in this catalog" end
     self.dSummary:SetText(entry.summary .. "\n" .. statusLine)
 

@@ -17,7 +17,7 @@ local EXPECTED_RECOMMENDED = {
     ["auctionator"] = true,
     ["dungeonjournal"] = true,
     ["trade-board"] = true,
-    ["rec-posty-forever"] = true,
+    ["posty-forever"] = true,
     ["bug-grabber"] = true,
     ["bug-sack"] = true,
     ["ready-forever"] = true,
@@ -30,7 +30,7 @@ local EXPECTED_RECOMMENDED = {
     ["habibi-perf"] = true,
     ["oneforall"] = true,
     ["social-diary"] = true,
-    ["snrn-ruumage"] = true,
+    ["snrn-rummage"] = true,
 }
 
 F.describe("Registry", function()

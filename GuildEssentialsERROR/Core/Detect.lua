@@ -35,7 +35,27 @@ D.HINT = {
 
 local index = {}
 local byTitle = {}
+local records = {}
 local snapshot = nil
+
+--- Letters and digits only, lower case. "SNRN_Rummage", "SNRN Rummage" and "snrn-rummage"
+--- all collapse to the same string, so a folder that differs only in punctuation still matches.
+local function normalize(value)
+    return (tostring(value or ""):lower():gsub("[^%a%d]", ""))
+end
+
+local function words(value)
+    local out = {}
+    for word in tostring(value or ""):lower():gmatch("[%a%d]+") do out[#out + 1] = word end
+    return out
+end
+
+local function hasWord(value, wanted)
+    for _, word in ipairs(words(value)) do
+        if word == wanted then return true end
+    end
+    return false
+end
 
 local function safe(fn, ...)
     local ok, result = pcall(fn, ...)
@@ -55,7 +75,7 @@ end
 
 --- Reads the whole addon list once. Cheap enough to run on demand, never on a timer.
 function D.Scan()
-    index, byTitle = {}, {}
+    index, byTitle, records = {}, {}, {}
     local addons = C_AddOns
     if not addons or type(addons.GetNumAddOns) ~= "function" then
         snapshot = nil
@@ -76,6 +96,7 @@ function D.Scan()
                 loaded = (safe(addons.IsAddOnLoaded, folder) == true),
             }
             index[folder:lower()] = record
+            records[#records + 1] = record
             if type(record.title) == "string" and record.title ~= "" then
                 local key = record.title:lower()
                 -- Prefer the first match; duplicate titles are rare and harmless here.
@@ -106,10 +127,39 @@ local function findRecord(entry)
         local record = index[alias:lower()]
         if record then return record, "folder" end
     end
+
+    -- Same alias, ignoring punctuation and spacing: SNRN_Rummage, snrn-rummage, Snrn Rummage.
+    for _, alias in ipairs(entry.folders or {}) do
+        local wanted = normalize(alias)
+        if wanted ~= "" then
+            for _, record in ipairs(records) do
+                if normalize(record.folder) == wanted then return record, "folder" end
+            end
+        end
+    end
+
     if entry.titlePattern then
         local pattern = entry.titlePattern:lower()
         for title, record in pairs(byTitle) do
             if title:find(pattern) then return record, "title" end
+        end
+    end
+
+    -- Match phrases written for addons whose folder name is not known in advance. A short
+    -- phrase such as "gbm" must appear as a whole word, so it cannot match inside another word.
+    for _, phrase in ipairs(entry.match or {}) do
+        local wanted = normalize(phrase)
+        if wanted ~= "" then
+            for _, record in ipairs(records) do
+                if #wanted <= 4 then
+                    if hasWord(record.title, phrase:lower()) or hasWord(record.folder, phrase:lower()) then
+                        return record, "word"
+                    end
+                else
+                    if normalize(record.title):find(wanted, 1, true) then return record, "title" end
+                    if normalize(record.folder):find(wanted, 1, true) then return record, "folder" end
+                end
+            end
         end
     end
     return nil
@@ -136,6 +186,8 @@ function D.Resolve(entry)
         title = record and record.title or nil,
         reason = record and record.reason or nil,
         matchedBy = matchedBy,
+        detectedFolder = record and record.folder or nil,
+        detectedTitle = record and record.title or nil,
         installed = record ~= nil,
         ready = (status == D.STATUS.LOADED),
         required = entry.required and true or false,

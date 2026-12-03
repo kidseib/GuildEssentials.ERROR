@@ -33,7 +33,7 @@ and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
 | Auctionator | [auctionator](https://www.curseforge.com/wow/addons/auctionator) | Economy |
 | DungeonJournal | [dungeonjournal](https://www.curseforge.com/wow/addons/dungeonjournal) | Dungeons |
 | Trade Board | search link in game | Economy |
-| Rec Posty Forever | search link in game | Guild Leadership |
+| Posty Forever | search link in game | Guild Leadership |
 | Bug Grabber | search link in game | Immersion |
 | Bug Sack | search link in game | Immersion |
 | Ready Forever | search link in game | Guild Leadership |
@@ -46,7 +46,7 @@ and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
 | Habibi Perf | search link in game | Gear |
 | OneForAll | search link in game | Immersion |
 | Social Diary | search link in game | Immersion |
-| SNRN Ruumage | search link in game | Gear |
+| SNRN Rummage - Smart Consumables | search link in game | Gear |
 
 The fifteen entries marked "search link in game" were requested by guildmates but their exact
 CurseForge project pages are not confirmed yet, so the catalog copies a CurseForge search link
