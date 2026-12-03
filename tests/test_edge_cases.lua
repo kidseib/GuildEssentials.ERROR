@@ -229,4 +229,43 @@ F.describe("Edge cases", function()
         F.assertEquals(win.w, 900)
         F.assertEquals(win.h, 640)
     end)
+
+    F.test("a 500-member guild stays inside every bound", function()
+        local members = {}
+        for index = 1, 500 do members[#members + 1] = { name = "Member" .. index, online = index % 2 == 0 } end
+        local mock, ns = F.NewAddon({ addons = {} })
+        mock.guild.members = members
+        ns.Comms.ClearRoster()
+        ns.Comms.RefreshRoster()
+        F.assertTrue(ns.Comms.RosterSize() <= 500, "the roster scan is capped")
+
+        local payload = ns.Comms.BuildState(ns.Detect.Snapshot())
+        for index = 1, 500 do
+            ns.Comms.OnAddonMessage(ns.Comms.PREFIX, payload, "GUILD", "Member" .. index)
+        end
+        local stored = ns.Util.count(ns.Store.GetMembers())
+        F.assertTrue(stored <= 400, "the store is capped at 400 records, got " .. stored)
+        F.assertTrue(stored >= 300, "real members are still stored, got " .. stored)
+    end)
+
+    F.test("a flood of repeated messages stores nothing new and answers nothing", function()
+        local mock, ns = F.NewAddon({ addons = {} })
+        mock.guild.members = { { name = "Alice", online = true } }
+        ns.Comms.ClearRoster()
+        ns.Comms.RefreshRoster()
+        local payload = ns.Comms.BuildState(ns.Detect.Snapshot())
+        for _ = 1, 200 do
+            ns.Comms.OnAddonMessage(ns.Comms.PREFIX, payload, "GUILD", "Alice")
+        end
+        F.assertEquals(ns.Store.Stats().receives, 1, "one record per peer per window")
+        F.assertEquals(#mock.sent, 0, "state messages never trigger replies")
+    end)
+
+    F.test("two hundred refreshes do not grow the frame tree", function()
+        local mock, ns = F.NewAddon({ addons = {} })
+        ns.UI.Show("overview")
+        local before = #mock.frames
+        for _ = 1, 200 do ns.UI.Refresh() end
+        F.assertEquals(#mock.frames, before, "no frame growth across 200 refreshes")
+    end)
 end)

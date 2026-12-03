@@ -374,7 +374,7 @@ R.ENTRIES = {
             "Every dungeon quest with giver, location and prerequisites.",
             "A checklist of what to pick up before you go.",
         },
-        install = "Optional. Install from CurseForge. It requires Questie, which the CurseForge app installs with it. Never installed automatically.",
+        install = "Optional. Install from CurseForge. It requires QuestieDB, which ships inside the Questie package, so install Questie too. Never installed automatically.",
         commands = {},
         slashKeys = { "DUNGEONMANAGER" },
         overlap = "DungeonManager plans the run; DungeonJournal is the reference for boss loot and quest rewards. Both rely on Questie for quest data.",

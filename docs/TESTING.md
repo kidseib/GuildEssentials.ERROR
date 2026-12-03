@@ -66,6 +66,23 @@ Mark each item only after doing it on a Forever client. None of these are done.
 - [ ] Simulate an incompatible addon (wrong interface in its TOC): row says Incompatible.
 - [ ] Delete `GuildEssentialsERRORDB` between sessions: settings return to defaults, no error.
 
+### 1.9.0 regression checks
+
+Run these in the client before publishing; the automated suite covers them against the mock only.
+
+1. Install the 1.9.0 zip alone, with none of the three essentials: the window opens, the score
+   reads 0/3, and each row names the missing addon and links its CurseForge page.
+2. Install all three through CurseForge: score reads 3/3, versions match the installed files.
+3. Disable GuildTool in the addon list and reload: its row reads "Installed, not loaded" and the
+   other two stay loaded. Re-enable it and `/ge scan`.
+4. Open Recommended Addons with two guildmates who have different optional addons: each side sees
+   only its own installed/missing state, and nothing is shared for optional addons.
+5. `/ge recommended`, `/ge readiness`, `/ge settings`: each opens its tab.
+6. Resize the window to its minimum, open Settings: no text is clipped and nothing runs under the
+   scroll bar.
+7. Guild Readiness with one guildmate missing FDB Loot Rolls: their GuildTool version is still
+   listed.
+
 ### 1.8.2 regression checks (from the in-game bug report)
 - [ ] Recommended Addons: `Dungeons` and `Debug & Performance` chips sit side by side without overlap;
       at the minimum window width the last chip wraps to a second row instead of clipping.

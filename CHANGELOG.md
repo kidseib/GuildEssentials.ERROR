@@ -3,6 +3,54 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.9.0] - 2026-12-03
+
+Public release candidate. The essentials, the CurseForge relations and the promise that optional
+addons stay optional are unchanged; this release is about telling the truth about what is
+installed and keeping the window readable at every size.
+
+### Fixed
+- **Detection could report the wrong addon.** Title matching was loose: `^Bug` matched BugSack and
+  BugGrabber, `^Trade` matched TradeSkillMaster, `^Dungeon` matched DungeonJournal for
+  DungeonManager, and a substring test let "Auctionator Lite" resolve as Auctionator. Every title
+  pattern is now anchored and specific, and match phrases compare whole words in order.
+- **Install folders that the project page does not mention.** Each recommended addon's published
+  package was downloaded and its TOC read. Posty installs `Posty_Forever`, BugGrabber installs
+  `!BugGrabber`, Social Diary installs `social_diary`, DungeonJournal installs
+  `ForeverDungeonJournal`, Questie ships `Questie` and `QuestieTrace`, and Spoken is seven folders
+  (`Spoken_Quests`, `Spoken_Places`, `Spoken_Readables`, `Spoken_Bosses` and three audio packs).
+  The earlier guesses `Spoken_English` and `Spoken_Books` do not exist and are gone.
+- **A guildmate's versions went missing after one absent addon.** A missing version was stored as a
+  nil hole in the version list, so the walk stopped there: a member without FDB Loot Rolls reported
+  no GuildTool version either.
+- **The overview's recommended rows ran text underneath the status pill.** The detail line used a
+  fixed offset; it now anchors to the pill's left edge.
+- **Settings text was fixed at 620px inside a 632px tab.** Wide labels follow the tab width and
+  re-wrap when the window is resized, and a resize relayouts every tab, not only the visible one.
+
+### Changed
+- Guild readiness shows "Asking the guild..." in the tab and counts answers as they arrive, instead
+  of explaining itself in chat. Chat is kept for cases that need words: sharing off, no guild,
+  combat, rate limited.
+- Changing guild resets the send/receive counters together with the member list.
+- `/ge recommended`, `/ge readiness` and `/ge settings` open that tab. Typing a tab's name used to
+  answer "unknown command" and print the whole help.
+- The catalog detail pane separates the verified facts (project, file, check date) from the
+  evidence note.
+- Every catalog entry carries the date and the note that says how its folder was checked. The
+  "folder unverified" badge is gone because no entry is left with a guessed folder.
+
+### Documentation
+- `docs/DEPENDENCIES.md` records the dependency lines read from each published TOC: the three
+  essentials have no hard dependencies, DungeonManager hard-requires QuestieDB, DBM-Core requires
+  DBM-StatusBarTimers, and the optional links for Baganator, Cheap Upgrades, BugSack and others.
+
+### Tests
+- 152 tests, 1422 assertions. New coverage: the published title of 22 addons resolves to its own
+  entry, 7 similarly named addons do not, the essential state matrix (missing, loaded, disabled,
+  incompatible, one of each) renders all four tabs, a 500-member guild stays inside the roster and
+  store bounds, a 200-message flood stores one record, and 200 refreshes add no frames.
+
 ## [1.8.2] - 2026-12-03
 
 In-game QA release. Fixes the defects reported against 1.8.1 with a bundled test client. The three

@@ -173,7 +173,7 @@ Requires the Forever client (interface `16001`). It is not built for Retail, Cla
 
 ```bash
 make lint      # TOC, metadata, forbidden API and Lua 5.1 syntax checks
-make test      # mocked-client test suite (135 tests)
+make test      # mocked-client test suite (152 tests)
 make package   # dist/GuildEssentialsERROR-<version>.zip + SHA-256
 make all       # lint, test, package
 ```
@@ -203,13 +203,22 @@ none exists yet.
 
 ## Status
 
-Version 1.8.2 fixes the defects a guild member reported from inside the client: SNRN Rummage was
-detected as "Not installed" because it installs into a folder called `Rummage`, colour markup in a
-TOC title defeated title matching, a window-wide gold rule was anchored to the window's mid-height
-and floated over the tab content, status pills wrapped onto two lines, and the category chips
-overlapped. The fixes are covered by regression tests in the mocked client. The addon has **not**
-been executed in the live game client by this project: no screenshots, benchmarks or CurseForge
-installation results are claimed. See `docs/TESTING.md`.
+Version 1.9.0 is the public release candidate. Every recommended addon's published package was
+downloaded and its TOC read, so detection now knows the folder each one really installs into, and
+loose title patterns that could match the wrong addon (`^Bug`, `^Trade`, `^Dungeon`) are anchored
+and specific. Guild readiness keeps every version a member reports even when one essential is
+missing, and says "Asking the guild..." in the tab while replies arrive. The window stays readable
+at the 660px minimum: settings text follows the tab width and the overview's recommended rows no
+longer run underneath their status pill.
+
+Version 1.8.2, reported from inside the client by a guild member and fixed with regression tests,
+is the previous release: SNRN Rummage was detected as "Not installed" because it installs into a
+folder called `Rummage`, colour markup in a TOC title defeated title matching, a window-wide gold
+rule floated over the tab content, status pills wrapped onto two lines, and the category chips
+overlapped.
+
+The addon has **not** been executed in the live game client by this project: no screenshots,
+benchmarks or CurseForge installation results are claimed. See `docs/TESTING.md`.
 
 ## License
 
