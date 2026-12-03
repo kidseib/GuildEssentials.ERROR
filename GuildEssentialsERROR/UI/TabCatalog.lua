@@ -1,0 +1,287 @@
+local addonName, ns = ...
+
+--- Recommended addon catalog. Optional addons stay optional: the catalog only explains,
+--- links and detects. Nothing here installs, enables or reconfigures another addon.
+ns.Tabs = ns.Tabs or {}
+local Tab = {}
+ns.Tabs.catalog = Tab
+
+local T = ns.Theme
+local W = ns.Widgets
+
+function Tab:Build(host)
+    self.host = host
+    self.query = ""
+    self.category = ns.Store.GetSetting("catalogCategory") or "all"
+    self.selectedKey = nil
+
+    local title = W.SectionTitle(host, "Recommended addons", nil)
+    title:SetPoint("TOPLEFT", 2, 0)
+
+    self.hint = W.Label(host, "Optional. Install what you like, ignore the rest - it never affects your readiness score.",
+        T.color.muted, 11)
+    self.hint:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
+
+    self.search = W.Search(host, 240, "Search addons", function(text)
+        Tab.query = text
+        Tab:RefreshList()
+    end)
+    self.search:SetPoint("TOPRIGHT", 0, -2)
+
+    self.categoryButtons = {}
+    local previous
+    for _, category in ipairs(ns.Registry.CATEGORIES) do
+        local button = W.Button(host, category.label, 0, function()
+            Tab.category = category.key
+            ns.Store.SetSetting("catalogCategory", category.key)
+            Tab:RefreshList()
+        end)
+        button:SetHeight(22)
+        button:SetWidth(math.max(64, #category.label * 6 + 18))
+        if previous then
+            button:SetPoint("LEFT", previous, "RIGHT", 4, 0)
+        else
+            button:SetPoint("TOPLEFT", 0, -44)
+        end
+        button.label:SetFontObject(GameFontNormalSmall)
+        button.label:SetText(category.label)
+        self.categoryButtons[category.key] = button
+        previous = button
+    end
+
+    self.list = W.List(host, 40)
+    self.list.scroll:SetPoint("TOPLEFT", 0, -74)
+    self.list.scroll:SetPoint("BOTTOMLEFT", host, "BOTTOM", 0, 0)
+    self.list.scroll:SetWidth(300)
+
+    self.detail = W.Card(host)
+    self.detail:SetPoint("TOPLEFT", self.list.scroll, "TOPRIGHT", 10, 0)
+    self.detail:SetPoint("BOTTOMRIGHT", 0, 0)
+
+    self.detailScroll = W.Scroll(self.detail)
+    self.detailScroll:SetPoint("TOPLEFT", 12, -10)
+    self.detailScroll:SetPoint("BOTTOMRIGHT", -12, 40)
+    local content = self.detailScroll.content
+    self.detailContent = content
+
+    self.dName = W.Label(content, "", T.color.goldBright, 16)
+    self.dCategory = W.Label(content, "", T.color.muted, 11)
+    self.dSummary = W.Body(content, "", T.color.text, 12)
+    self.dWhyTitle = W.Label(content, "Why it helps", T.color.gold, 12)
+    self.dWhy = W.Body(content, "", T.color.muted, 12)
+    self.dBenefitsTitle = W.Label(content, "What you get", T.color.gold, 12)
+    self.dBenefits = W.Body(content, "", T.color.muted, 12)
+    self.dOverlapTitle = W.Label(content, "Do not double up", T.color.warn, 12)
+    self.dOverlap = W.Body(content, "", T.color.muted, 12)
+    self.dInstallTitle = W.Label(content, "How to install", T.color.gold, 12)
+    self.dInstall = W.Body(content, "", T.color.muted, 12)
+    self.dVerified = W.Body(content, "", T.color.dim, 10)
+    self.dVerified:SetWordWrap(true)
+
+    self.dCopy = W.Button(self.detail, "Copy CurseForge link", 152, function()
+        local entry = ns.Registry.Get(Tab.selectedKey)
+        if entry then W.ShowCopyDialog(entry.url, "CurseForge: " .. entry.name) end
+    end)
+    self.dCopy:SetPoint("BOTTOMLEFT", 12, 10)
+
+    self.dOpen = W.Button(self.detail, "Open", 70, function()
+        local entry = ns.Registry.Get(Tab.selectedKey)
+        if not entry then return end
+        local ok, message = ns.Integrations.Open(entry)
+        if not ok then ns.Util.print(message) end
+    end)
+    self.dOpen:SetPoint("BOTTOMLEFT", self.dCopy, "BOTTOMRIGHT", 6, 0)
+
+    self.dIgnore = W.Button(self.detail, "Ignore", 80, function()
+        local entry = ns.Registry.Get(Tab.selectedKey)
+        if not entry then return end
+        local ignored = not ns.Store.IsIgnored(entry.key)
+        ns.Store.SetIgnored(entry.key, ignored)
+        ns.Util.print((ignored and "Ignoring " or "Restoring ") .. entry.name .. " in the catalog.")
+        Tab:RefreshList()
+        Tab:ShowDetail(entry.key)
+    end)
+    self.dIgnore:SetPoint("BOTTOMRIGHT", self.detail, "BOTTOMRIGHT", -12, 10)
+
+    self.list:SetData({}, function() end, "")
+    self:RefreshList()
+end
+
+local function buildRow(row, entry)
+    if not row.name then
+        row.name = W.Label(row, "", T.color.text, 12)
+        row.name:SetPoint("TOPLEFT", 6, -5)
+
+        row.category = W.Label(row, "", T.color.muted, 10)
+        row.category:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -3)
+        row.category:SetPoint("RIGHT", -96, 0)
+        row.category:SetJustifyH("LEFT")
+
+        row.pill = W.StatusPill(row)
+        row.pill:SetSize(92, 17)
+        row.pill:SetPoint("TOPRIGHT", -6, -10)
+
+        row.button = CreateFrame("Button", nil, row)
+        row.button:SetAllPoints()
+
+        row.line = row:CreateTexture(nil, "ARTWORK")
+        row.line:SetPoint("BOTTOMLEFT", 4, 0)
+        row.line:SetPoint("BOTTOMRIGHT", -4, 0)
+        row.line:SetHeight(1)
+        row.line:SetColorTexture(T.Color(T.color.border))
+    end
+
+    row.name:SetText(entry.name)
+    row.category:SetText(ns.Registry.CategoryLabel(entry.category))
+
+    local resolved = ns.Detect.Get(entry.key)
+    local ignored = ns.Store.IsIgnored(entry.key)
+    if ignored then
+        row.pill:Set("stale", "Ignored")
+        row.name:SetTextColor(T.Color(T.color.dim))
+    elseif resolved and resolved.installed then
+        row.pill:Set(resolved.status, resolved.label)
+        row.name:SetTextColor(T.Color(T.color.text))
+    else
+        row.pill:Set("missing", "Not installed")
+        row.name:SetTextColor(T.Color(T.color.text))
+    end
+
+    row.button:SetScript("OnClick", function() Tab:ShowDetail(entry.key) end)
+    row.button:SetScript("OnEnter", function() row.name:SetTextColor(T.Color(T.color.goldBright)) end)
+    row.button:SetScript("OnLeave", function()
+        row.name:SetTextColor(T.Color(ignored and T.color.dim or T.color.text))
+    end)
+end
+
+function Tab:ShowDetail(key)
+    local entry = ns.Registry.Get(key)
+    if not entry then return end
+    self.selectedKey = key
+
+    local resolved = ns.Detect.Get(key)
+    local ignored = ns.Store.IsIgnored(key)
+
+    self.dName:SetText(entry.name)
+    self.dCategory:SetText(ns.Registry.CategoryLabel(entry.category)
+        .. "  |  " .. (entry.required and "Essential" or "Optional"))
+
+    local statusLine = "Status: " .. (resolved and resolved.label or "not checked")
+    if resolved and resolved.version then statusLine = statusLine .. "  |  version " .. resolved.version end
+    if ignored then statusLine = statusLine .. "  |  ignored in this catalog" end
+    self.dSummary:SetText(entry.summary .. "\n" .. statusLine)
+
+    self.dWhy:SetText(entry.why)
+    local benefits = {}
+    for _, benefit in ipairs(entry.benefits or {}) do
+        benefits[#benefits + 1] = "- " .. benefit
+    end
+    self.dBenefits:SetText(table.concat(benefits, "\n"))
+    self.dInstall:SetText(entry.install)
+    self.dOverlap:SetText(entry.overlap or "")
+
+    local overlapShown = entry.overlap ~= nil
+    self.dOverlapTitle:SetShown(overlapShown)
+    self.dOverlap:SetShown(overlapShown)
+
+    local verified = entry.verified or {}
+    local verifiedText = "CurseForge project " .. tostring(entry.projectId or "unknown")
+    if verified.version then verifiedText = verifiedText .. "  |  verified file " .. verified.version end
+    if verified.fileId then verifiedText = verifiedText .. " (file " .. tostring(verified.fileId) .. ")" end
+    if verified.date then verifiedText = verifiedText .. "  |  checked " .. verified.date end
+    if verified.note then verifiedText = verifiedText .. "  |  " .. verified.note end
+    self.dVerified:SetText(verifiedText)
+
+    self.dIgnore:SetText(ignored and "Restore" or "Ignore")
+    self.dOpen:SetEnabled(resolved and resolved.installed or false)
+
+    self:layoutDetail()
+end
+
+function Tab:layoutDetail()
+    local width = (self.detailScroll:GetWidth() or 300) - 4
+    if width < 80 then width = 300 end
+
+    local y = 0
+    local function place(label, gap)
+        label:ClearAllPoints()
+        label:SetPoint("TOPLEFT", 0, -y)
+        label:SetWidth(width)
+        y = y + (label:GetStringHeight() or 14) + (gap or 6)
+    end
+
+    self.dName:ClearAllPoints()
+    self.dName:SetPoint("TOPLEFT", 0, 0)
+    y = 22
+
+    place(self.dCategory, 8)
+    place(self.dSummary, 10)
+    place(self.dWhyTitle, 4)
+    place(self.dWhy, 10)
+    place(self.dBenefitsTitle, 4)
+    place(self.dBenefits, 10)
+    if self.dOverlap:IsShown() then
+        place(self.dOverlapTitle, 4)
+        place(self.dOverlap, 10)
+    end
+    place(self.dInstallTitle, 4)
+    place(self.dInstall, 10)
+    place(self.dVerified, 4)
+
+    self.detailScroll:SetContentHeight(y + 8)
+end
+
+function Tab:RefreshList()
+    if not self.list then return end
+
+    for key, button in pairs(self.categoryButtons) do
+        local active = key == self.category
+        button:SetBackdropBorderColor(T.Color(active and T.color.gold or T.color.border))
+        button.label:SetTextColor(T.Color(active and T.color.goldBright or T.color.muted))
+    end
+
+    local entries = {}
+    local recommended = {}
+    for _, entry in ipairs(ns.Registry.recommended) do
+        recommended[#recommended + 1] = entry
+    end
+    table.sort(recommended, function(left, right)
+        return left.name < right.name
+    end)
+
+    for _, entry in ipairs(recommended) do
+        local categoryOk = (self.category == "all" or entry.category == self.category)
+        if categoryOk and ns.Registry.Matches(entry, self.query) then
+            entries[#entries + 1] = entry
+        end
+    end
+
+    self.list:SetData(entries, buildRow, "No recommended addon matches this search. Try 'All' or a different word.")
+
+    local visible = false
+    for _, entry in ipairs(entries) do
+        if entry.key == self.selectedKey then visible = true end
+    end
+    if visible then
+        self:ShowDetail(self.selectedKey)
+    elseif #entries > 0 then
+        self:ShowDetail(entries[1].key)
+    else
+        self.selectedKey = nil
+    end
+end
+
+function Tab:Focus(key)
+    if not key then return end
+    self.selectedKey = key
+    self.category = "all"
+    self:RefreshList()
+end
+
+function Tab:Refresh()
+    self:RefreshList()
+end
+
+function Tab:Relayout()
+    if self.detailScroll then self:layoutDetail() end
+end
