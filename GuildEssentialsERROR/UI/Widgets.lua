@@ -111,11 +111,19 @@ function W.StatusPill(parent)
     pill.label:SetPoint("RIGHT", -4, 0)
     pill.label:SetJustifyH("LEFT")
 
+    --- Grows to fit its label so a status such as "Enabled, not loaded" stays on one line.
+    function pill:Fit()
+        local width = self.label:GetStringWidth()
+        if type(width) ~= "number" or width <= 0 then width = #(self.label:GetText() or "") * 6 end
+        self:SetWidth(math.max(52, math.ceil(width) + 24))
+    end
+
     function pill:Set(status, text)
         local rgb = T.statusColor[status] or T.color.muted
         self.dot:SetColorTexture(T.Color(rgb))
         self.label:SetText(text or status or "")
         self.label:SetTextColor(T.Color(rgb))
+        self:Fit()
     end
 
     return pill
@@ -205,6 +213,22 @@ function W.Scroll(parent)
     end
 
     return scroll
+end
+
+--- Makes every pill in a list share the widest fitted width, so the status column lines up
+--- instead of stepping in and out with each label. Returns the shared width.
+function W.AlignPills(rows)
+    local widest = 0
+    for _, row in ipairs(rows or {}) do
+        if row.pill and row:IsShown() then
+            widest = math.max(widest, row.pill:GetWidth() or 0)
+        end
+    end
+    if widest <= 0 then return 0 end
+    for _, row in ipairs(rows or {}) do
+        if row.pill and row:IsShown() then row.pill:SetWidth(widest) end
+    end
+    return widest
 end
 
 --- Row list built on a scroll area, with pooled rows so refreshes do not leak frames.

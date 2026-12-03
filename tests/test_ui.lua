@@ -479,6 +479,96 @@ F.describe("UI", function()
         F.assertFalse(ns.Store.GetSetting("simpleUI"))
     end)
 
+    F.test("header and tab rules hang from the top edge, not the window midline", function()
+        local _, ns = boot()
+        ns.UI.Show("overview")
+        local frame = ns.UI.frame or ns.UI.main
+        F.assertNotNil(frame, "main window exists")
+        local rule = frame.headerRule
+        F.assertNotNil(rule, "header rule is kept on the frame")
+        F.assertEquals(rule.points[1].point, "TOPLEFT")
+        F.assertEquals(rule.points[1].y, -58)
+        F.assertEquals(rule.points[2].point, "TOPRIGHT")
+        F.assertEquals(frame.tabRule.points[1].y, -94)
+    end)
+
+    F.test("no thin separator is anchored to the mid-height points of its parent", function()
+        local _, ns = boot()
+        for _, tab in ipairs({ "overview", "readiness", "catalog", "settings" }) do
+            ns.UI.Show(tab)
+        end
+        local offenders = {}
+        local function walk(frame, path)
+            for index, child in ipairs(frame.children or {}) do
+                local here = path .. "/" .. index
+                if child.kind == "Texture" and (child.height or 0) <= 2 then
+                    for _, point in ipairs(child.points or {}) do
+                        -- LEFT/RIGHT are mid-height anchors: a 1px rule there floats in the
+                        -- middle of the content and stays put while the content scrolls.
+                        if point.point == "LEFT" or point.point == "RIGHT" then
+                            offenders[#offenders + 1] = here .. " " .. point.point
+                        end
+                    end
+                end
+                walk(child, here)
+            end
+        end
+        walk(ns.UI.frame or ns.UI.main, "frame")
+        F.assertEquals(#offenders, 0, "mid-anchored separators: " .. table.concat(offenders, ", "))
+    end)
+
+    F.test("status pills fit their label on one line, including Not installed", function()
+        local _, ns = boot()
+        ns.UI.Show("catalog")
+        local catalog = ns.Tabs.catalog
+        local checked = 0
+        for _, row in ipairs(catalog.list.rows) do
+            if row.pill and row.pill:IsShown() then
+                local label = row.pill.label
+                F.assertTrue(label:GetStringWidth() + 20 <= row.pill:GetWidth(),
+                    string.format("pill %q is %d px wide for %d px of text",
+                        label:GetText() or "", row.pill:GetWidth(), label:GetStringWidth()))
+                checked = checked + 1
+            end
+        end
+        F.assertTrue(checked >= 5, "checked several rows")
+        local widths = {}
+        for _, row in ipairs(catalog.list.rows) do
+            if row.pill and row:IsShown() then widths[row.pill:GetWidth()] = true end
+        end
+        local distinct = 0
+        for _ in pairs(widths) do distinct = distinct + 1 end
+        F.assertEquals(distinct, 1, "every pill in the list shares one width")
+        -- The widest catalog status must still fit inside a 300px list.
+        local probe = ns.Widgets.StatusPill(catalog.host)
+        probe:Set("enabled", "Enabled, not loaded")
+        F.assertTrue(probe:GetWidth() <= 160, "widest status fits: " .. probe:GetWidth())
+    end)
+
+    F.test("category chips are measured, never overlapping each other", function()
+        local _, ns = boot()
+        ns.UI.Show("catalog")
+        local catalog = ns.Tabs.catalog
+        for _, width in ipairs({ 620, 900 }) do
+            local rows = catalog:LayoutCategories(width)
+            F.assertTrue(rows >= 1)
+            local previousRight
+            for _, category in ipairs(ns.Registry.CATEGORIES) do
+                local chip = catalog.categoryButtons[category.key]
+                local point = chip.points[1]
+                F.assertEquals(point.point, "TOPLEFT")
+                F.assertTrue(chip:GetWidth() >= chip.label:GetStringWidth() + 8,
+                    "chip " .. category.label .. " is wide enough for its label")
+                if previousRight and point.y == previousRight.y then
+                    F.assertTrue(point.x >= previousRight.right + 4,
+                        string.format("chip %s at x=%d overlaps the previous chip ending at %d",
+                            category.label, point.x, previousRight.right))
+                end
+                previousRight = { y = point.y, right = point.x + chip:GetWidth() }
+            end
+        end
+    end)
+
     F.test("a long catalog name is shortened in the row and complete in the tooltip", function()
         local _, ns = boot()
         ns.UI.Show("catalog")
@@ -489,8 +579,14 @@ F.describe("UI", function()
             if candidate.name and candidate.name:GetText():find("SNRN", 1, true) then row = candidate end
         end
         F.assertNotNil(row, "the SNRN row is rendered")
-        F.assertEquals(#row.name:GetText(), 26, "row name is truncated to fit beside the status pill")
-        F.assertEquals(row.name:GetText():sub(-3), "...")
+        local shown = row.name:GetText()
+        F.assertEquals(shown:sub(-3), "...", "the long name is shortened")
+        local full = "SNRN Rummage - Smart Consumables"
+        F.assertEquals(full:sub(1, #shown - 3), shown:sub(1, -4),
+            "the shortened name is a prefix of the real one")
+        local budget = catalog.list.scroll:GetWidth() - 8 - row.pill:GetWidth() - 22
+        F.assertTrue(row.name:GetStringWidth() <= budget,
+            string.format("fitted name is %d px wide, budget is %d", row.name:GetStringWidth(), budget))
         F.assertEquals(row.category:GetText(), "Economy")
         row.button.scripts.OnEnter()
         F.assertEquals(GameTooltip.title, "SNRN Rummage - Smart Consumables", "the tooltip carries the full name")

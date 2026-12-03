@@ -128,17 +128,19 @@ end
 
 local function buildRow(row, entry)
     if not row.name then
-        row.name = W.Label(row, "", T.color.text, 12)
-        row.name:SetPoint("TOPLEFT", 6, -6)
-
-        row.meta = W.Label(row, "", T.color.muted, 10)
-        row.meta:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -3)
-        row.meta:SetPoint("RIGHT", -220, 0)
-        row.meta:SetJustifyH("LEFT")
-
         row.pill = W.StatusPill(row)
         row.pill:SetSize(120, 18)
         row.pill:SetPoint("TOPRIGHT", -64, -6)
+
+        row.name = W.Label(row, "", T.color.text, 12)
+        row.name:SetPoint("TOPLEFT", 6, -6)
+        row.name:SetPoint("RIGHT", row.pill, "LEFT", -8, 0)
+        row.name:SetWordWrap(false)
+
+        row.meta = W.Label(row, "", T.color.muted, 10)
+        row.meta:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -3)
+        row.meta:SetPoint("RIGHT", row.pill, "LEFT", -8, 0)
+        row.meta:SetJustifyH("LEFT")
 
         row.score = W.Label(row, "", T.color.goldBright, 13)
         row.score:SetPoint("RIGHT", -8, 0)
@@ -228,4 +230,5 @@ function Tab:Refresh()
     end
 
     self.list:SetData(filtered, buildRow, empty)
+    ns.Widgets.AlignPills(self.list.rows)
 end

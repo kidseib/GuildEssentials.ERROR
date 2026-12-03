@@ -38,15 +38,29 @@ local byTitle = {}
 local records = {}
 local snapshot = nil
 
+--- Addon titles carry client markup: |cAARRGGBB colour, |r reset, |T...|t texture, |H...|h
+--- link, |A...|a atlas, |n newline, || literal pipe. "|cff33ccffSNRN|r Rummage" is a real TOC
+--- title and must compare equal to "SNRN Rummage", so the markup is removed before matching.
+local function stripEscapes(value)
+    local text = tostring(value or "")
+    text = text:gsub("|c%x%x%x%x%x%x%x%x", "")
+    text = text:gsub("|T.-|t", ""):gsub("|A.-|a", "")
+    -- A link is |H...|h[text]|h: drop the opening half and the closing marker.
+    text = text:gsub("|H.-|h", ""):gsub("|h", "")
+    text = text:gsub("|n", " "):gsub("|r", ""):gsub("||", "|")
+    return text
+end
+D.StripEscapes = stripEscapes
+
 --- Letters and digits only, lower case. "SNRN_Rummage", "SNRN Rummage" and "snrn-rummage"
 --- all collapse to the same string, so a folder that differs only in punctuation still matches.
 local function normalize(value)
-    return (tostring(value or ""):lower():gsub("[^%a%d]", ""))
+    return (stripEscapes(value):lower():gsub("[^%a%d]", ""))
 end
 
 local function words(value)
     local out = {}
-    for word in tostring(value or ""):lower():gmatch("[%a%d]+") do out[#out + 1] = word end
+    for word in stripEscapes(value):lower():gmatch("[%a%d]+") do out[#out + 1] = word end
     return out
 end
 
@@ -99,7 +113,7 @@ function D.Scan()
             index[folder:lower()] = record
             records[#records + 1] = record
             if type(record.title) == "string" and record.title ~= "" then
-                local key = record.title:lower()
+                local key = stripEscapes(record.title):lower()
                 -- Prefer the first match; duplicate titles are rare and harmless here.
                 if not byTitle[key] then byTitle[key] = record end
             end
@@ -140,7 +154,7 @@ local function findRecord(entry)
     end
 
     if entry.titlePattern then
-        local pattern = entry.titlePattern:lower()
+        local pattern = stripEscapes(entry.titlePattern):lower()
         for title, record in pairs(byTitle) do
             if title:find(pattern) then return record, "title" end
         end

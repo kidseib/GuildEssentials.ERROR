@@ -173,7 +173,7 @@ Requires the Forever client (interface `16001`). It is not built for Retail, Cla
 
 ```bash
 make lint      # TOC, metadata, forbidden API and Lua 5.1 syntax checks
-make test      # mocked-client test suite (120 tests)
+make test      # mocked-client test suite (135 tests)
 make package   # dist/GuildEssentialsERROR-<version>.zip + SHA-256
 make all       # lint, test, package
 ```
@@ -203,10 +203,13 @@ none exists yet.
 
 ## Status
 
-Version 1.8.0 removes ForeverDB from the catalog and fixes a set of UI, detection and
-compatibility bugs. It has **not** been executed in
-the live game client by this project: no screenshots, benchmarks or CurseForge installation
-results are claimed. See `docs/TESTING.md`.
+Version 1.8.2 fixes the defects a guild member reported from inside the client: SNRN Rummage was
+detected as "Not installed" because it installs into a folder called `Rummage`, colour markup in a
+TOC title defeated title matching, a window-wide gold rule was anchored to the window's mid-height
+and floated over the tab content, status pills wrapped onto two lines, and the category chips
+overlapped. The fixes are covered by regression tests in the mocked client. The addon has **not**
+been executed in the live game client by this project: no screenshots, benchmarks or CurseForge
+installation results are claimed. See `docs/TESTING.md`.
 
 ## License
 

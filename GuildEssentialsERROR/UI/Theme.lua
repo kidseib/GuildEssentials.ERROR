@@ -60,13 +60,15 @@ function T.Panel(frame, layer)
     frame:SetBackdropBorderColor(T.Color(T.color.border))
 end
 
---- A 1px separator that follows the modern UI's quiet dividers.
+--- A 1px separator that follows the modern UI's quiet dividers. Anchored to the TOP edge:
+--- "LEFT"/"RIGHT" are the parent's mid-height points, so anchoring there used to drop the rule
+--- into the middle of the tab content, where it stayed put while the content scrolled.
 function T.Divider(parent, yOffset)
     local line = parent:CreateTexture(nil, "ARTWORK")
     line:SetColorTexture(T.Color(T.color.border))
     line:SetHeight(1)
-    line:SetPoint("LEFT", parent, "LEFT", 0, yOffset or 0)
-    line:SetPoint("RIGHT", parent, "RIGHT", 0, yOffset or 0)
+    line:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, yOffset or 0)
+    line:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, yOffset or 0)
     return line
 end
 

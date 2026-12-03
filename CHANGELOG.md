@@ -3,6 +3,39 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.8.2] - 2026-12-03
+
+In-game QA release. Fixes the defects reported against 1.8.1 with a bundled test client. The three
+essentials, the required project relations and every optional recommendation are unchanged.
+
+### Fixed
+- **SNRN Rummage showed "Not installed" on an installation CurseForge reported as up to date.** The
+  published package installs into a folder called `Rummage`, not `SNRNRummage`, and its TOC title is
+  `|cff33ccffSNRN|r Rummage`. The folder alias was added, the project id (1718516) and the 0.5.0
+  version snapshot are recorded, and `/rum` and `/rummage` are listed as its verified commands.
+- **Colour markup in a TOC title defeated title matching.** Client escapes (`|c`, `|r`, `|T`, `|H`,
+  `|A`, `|n`, `||`) are stripped before any title is compared, so a decorated title matches the same
+  addon as a plain one. The bare word "snrn" is deliberately not a match phrase: the author publishes
+  an SNRN family, and a partial match would light up the wrong addon.
+- **A gold rule floated in the middle of the tab content and stayed still while the content scrolled.**
+  The window-wide separators under the header and the tab bar were anchored to the parent's `LEFT`
+  and `RIGHT` points, which are mid-height anchors, so they landed at the vertical centre of the
+  window instead of under the header. They now hang from the top edge, 58 and 94 pixels down.
+- **Status pills wrapped onto two lines and long addon names ran underneath them.** Pills now measure
+  their own label ("Enabled, not loaded" is three times the width of "Loaded"), every pill in a list
+  shares the widest width so the status column lines up, and names are fitted to the remaining pixels
+  instead of a fixed character count. The full name stays in the hover tooltip.
+- **Category chips overlapped.** Chip widths came from a six-pixels-per-character estimate, so
+  "Dungeons" and "Debug & Performance" drew on top of each other. Chips measure their rendered label
+  and still wrap onto another row when the tab is narrow.
+
+### Added
+- `Util.FitText`: shortens text to a pixel budget with the font's own measurements.
+- `Widgets.AlignPills`: one status-column width per list.
+- Regression tests for the reported defects: colour-markup matching, Rummage's real folder and title,
+  divider anchoring, a guard that no thin separator uses a mid-height anchor, pill fitting and
+  alignment, and measured chip widths.
+
 ## [1.8.1] - 2026-12-03
 
 Catalog correctness release. The three essentials and the required project relations are

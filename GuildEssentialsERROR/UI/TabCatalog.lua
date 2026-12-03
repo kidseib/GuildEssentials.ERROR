@@ -105,19 +105,41 @@ function Tab:Build(host)
     self:RefreshList()
 end
 
+--- Fits the name into the space left of the status pill. The pill width changes with the status
+--- text ("Enabled, not loaded" is wider than "Loaded"), so the budget is measured, not guessed.
+function Tab:FitRow(row)
+    if not row.name or not row.entryName then return end
+    -- Rows are anchored to the scroll content, so the scroll width is the budget that is always
+    -- known, even before the client has laid the row out for the first time.
+    local rowWidth = (self.list and self.list.scroll and self.list.scroll:GetWidth()) or 0
+    if rowWidth < 80 then rowWidth = row:GetWidth() or 300 end
+    local pillWidth = (row.pill and row.pill:GetWidth()) or 92
+    local available = math.max(40, rowWidth - 8 - pillWidth - 22)
+    row.name:SetText(ns.Util.FitText(row.name, row.entryName, available))
+end
+
+function Tab:FitRows()
+    if not self.list then return end
+    for _, row in ipairs(self.list.rows) do
+        if row:IsShown() then Tab:FitRow(row) end
+    end
+end
+
 local function buildRow(row, entry)
     if not row.name then
-        row.name = W.Label(row, "", T.color.text, 12)
-        row.name:SetPoint("TOPLEFT", 6, -5)
-
-        row.category = W.Label(row, "", T.color.muted, 10)
-        row.category:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -3)
-        row.category:SetPoint("RIGHT", -96, 0)
-        row.category:SetJustifyH("LEFT")
-
         row.pill = W.StatusPill(row)
         row.pill:SetSize(92, 17)
         row.pill:SetPoint("TOPRIGHT", -6, -10)
+
+        row.name = W.Label(row, "", T.color.text, 12)
+        row.name:SetPoint("TOPLEFT", 6, -5)
+        row.name:SetPoint("RIGHT", row.pill, "LEFT", -8, 0)
+        row.name:SetWordWrap(false)
+
+        row.category = W.Label(row, "", T.color.muted, 10)
+        row.category:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -3)
+        row.category:SetPoint("RIGHT", row.pill, "LEFT", -8, 0)
+        row.category:SetJustifyH("LEFT")
 
         row.button = CreateFrame("Button", nil, row)
         row.button:SetAllPoints()
@@ -129,7 +151,7 @@ local function buildRow(row, entry)
         row.line:SetColorTexture(T.Color(T.color.border))
     end
 
-    row.name:SetText(ns.Util.Truncate(entry.name, 26))
+    row.entryName = entry.name
     row.category:SetText(ns.Registry.CategoryLabel(entry.category))
 
     local resolved = ns.Detect.Get(entry.key)
@@ -144,6 +166,8 @@ local function buildRow(row, entry)
         row.pill:Set("missing", "Not installed")
         row.name:SetTextColor(T.Color(T.color.text))
     end
+
+    Tab:FitRow(row)
 
     row.button:SetScript("OnClick", function() Tab:ShowDetail(entry.key) end)
     row.button:SetScript("OnEnter", function()
@@ -267,7 +291,11 @@ function Tab:LayoutCategories(width)
     for _, category in ipairs(ns.Registry.CATEGORIES) do
         local button = self.categoryButtons[category.key]
         if button then
-            local chipWidth = math.max(64, #category.label * 6 + 18)
+            -- Measure the label with its real font: a six-pixel-per-character estimate made
+            -- "Guild Leadership" wider than its button and the chips overlapped each other.
+            local measured = button.label and button.label:GetStringWidth()
+            if type(measured) ~= "number" or measured <= 0 then measured = #category.label * 7 end
+            local chipWidth = math.max(46, math.ceil(measured) + 22)
             if x > 0 and x + chipWidth > hostWidth then
                 x, row = 0, row + 1
             end
@@ -313,6 +341,8 @@ function Tab:RefreshList()
     end
 
     self.list:SetData(entries, buildRow, "No recommended addon matches this search. Try 'All' or a different word.")
+    W.AlignPills(self.list.rows)
+    self:FitRows()
     if self.count then
         local total = #ns.Registry.recommended
         local filtered = (self.category ~= "all") or (ns.Util.trim(self.query or "") ~= "")
@@ -347,5 +377,6 @@ end
 
 function Tab:Relayout()
     self:LayoutCategories()
+    self:FitRows()
     if self.detailScroll then self:layoutDetail() end
 end

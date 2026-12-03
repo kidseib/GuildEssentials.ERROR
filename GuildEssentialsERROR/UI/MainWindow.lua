@@ -387,7 +387,7 @@ local function buildFrame()
         W.Tooltip(close, "Close", { "Closes the window. Esc does the same." })
         frame.close = close
 
-        T.Divider(frame, -58)
+        frame.headerRule = T.Divider(frame, -58)
     end)
 
     section("tabs", function()
@@ -440,7 +440,7 @@ local function buildFrame()
         end
         UI.LayoutTabs()
 
-        T.Divider(frame, -94)
+        frame.tabRule = T.Divider(frame, -94)
     end)
 
     section("content", function()

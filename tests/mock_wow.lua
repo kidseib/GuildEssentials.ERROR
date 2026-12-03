@@ -60,6 +60,10 @@ local function newFrame(kind, name)
                 return self.text
             elseif key == "GetStringHeight" then
                 return 16
+            elseif key == "GetStringWidth" then
+                -- Seven pixels per character stands in for the client's font metrics: wide
+                -- enough that a character-count estimate under-sizes a chip or a pill.
+                return #(self.text or "") * 7
             elseif key == "SetChecked" then
                 self.checked = ...
             elseif key == "GetChecked" then
@@ -104,7 +108,12 @@ local function newFrame(kind, name)
                 end
             end
             if key == "CreateTexture" then
-                return function() return newFrame("Texture") end
+                return function(self)
+                    local texture = newFrame("Texture")
+                    texture.parent = self
+                    table.insert(self.children, texture)
+                    return texture
+                end
             end
             if key == "CreateAnimationGroup" then
                 return function() return newFrame("AnimationGroup") end

@@ -7,7 +7,7 @@ in-game checklist that still has to be executed by a human on a Forever client.
 
 ```
 $ make test
-126/126 tests passed, 1039 assertions, 0 failures
+135/135 tests passed, 1137 assertions, 0 failures
 
 $ make lint
 19 files checked, 0 errors, 0 warnings
@@ -65,6 +65,19 @@ Mark each item only after doing it on a Forever client. None of these are done.
 - [ ] Disable GuildTool in the AddOns list and reload: row says Disabled with the reload hint.
 - [ ] Simulate an incompatible addon (wrong interface in its TOC): row says Incompatible.
 - [ ] Delete `GuildEssentialsERRORDB` between sessions: settings return to defaults, no error.
+
+### 1.8.2 regression checks (from the in-game bug report)
+- [ ] Recommended Addons: `Dungeons` and `Debug & Performance` chips sit side by side without overlap;
+      at the minimum window width the last chip wraps to a second row instead of clipping.
+- [ ] A long name ("SNRN Rummage - Smart Consumables") is shortened with an ellipsis, the full name
+      appears in the hover tooltip, and the status pill next to it stays on one line.
+- [ ] Every status pill in a list has the same width and its text never wraps.
+- [ ] No gold rule crosses the tab content at rest, and none stays still while a list scrolls. The only
+      window-wide rules are the ones under the header and under the tab bar.
+- [ ] SNRN Rummage, installed from CurseForge into `Interface/AddOns/Rummage`, shows **Loaded** with
+      version 0.5.0 in the catalog and on the Overview dashboard, not "Not installed".
+- [ ] `/rum` opens the Rummage window; the catalog lists `/rum` and `/rummage` as its commands.
+- [ ] Overview and Guild Readiness show the same three fixes (rules, pills, fitted names).
 
 ### Layout and readability
 - [ ] Window at minimum size (660x460): no clipped text, scrollbars appear where needed.

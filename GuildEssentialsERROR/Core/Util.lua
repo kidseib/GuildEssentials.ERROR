@@ -56,6 +56,27 @@ function U.Truncate(value, maxChars)
     return table.concat(pieces) .. "..."
 end
 
+--- Shortens text to a pixel budget using the font object's own measurements, so a long name
+--- stops before the widget beside it instead of running underneath. Returns the input unchanged
+--- when it already fits or when the font has not been measured yet.
+function U.FitText(fontString, value, maxWidth)
+    if type(value) ~= "string" or value == "" then return value or "" end
+    if not fontString or type(maxWidth) ~= "number" or maxWidth <= 0 then return value end
+    fontString:SetText(value)
+    local measured = fontString:GetStringWidth()
+    if type(measured) ~= "number" or measured <= maxWidth then return value end
+    local chars = {}
+    for character in value:gmatch("[%z\1-\127\194-\244][\128-\191]*") do chars[#chars + 1] = character end
+    local low, high = 0, #chars
+    while low < high do
+        local mid = math.floor((low + high + 1) / 2)
+        fontString:SetText(table.concat(chars, "", 1, mid) .. "...")
+        local width = fontString:GetStringWidth()
+        if type(width) ~= "number" or width <= maxWidth then low = mid else high = mid - 1 end
+    end
+    return table.concat(chars, "", 1, low) .. "..."
+end
+
 function U.lower(value)
     if type(value) ~= "string" then return "" end
     return value:lower()
@@ -286,5 +307,5 @@ local function tocField(field)
     return nil
 end
 
-ns.version = tostring(tocField("Version") or "1.8.1")
+ns.version = tostring(tocField("Version") or "1.8.2")
 ns.interfaceVersion = tonumber(tocField("Interface")) or 16001

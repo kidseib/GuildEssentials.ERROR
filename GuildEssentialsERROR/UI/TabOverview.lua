@@ -61,16 +61,18 @@ function Tab:Build(host)
         row.bg:SetAllPoints()
         row.bg:SetColorTexture(1, 1, 1, index % 2 == 0 and 0.02 or 0.0)
 
-        row.name = W.Label(row, "", T.color.text, 13)
-        row.name:SetPoint("TOPLEFT", 12, -5)
-
         row.pill = W.StatusPill(row)
         row.pill:SetPoint("TOPRIGHT", -12, -4)
         row.pill:SetSize(150, 19)
 
+        row.name = W.Label(row, "", T.color.text, 13)
+        row.name:SetPoint("TOPLEFT", 12, -5)
+        row.name:SetPoint("RIGHT", row.pill, "LEFT", -8, 0)
+        row.name:SetWordWrap(false)
+
         row.meta = W.Label(row, "", T.color.muted, 11)
         row.meta:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -2)
-        row.meta:SetPoint("RIGHT", -170, 0)
+        row.meta:SetPoint("RIGHT", row.pill, "LEFT", -8, 0)
         row.meta:SetJustifyH("LEFT")
 
         row.open = W.Button(row, "Open", 70, function()
@@ -269,6 +271,9 @@ function Tab:Refresh()
             W.Tooltip(row.open, "Open " .. entry.name, { "Uses the addon's own command: " .. command })
         end
     end
+
+    W.AlignPills(self.rows)
+    W.AlignPills(self.teaserRows)
 
     self.note:SetText("Sharing: GuildEssentials.ERROR can tell your guildmates which of these three addons you have loaded and which version. "
         .. "No gear, locations, notes or play times are sent. Turn it off any time in Settings.")
