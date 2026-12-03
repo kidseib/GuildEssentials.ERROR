@@ -22,7 +22,7 @@ make all        # lint + 120 tests + dist zip + sha256
 ```
 
 * `make lint` -> 19 files checked, 0 errors, 0 warnings
-* `make test` -> 120/120 tests passed, 951 assertions, 0 failures
+* `make test` -> 120/120 tests passed, 925 assertions, 0 failures
 * `dist/GuildEssentialsERROR-1.8.0.zip` - 21 files, one top-level folder, TOC at its root
   (fixed timestamps, reproducible; CI rebuilds the same bytes)
 * `dist/index.html` - release page for 1.8.0 with the checksum
