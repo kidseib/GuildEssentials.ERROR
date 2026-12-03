@@ -242,6 +242,52 @@ def check_pkgmeta():
         fail(".pkgmeta must not add recommended addons as dependencies")
 
 
+def check_docs_consistency():
+    """The landing page and README must name the same essentials the registry ships."""
+    registry = read(os.path.join(ADDON_DIR, "Core", "Registry.lua"))
+    names = []
+    for block in registry.split("    {")[1:]:
+        if "required = true" not in block:
+            continue
+        match = re.search(r'name = "([^"]+)"', block)
+        if match:
+            names.append(match.group(1))
+    if len(names) != 3:
+        fail(f"could not read three required names from the registry, found {names}")
+        return
+    landing = os.path.join(ROOT, "docs/index.html")
+    readme = os.path.join(ROOT, "README.md")
+    for doc, path in (("docs/index.html", landing), ("README.md", readme)):
+        if not os.path.isfile(path):
+            fail(f"{doc} is missing")
+            continue
+        text = read(path)
+        for name in names:
+            if name not in text:
+                fail(f"{doc} does not name the required addon {name}")
+
+    # The landing page table repeats each essential's one-line pitch; a registry rewrite used to
+    # leave the old pitch behind.
+    landing_text = read(landing) if os.path.isfile(landing) else ""
+    for block in registry.split("    {")[1:]:
+        if "required = true" not in block:
+            continue
+        tagline = re.search(r'tagline = "([^"]+)"', block)
+        if not tagline:
+            fail("a required registry entry has no tagline")
+            continue
+        pitch = tagline.group(1).rstrip(".")
+        if pitch not in landing_text:
+            fail(f"docs/index.html does not carry the current pitch: {pitch}")
+    for doc in ("docs/index.html", "README.md", "docs/CURSEFORGE.md"):
+        path = os.path.join(ROOT, doc)
+        if not os.path.isfile(path):
+            continue
+        for line in read(path).splitlines():
+            if re.search(r"foreverdb", line, re.I) and not re.search(r"remov", line, re.I):
+                fail(f"{doc} still recommends ForeverDB, which left the catalog in 1.8.0: {line.strip()[:80]}")
+
+
 def main():
     if not os.path.isfile(TOC_PATH):
         print("TOC not found; run from the repository root")
@@ -252,6 +298,7 @@ def main():
     check_forbidden_patterns(files)
     check_registry_metadata()
     check_pkgmeta()
+    check_docs_consistency()
 
     for message in warnings:
         print(f"warn: {message}")
