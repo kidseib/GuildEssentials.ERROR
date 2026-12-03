@@ -168,7 +168,7 @@ F.describe("Detect", function()
         local data = ns.Detect.Snapshot()
         F.assertEquals(data.score, 0)
         F.assertEquals(data.bits, "000")
-        F.assertEquals(#data.recommended, 28)
+        F.assertEquals(#data.recommended, 26)
     end)
 
     F.test("an addon older than the version this build knows is reported as outdated", function()

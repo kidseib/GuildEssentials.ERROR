@@ -3,6 +3,15 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.7.0] - 2026-12-03
+
+### Changed
+- Every catalog entry now declares exactly one job, and a test fails if two entries claim the
+  same job. The catalog cannot quietly grow a second addon for a job that is already covered.
+- Removed Leatrix Plus (OneForAll is the guild's utility panel) and Guild Calendar (Social Diary
+  already covers guild social planning).
+- The catalog detail line shows the entry's job, so a player can see why each addon is there.
+
 ## [1.6.0] - 2026-12-03
 
 ### Changed

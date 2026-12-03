@@ -51,8 +51,6 @@ and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
 | Baganator | search link in game | Gear |
 | Syndicator | search link in game | Gear |
 | Deadly Boss Mods | search link in game | Dungeons |
-| Leatrix Plus | search link in game | Immersion |
-| Guild Calendar | search link in game | Guild Leadership |
 
 The fifteen entries marked "search link in game" were requested by guildmates but their exact
 CurseForge project pages are not confirmed yet, so the catalog copies a CurseForge search link

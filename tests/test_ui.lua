@@ -125,7 +125,7 @@ F.describe("UI", function()
         local _, fresh = F.NewAddon({ addons = {} })
         fresh.UI.Show("catalog")
         F.assertEquals(fresh.Tabs.catalog.category, "all")
-        F.assertEquals(fresh.Tabs.catalog.list.count, 28)
+        F.assertEquals(fresh.Tabs.catalog.list.count, 26)
     end)
 
     F.test("catalog filters by category and search, and ignore does not uninstall", function()

@@ -19,6 +19,7 @@ R.CATEGORIES = {
 R.ENTRIES = {
     {
         key = "professionmaster",
+        job = "guild-crafting",
         name = "Profession Master",
         required = true,
         category = "leadership",
@@ -44,6 +45,7 @@ R.ENTRIES = {
     },
     {
         key = "fdblootrolls",
+        job = "loot-rolls",
         name = "FDB Loot Rolls",
         required = true,
         category = "leadership",
@@ -69,6 +71,7 @@ R.ENTRIES = {
     },
     {
         key = "foreverdb",
+        job = "in-game-database",
         name = "ForeverDB",
         required = false,
         category = "exploration",
@@ -93,6 +96,7 @@ R.ENTRIES = {
     },
     {
         key = "guildtool",
+        job = "guild-roster",
         name = "GuildTool",
         required = true,
         category = "leadership",
@@ -117,6 +121,7 @@ R.ENTRIES = {
     },
     {
         key = "guildroster",
+        job = "roster-history",
         name = "Guild Roster Manager",
         required = false,
         category = "leadership",
@@ -140,6 +145,7 @@ R.ENTRIES = {
     },
     {
         key = "spokenenglish",
+        job = "voiceover",
         name = "Spoken: English",
         required = false,
         category = "immersion",
@@ -164,6 +170,7 @@ R.ENTRIES = {
     },
     {
         key = "cheapupgrades",
+        job = "upgrade-advice",
         name = "Cheap Upgrades",
         required = false,
         category = "gear",
@@ -187,6 +194,7 @@ R.ENTRIES = {
     },
     {
         key = "layerswap",
+        job = "layer-switch",
         name = "Layer-Swap",
         required = false,
         category = "exploration",
@@ -209,6 +217,7 @@ R.ENTRIES = {
     },
     {
         key = "auctionator",
+        job = "auction-house",
         name = "Auctionator",
         required = false,
         category = "economy",
@@ -232,6 +241,7 @@ R.ENTRIES = {
     },
     {
         key = "dungeonjournal",
+        job = "dungeon-reference",
         name = "DungeonJournal",
         required = false,
         category = "dungeons",
@@ -255,6 +265,7 @@ R.ENTRIES = {
     },
     {
         key = "tradeboard",
+        job = "crafting-orders",
         name = "Trade Board",
         required = false,
         category = "economy",
@@ -275,6 +286,7 @@ R.ENTRIES = {
     },
     {
         key = "posty",
+        job = "recruitment-posts",
         name = "Posty Forever",
         required = false,
         category = "leadership",
@@ -296,6 +308,7 @@ R.ENTRIES = {
     },
     {
         key = "buggrabber",
+        job = "error-capture",
         name = "Bug Grabber",
         required = false,
         category = "immersion",
@@ -316,6 +329,7 @@ R.ENTRIES = {
     },
     {
         key = "bugsack",
+        job = "error-report",
         name = "Bug Sack",
         required = false,
         category = "immersion",
@@ -336,6 +350,7 @@ R.ENTRIES = {
     },
     {
         key = "readyforever",
+        job = "ready-check",
         name = "Ready Forever",
         required = false,
         category = "leadership",
@@ -356,6 +371,7 @@ R.ENTRIES = {
     },
     {
         key = "dungeonmanager",
+        job = "dungeon-run-log",
         name = "Dungeon Manager",
         required = false,
         category = "dungeons",
@@ -376,6 +392,7 @@ R.ENTRIES = {
     },
     {
         key = "guildbymorricette",
+        job = "officer-tools",
         name = "GuildByMorricette (GBM)",
         required = false,
         category = "leadership",
@@ -396,6 +413,7 @@ R.ENTRIES = {
     },
     {
         key = "openmap",
+        job = "map-open",
         name = "Open Map",
         required = false,
         category = "exploration",
@@ -416,6 +434,7 @@ R.ENTRIES = {
     },
     {
         key = "polestar",
+        job = "coordinates",
         name = "Polestar",
         required = false,
         category = "exploration",
@@ -438,6 +457,7 @@ R.ENTRIES = {
     },
     {
         key = "goblinpawnstars",
+        job = "item-value",
         name = "Goblin Pawn Stars",
         required = false,
         category = "economy",
@@ -458,6 +478,7 @@ R.ENTRIES = {
     },
     {
         key = "maxdps",
+        job = "rotation-helper",
         name = "Max DPS",
         required = false,
         category = "gear",
@@ -478,6 +499,7 @@ R.ENTRIES = {
     },
     {
         key = "habibiperf",
+        job = "performance-readout",
         name = "Habibi Perf",
         required = false,
         category = "gear",
@@ -498,6 +520,7 @@ R.ENTRIES = {
     },
     {
         key = "oneforall",
+        job = "utility-panel",
         name = "OneForAll",
         required = false,
         category = "immersion",
@@ -518,6 +541,7 @@ R.ENTRIES = {
     },
     {
         key = "socialdiary",
+        job = "player-notes",
         name = "Social Diary",
         required = false,
         category = "immersion",
@@ -538,6 +562,7 @@ R.ENTRIES = {
     },
     {
         key = "snrnrummage",
+        job = "bag-search",
         name = "SNRN Rummage - Smart Consumables",
         required = false,
         category = "gear",
@@ -558,6 +583,7 @@ R.ENTRIES = {
     },
     {
         key = "questie",
+        job = "quest-guide",
         name = "Questie",
         required = false,
         category = "immersion",
@@ -579,6 +605,7 @@ R.ENTRIES = {
     },
     {
         key = "dbm",
+        job = "encounter-timers",
         name = "Deadly Boss Mods",
         required = false,
         category = "dungeons",
@@ -599,49 +626,8 @@ R.ENTRIES = {
         verifiedPending = true,
     },
     {
-        key = "leatrixplus",
-        name = "Leatrix Plus",
-        required = false,
-        category = "immersion",
-        projectId = nil,
-        slug = "leatrix-plus",
-        folders = { "Leatrix_Plus", "LeatrixPlus" },
-        match = { "leatrix plus", "leatrixplus", "leatrix" },
-        tagline = "Small quality of life fixes, one settings page.",
-        summary = "One tidy panel of client tweaks: faster loot, no junk selling mistakes, cleaner chat and fewer confirmations.",
-        why = "Most of what makes the default UI feel slow is a handful of checkboxes. This is the shortest path to a calmer interface without replacing it.",
-        benefits = {
-            "Auto sell junk, repair from the guild bank, skip confirmations.",
-            "Cleaner chat and tooltips.",
-            "One settings page instead of ten small addons.",
-        },
-        install = "Optional. Search for \"Leatrix Plus\" on CurseForge - the exact project page for this client is not confirmed yet, so the catalog copies a search link instead of a project link. Never installed automatically.",
-        overlap = "Overlaps with any other general purpose tweak addon. Pick one - installing two only makes it unclear which setting is in charge.",
-        verifiedPending = true,
-    },
-    {
-        key = "guildcalendar",
-        name = "Guild Calendar",
-        required = false,
-        category = "leadership",
-        projectId = nil,
-        slug = "guild-calendar",
-        folders = { "GuildCalendar", "Calendar", "GroupCalendar" },
-        match = { "guild calendar", "guildcalendar", "group calendar", "groupcalendar" },
-        tagline = "Guild events everyone can see and sign up for.",
-        summary = "A shared calendar for raid nights, guild meetings and signups, visible to the whole guild in game.",
-        why = "Raid nights that live in Discord get missed by the people who are not in Discord. An in game calendar reaches every member, including the quiet ones.",
-        benefits = {
-            "One place for raid and event times.",
-            "Signups so officers know who is coming.",
-            "No website, no account, nothing to host.",
-        },
-        install = "Optional. Search for \"Guild Calendar\" on CurseForge - the exact project page for this client is not confirmed yet, so the catalog copies a search link instead of a project link. Never installed automatically.",
-        overlap = "Social Diary records what happened; a calendar announces what is next. If your guild already lives in Discord events, skip this one.",
-        verifiedPending = true,
-    },
-    {
         key = "baganator",
+        job = "bag-window",
         name = "Baganator",
         required = false,
         category = "gear",
@@ -663,6 +649,7 @@ R.ENTRIES = {
     },
     {
         key = "syndicator",
+        job = "cross-character-inventory",
         name = "Syndicator",
         required = false,
         category = "gear",

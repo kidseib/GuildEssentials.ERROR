@@ -35,8 +35,6 @@ local EXPECTED_RECOMMENDED = {
     ["baganator"] = true,
     ["syndicator"] = true,
     ["deadly-boss-mods"] = true,
-    ["leatrix-plus"] = true,
-    ["guild-calendar"] = true,
 }
 
 F.describe("Registry", function()
@@ -56,7 +54,7 @@ F.describe("Registry", function()
 
     F.test("the recommended catalog has no required entries", function()
         local _, ns = F.NewAddon()
-        F.assertEquals(#ns.Registry.recommended, 28)
+        F.assertEquals(#ns.Registry.recommended, 26)
         local seen = {}
         for _, entry in ipairs(ns.Registry.recommended) do
             F.assertTrue(EXPECTED_RECOMMENDED[entry.slug] ~= nil, "unexpected recommendation " .. tostring(entry.slug))
@@ -65,6 +63,17 @@ F.describe("Registry", function()
         end
         for slug in pairs(EXPECTED_RECOMMENDED) do
             F.assertTrue(seen[slug], "missing recommendation " .. slug)
+        end
+    end)
+
+    F.test("no two entries claim the same job", function()
+        local _, ns = F.NewAddon()
+        local seen = {}
+        for _, entry in ipairs(ns.Registry.ENTRIES) do
+            F.assertTrue(type(entry.job) == "string" and #entry.job > 0, "job for " .. entry.key)
+            F.assertTrue(seen[entry.job] == nil,
+                "duplicate job '" .. entry.job .. "' on " .. entry.key .. " and " .. tostring(seen[entry.job]))
+            seen[entry.job] = entry.key
         end
     end)
 
@@ -124,7 +133,7 @@ F.describe("Registry", function()
         F.assertTrue(slugs["dungeonjournal"])
         F.assertTrue(slugs["dungeon-manager"])
         F.assertTrue(slugs["deadly-boss-mods"])
-        F.assertEquals(#ns.Registry.Filter("", "all"), 31)
+        F.assertEquals(#ns.Registry.Filter("", "all"), 29)
     end)
 
     F.test("verified metadata is present for every addon with a project id", function()

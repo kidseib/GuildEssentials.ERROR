@@ -184,6 +184,11 @@ function Tab:ShowDetail(key)
             statusLine = statusLine .. " (" .. resolved.detectedTitle .. ")"
         end
     end
+    if entry.job then
+        -- The catalog gives every entry exactly one job, so a player can see at a glance that
+        -- nothing here duplicates something they already run.
+        statusLine = statusLine .. "  |  job: " .. entry.job:gsub("%-", " ")
+    end
     if ignored then statusLine = statusLine .. "  |  ignored in this catalog" end
     self.dSummary:SetText(entry.summary .. "\n" .. statusLine)
 
