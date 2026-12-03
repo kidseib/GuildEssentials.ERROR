@@ -164,9 +164,10 @@ local function buildFrame()
         frame.scorePill = scorePill
         frame.score = scorePill.label
 
-        local close = W.Button(header, "x", 24, function() UI.Hide() end)
+        local close = W.Button(header, "X", 26, function() UI.Hide() end)
         close:SetPoint("TOPRIGHT", 0, 0)
-        close:SetSize(24, 22)
+        close:SetSize(26, 22)
+        W.Tooltip(close, "Close", { "Closes the window. Esc does the same." })
         frame.close = close
 
         T.Divider(frame, -58)
@@ -246,9 +247,13 @@ local function buildFrame()
     section("footer", function()
         local footer = W.Label(frame, "", T.color.dim, 11)
         footer:SetPoint("BOTTOMLEFT", 16, 10)
-        footer:SetPoint("RIGHT", frame, "RIGHT", -80, 0)
+        footer:SetPoint("RIGHT", frame, "RIGHT", -104, 0)
         footer:SetJustifyH("LEFT")
         frame.footer = footer
+
+        local footerClose = W.Button(frame, "Close", 80, function() UI.Hide() end)
+        footerClose:SetPoint("BOTTOMRIGHT", -14, 8)
+        frame.footerClose = footerClose
     end)
 
     section("esc", function()

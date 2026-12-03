@@ -80,6 +80,12 @@ function handlers:ADDON_LOADED(name)
 end
 
 function handlers:PLAYER_LOGIN()
+    -- The minimap can be missing or resized at ADDON_LOADED, so make sure the button exists.
+    if ns.Minimap and not ns.Minimap.IsCreated() then
+        pcall(ns.Minimap.Create)
+    end
+    if ns.Minimap then pcall(ns.Minimap.Apply) end
+
     ns.Detect.Scan()
     ns.Comms.RefreshRoster()
     local changed = ns.Store.SyncGuild(guildKey())
@@ -160,6 +166,7 @@ local function printHelp()
     ns.Util.print("/ge reset - reset window position and the welcome card")
     ns.Util.print("/ge scan - rescan installed addons")
     ns.Util.print("/ge debug - print what the addon and the client support")
+    ns.Util.print("/ge welcome - show the welcome card again")
 end
 
 local function handleSlash(message)
@@ -192,6 +199,11 @@ local function handleSlash(message)
         ns.UI.ResetPosition()
         ns.Store.SetSetting("onboarded", false)
         ns.Util.print("Window position and welcome card reset.")
+        if ns.UI then ns.UI.Refresh() end
+    elseif command == "welcome" then
+        ns.Store.SetSetting("onboarded", false)
+        ns.UI.Show("overview")
+        if ns.Onboarding then ns.Onboarding.Refresh() end
         if ns.UI then ns.UI.Refresh() end
     elseif command == "debug" then
         for line in tostring(ns.UI.DebugText()):gmatch("[^\n]+") do

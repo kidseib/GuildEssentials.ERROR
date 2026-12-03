@@ -32,6 +32,7 @@ function M.Create()
     button = CreateFrame("Button", "GuildEssentialsERRORMinimapButton", Minimap, "BackdropTemplate")
     button:SetSize(28, 28)
     button:SetFrameStrata("MEDIUM")
+    button:SetFrameLevel((tonumber(Minimap:GetFrameLevel()) or 0) + 8)
     button:SetBackdrop({
         bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -99,6 +100,10 @@ function M.Create()
 
     M.Apply()
     return button
+end
+
+function M.IsCreated()
+    return button ~= nil
 end
 
 function M.Apply()

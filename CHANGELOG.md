@@ -3,6 +3,18 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.0.3] - 2026-12-03
+
+### Added
+- Welcome card now greets the player by name, names their guild and carries the
+  "Glory to the guild." tagline, with a clear `Start here` button to close it.
+- A `Close` button in the footer next to the header `X`, and a tooltip on the header button.
+- `/ge welcome` brings the welcome card back without resetting anything else.
+
+### Fixed
+- The minimap button is created again at login if it is missing, sits above the minimap's
+  own buttons, and no longer depends on the minimap existing at load time.
+
 ## [1.0.2] - 2026-12-03
 
 ### Fixed
