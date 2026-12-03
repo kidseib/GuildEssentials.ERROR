@@ -151,6 +151,15 @@ local function scheduleReply(sender)
     local now = ns.Util.clock()
     local until_ = peerReplies[sender]
     if until_ and until_ > now then return false end
+    -- Expired cooldowns are dropped as we go: the table is bounded by the number of peers who
+    -- spoke recently, not by everyone who ever spoke.
+    if ns.Util.count(peerReplies) > 200 then
+        local kept = {}
+        for name, expiry in pairs(peerReplies) do
+            if expiry > now then kept[name] = expiry end
+        end
+        peerReplies = kept
+    end
     peerReplies[sender] = now + C.PEER_COOLDOWN
 
     local delay = C.REPLY_MIN + math.random() * (C.REPLY_MAX - C.REPLY_MIN)

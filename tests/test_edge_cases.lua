@@ -188,4 +188,45 @@ F.describe("Edge cases", function()
         F.assertEquals(ns.Util.compareSameShape("1.6.0", "1.7.1"), -1)
         F.assertEquals(ns.Util.compareSameShape("2.0.0", "1.7.1"), 1)
     end)
+
+    F.test("an addon that loads after login is detected without a manual rescan", function()
+        local mock, ns = F.NewAddon({ addons = {
+            { "GuildTool", "GuildTool", { loaded = false, loadable = true } },
+        } })
+        F.assertEquals(ns.Detect.Get("guildtool").status, "enabled")
+
+        for _, addon in ipairs(mock.addons) do addon.loaded = true end
+        mock:FireEvent("ADDON_LOADED", "SomeOtherAddon")
+        mock:RunTimers()
+
+        F.assertEquals(ns.Detect.Get("guildtool").status, "loaded",
+            "the debounced refresh rescans instead of reusing the old load state")
+    end)
+
+    F.test("a burst of roster updates refreshes the window once", function()
+        local mock, ns = F.NewAddon({})
+        mock.guild.members = { { name = "Alice", online = true } }
+        local refreshes = 0
+        local original = ns.UI.Refresh
+        ns.UI.Refresh = function(...)
+            refreshes = refreshes + 1
+            return original(...)
+        end
+        for _ = 1, 5 do mock:FireEvent("GUILD_ROSTER_UPDATE") end
+        F.assertEquals(refreshes, 0, "nothing is rebuilt before the burst settles")
+        mock:RunTimers()
+        F.assertEquals(refreshes, 1, "one refresh for the whole burst")
+        ns.UI.Refresh = original
+    end)
+
+    F.test("resetting the position keeps the size the player chose", function()
+        local mock, ns = F.NewAddon({})
+        ns.UI.Show("overview")
+        ns.UI.frame:SetSize(900, 640)
+        ns.UI.ResetPosition()
+        local win = ns.Store.GetSetting("win")
+        F.assertEquals(win.point, "CENTER")
+        F.assertEquals(win.w, 900)
+        F.assertEquals(win.h, 640)
+    end)
 end)

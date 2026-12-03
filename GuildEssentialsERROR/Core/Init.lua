@@ -17,6 +17,7 @@ local function guildKey()
 end
 
 local rosterTimer
+local rosterWorkTimer
 
 local function scheduleRosterRefresh()
     if rosterTimer then rosterTimer:Cancel() end
@@ -30,7 +31,24 @@ local function scheduleRefresh()
     if refreshTimer then refreshTimer:Cancel() end
     refreshTimer = C_Timer.NewTimer(REFRESH_DELAY, function()
         refreshTimer = nil
-        ns.Detect.Invalidate()
+        -- Scan, not just invalidate: IsAddOnLoaded is captured at scan time, so an addon that
+        -- finished loading after the last scan would otherwise stay "enabled, not loaded".
+        ns.Detect.Scan()
+        if ns.UI then ns.UI.Refresh() end
+    end)
+end
+
+--- Roster events arrive in bursts while the client walks the guild list. Coalesce them into one
+--- refresh so a 400 member guild does not rebuild the tab per member.
+local function scheduleRosterWork()
+    if rosterWorkTimer then rosterWorkTimer:Cancel() end
+    rosterWorkTimer = C_Timer.NewTimer(0.5, function()
+        rosterWorkTimer = nil
+        local changed = ns.Store.SyncGuild(guildKey())
+        if changed then
+            ns.Comms.ResetPeerState()
+            ns.Util.print("Guild changed - cached readiness was cleared.")
+        end
         if ns.UI then ns.UI.Refresh() end
     end)
 end
@@ -119,12 +137,7 @@ end
 
 function handlers:GUILD_ROSTER_UPDATE()
     ns.Comms.RefreshRoster()
-    local changed = ns.Store.SyncGuild(guildKey())
-    if changed then
-        ns.Comms.ResetPeerState()
-        ns.Util.print("Guild changed - cached readiness was cleared.")
-    end
-    if ns.UI then ns.UI.Refresh() end
+    scheduleRosterWork()
 end
 
 function handlers:PLAYER_GUILD_UPDATE()

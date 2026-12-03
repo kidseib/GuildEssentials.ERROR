@@ -491,4 +491,19 @@ F.describe("UI", function()
         F.assertEquals(bottom, 16, "the list stops above the count line")
         F.assertContains(tab.count:GetText(), "25 optional addons")
     end)
+
+    F.test("repeated refreshes and tab switches create no new frames", function()
+        local mock, ns = boot()
+        for _, tab in ipairs(ns.UI.TABS) do ns.UI.Show(tab.key) end
+        local afterFirstPass = #mock.frames
+
+        for _ = 1, 20 do
+            for _, tab in ipairs(ns.UI.TABS) do
+                ns.UI.Show(tab.key)
+                ns.UI.Refresh()
+            end
+        end
+        F.assertEquals(#mock.frames, afterFirstPass,
+            "80 refreshes across four tabs must reuse the frames that already exist")
+    end)
 end)

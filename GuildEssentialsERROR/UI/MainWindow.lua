@@ -610,7 +610,12 @@ function UI.ResetPosition()
     if not UI.frame then return end
     UI.frame:ClearAllPoints()
     UI.frame:SetPoint("CENTER")
-    ns.Store.SetSetting("win", { point = "CENTER", x = 0, y = 0 })
+    -- Keep the size the player chose; only the position is being reset.
+    ns.Store.SetSetting("win", {
+        point = "CENTER", x = 0, y = 0,
+        w = math.floor(UI.frame:GetWidth() or UI.DEFAULT_WIDTH),
+        h = math.floor(UI.frame:GetHeight() or UI.DEFAULT_HEIGHT),
+    })
 end
 
 --- Capability probe. Answers "does this client support what we use" in one command,
