@@ -1,0 +1,141 @@
+# GuildEssentials.ERROR
+
+**One link. One installation. Three essentials. A curated set of optional extras.**
+
+GuildEssentials.ERROR is a free, open-source guild companion for **World of Warcraft: Forever**
+(interface `16001`). It installs the three addons our guild runs, explains the optional extras,
+and shows a private, opt-in guild readiness overview.
+
+![GuildEssentials.ERROR icon](docs/icon-512.png)
+
+## The three essentials (installed automatically)
+
+Installing GuildEssentials.ERROR through the CurseForge app also installs these three projects,
+because they are declared as required project relations on the CurseForge project:
+
+| Addon | CurseForge | Installed folder | Why the guild uses it |
+| --- | --- | --- | --- |
+| Profession Master | [profession-master](https://www.curseforge.com/wow/addons/profession-master) | `ProfessionMaster` | Guild crafting, recipes, cooldowns |
+| ForeverDB | [foreverdb](https://www.curseforge.com/wow/addons/foreverdb) | `ForeverDB` | Quests, dungeons, gear and professions in game |
+| GuildTool | [guildtool](https://www.curseforge.com/wow/addons/guildtool) | `GuildTool` | Members, alts, trade board, group finder |
+
+The addon itself still loads when none of them are installed, and then explains what is missing
+and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
+
+## Optional extras (never installed for you)
+
+| Addon | CurseForge | Category |
+| --- | --- | --- |
+| Spoken: English | [spoken-english](https://www.curseforge.com/wow/addons/spoken-english) | Immersion |
+| Cheap Upgrades | [cheap-upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | Gear |
+| Layer-Swap | [layer](https://www.curseforge.com/wow/addons/layer) | Exploration |
+| Guild Roster Manager | [guild-roster-manager](https://www.curseforge.com/wow/addons/guild-roster-manager) | Guild Leadership |
+| Auctionator | [auctionator](https://www.curseforge.com/wow/addons/auctionator) | Economy |
+| DungeonJournal | [dungeonjournal](https://www.curseforge.com/wow/addons/dungeonjournal) | Dungeons |
+
+Spoken: English is listed as an optional recommendation precisely because it works best when the
+CurseForge app installs it and its voice packs. Adding it as a required relation of this addon
+would drag several gigabytes of audio into every installation.
+
+## What the addon does
+
+**Overview** - a readiness score from 0/3 to 3/3, with the real state of each essential addon:
+loaded, enabled but not loaded, disabled, missing, or incompatible. Installed versions are shown
+when the client exposes them, together with a concrete troubleshooting line.
+
+**Guild Readiness** - the members who opted in, their score and per-addon versions, sorted by
+state (ready, incomplete, stale, offline, unverified). A member without this addon never appears
+and is never labelled as missing addons.
+
+**Recommended Addons** - searchable, categorized catalog with descriptions, benefits, install
+steps and overlap warnings ("do not install this next to that, they do the same job"). Entries can
+be ignored; ignoring only hides them from you.
+
+**Settings** - sharing, minimap button, login notification (off by default), diagnostics, data
+reset, and the welcome card replay.
+
+## Privacy contract
+
+When sharing is on, the addon sends exactly one small record over the guild addon channel:
+
+```
+GEX1|S|111|3|7.3.1|0.81.1|1.15.9|1767225600|1.0.0
+ |   | |  |    |       |       |          |        addon version
+ |   | |  |    |       |       |          +- when the state was measured
+ |   | |  |    +-------+-------+------------ installed version per essential addon ("-" unknown)
+ |   | |  +-------------------------------- essentials that are loaded (0-3)
+ |   | +----------------------------------- 1 loaded, 2 installed but unusable, 0 missing
+ |   +------------------------------------- S = state, H = probe
+ +----------------------------------------- protocol header
+```
+
+Status digits: `1` loaded, `2` installed but not usable (disabled, incompatible or not loaded),
+`0` missing. No name, level, class, gear, location, note, play time or target is ever sent.
+There is no server component and no telemetry; the message goes from client to client inside
+the game.
+
+Sharing is on by default because a readiness overview with nobody in it is useless, it is
+explained before anything is sent, and it can be switched off in one click in Settings or with
+`/ge share off`. Incoming messages are validated, rate limited (one per peer per 45 s), only
+accepted from current guild members, and cached data is cleared when you change guilds.
+
+## Commands
+
+| Command | Effect |
+| --- | --- |
+| `/ge` or `/guildessentials` | Open or close the window |
+| `/ge help` | List every command |
+| `/ge share on\|off` | Toggle guild sharing |
+| `/ge refresh` | Ask the guild for readiness |
+| `/ge diagnostics` | Print what the addon sees |
+| `/ge minimap` | Toggle the minimap button |
+| `/ge reset` | Reset window position and welcome card |
+| `/ge scan` | Rescan installed addons |
+
+## Installation
+
+**CurseForge app (recommended):** search for *GuildEssentials.ERROR*, click Install. The three
+essentials arrive with it.
+
+**Manual:** download the release ZIP, extract `GuildEssentialsERROR` into
+`World of Warcraft\_forever_\Interface\AddOns\`, and install the three essentials yourself.
+
+Requires the Forever client (interface `16001`). It is not built for Retail, Classic Era or a
+1.12 private server client.
+
+## Development
+
+```bash
+make lint      # TOC, metadata, forbidden API and Lua 5.1 syntax checks
+make test      # mocked-client test suite (73 tests)
+make package   # dist/GuildEssentialsERROR-1.0.0.zip + SHA-256
+make all       # lint, test, package
+```
+
+The test suite runs against a mock of the client (`tests/mock_wow.lua`), not against the game.
+See `docs/TESTING.md` for what is covered and what still needs a human in game, and
+`docs/DEPENDENCIES.md` for the verified CurseForge relations.
+
+## Repository layout
+
+```
+GuildEssentialsERROR/        the addon itself (this folder goes into AddOns)
+  Core/                      registry, detection, storage, comms, event wiring
+  UI/                        theme, widgets, window and tabs
+  Modules/                   onboarding, minimap button
+  Media/icon.tga             addon icon
+tests/                       Lua 5.1 test suite and client mock
+tools/                       linter, packager, icon generator
+docs/                        research, dependencies, CurseForge, testing
+```
+
+## Status
+
+Version 1.0.0 is feature complete and passes the automated suite. It has **not** been executed in
+the live game client by this project: no screenshots, benchmarks or CurseForge installation
+results are claimed. See `docs/TESTING.md`.
+
+## License
+
+MIT. Third-party addons are never bundled or redistributed; each one stays an independent
+project with its own license.

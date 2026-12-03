@@ -1,0 +1,85 @@
+# Testing
+
+Two layers exist: an automated mocked-client suite that runs on every commit, and a manual
+in-game checklist that still has to be executed by a human on a Forever client.
+
+## Automated results (2026-12-03)
+
+```
+$ make test
+73/73 tests passed, 429 assertions, 0 failures
+
+$ make lint
+16 files checked, 0 errors, 0 warnings
+```
+
+Environment: Lua 5.1.5 built from source, no WoW client involved. The suite loads the real TOC,
+loads every listed file in order into one namespace, and drives the code through a mock of the
+client (`tests/mock_wow.lua`) that records addon messages, frames and timers.
+
+### Coverage
+
+| Area | Tests |
+| --- | --- |
+| Util | trim, sanitize, split, version compare, human time, hash, throttle interval + budget |
+| Registry | exactly 3 required and 6 recommended, project IDs/slugs/folders, copy completeness, category set, overlap notes, verified metadata |
+| Detection | all 8 presence combinations of the three essentials, disabled, incompatible, enabled-not-loaded, unknown reason, title fallback, folder aliases, Spoken core vs Spoken: English, empty client, cache invalidation, version clamping |
+| Store | defaults, corrupted SavedVariables repair (wrong types, numeric keys, negative counters), name validation, prune by age and cap, guild change, ignore/dismiss, reset paths, window position |
+| Comms | protocol round-trip, 10 malformed/hostile payloads rejected, roster gate, duplicate suppression, probe reply with peer cooldown, sharing off, combat queue, burst and rolling budget, state mapping (ready/incomplete/offline/stale/unverified), 120-member burst |
+| UI | first-login window, every tab build + refresh + relayout, real row text, disabled explanation, readiness counts and search, 400-member roster, row pool reuse (no frame growth over 40 refreshes), long names, catalog filter/search/ignore, overlap pane, settings toggles, slash commands, guild change, opt-in notification |
+
+### Reproducing
+
+```bash
+# Lua 5.1 is required; any 5.1 binary works
+lua5.1 tests/run.lua          # or: make test
+luac5.1 -p $(find GuildEssentialsERROR -name '*.lua')   # or: make lint
+python3 tools/check_addon.py
+python3 tools/package.py
+```
+
+## What the automated suite cannot prove
+
+* The mock is not the client. Frame geometry (`GetStringHeight`, anchors) is approximated, so
+  clipping can only be judged visually.
+* `C_AddOns.GetAddOnInfo` reason strings, `C_ChatInfo.SendAddonMessage` behaviour and guild
+  roster availability on Forever are taken from the published API documentation, not observed.
+* CurseForge auto-installation of the three relations has not been tested with the real app.
+
+## Manual in-game checklist (not yet performed)
+
+Mark each item only after doing it on a Forever client. None of these are done.
+
+### Install and first run
+- [ ] Fresh `WTF` + `Interface/AddOns` with only GuildEssentials.ERROR present: window opens, 0/3, no Lua error.
+- [ ] Install only Profession Master: score 1/3, the other two rows say Missing with a link.
+- [ ] Install all three: 3/3, versions shown, "Open" buttons open each addon.
+- [ ] Disable GuildTool in the AddOns list and reload: row says Disabled with the reload hint.
+- [ ] Simulate an incompatible addon (wrong interface in its TOC): row says Incompatible.
+- [ ] Delete `GuildEssentialsERRORDB` between sessions: settings return to defaults, no error.
+
+### Layout and readability
+- [ ] Window at minimum size (660x460): no clipped text, scrollbars appear where needed.
+- [ ] Window at maximum size (1040x800): detail pane and lists stretch, nothing overlaps.
+- [ ] UI scale 0.64 and 1.0: text stays legible, tab labels do not overlap.
+- [ ] German client (`deDE`): German TOC notes show in the AddOns list, no missing glyphs.
+- [ ] Long character name (25+ chars) in Guild Readiness: truncated, no overlap with the pill.
+- [ ] 500-member guild roster: readiness tab opens without a hitch, search stays responsive.
+
+### Behaviour
+- [ ] `/ge`, `/guildessentials`, `/ge help`, each subcommand.
+- [ ] Minimap button: click opens, right click opens Settings, drag repositions and survives reload.
+- [ ] Compartment button (addon list minimap menu) opens the window.
+- [ ] Onboarding: dismiss, reload, stays dismissed; `/ge reset` brings it back.
+- [ ] Ready/incomplete/stale/offline states with two accounts in one guild.
+- [ ] Member without the addon never appears in the list.
+- [ ] Change guild: cached participants disappear immediately.
+- [ ] Two clients sharing readiness: values arrive within seconds, no chat spam.
+- [ ] `/ge share off`: no outgoing messages (check with a second client), list stops updating.
+- [ ] Combat: open the window, pull a mob, resize and click tabs; no taint or errors.
+- [ ] Logout and reload 5 times: no growing memory, no duplicate frames (`/dump` frame count).
+
+### CurseForge
+- [ ] Clean CurseForge app profile: installing GuildEssentials.ERROR pulls the three essentials.
+- [ ] The six recommendations are **not** installed automatically.
+- [ ] Uploaded ZIP installs without a "missing dependency" warning.

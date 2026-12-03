@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, test, package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lua 5.1
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1
+          lua5.1 -v
+          luac5.1 -v
+
+      - name: Static checks (TOC, metadata, forbidden APIs, syntax)
+        run: python3 tools/check_addon.py
+
+      - name: Unit tests on the client mock
+        run: lua5.1 tests/run.lua
+
+      - name: Build release archive
+        run: python3 tools/package.py
+
+      - name: Verify archive checksum
+        run: |
+          cd dist
+          sha256sum -c GuildEssentialsERROR-1.0.0.zip.sha256
+
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: GuildEssentialsERROR
+          path: |
+            dist/GuildEssentialsERROR-1.0.0.zip
+            dist/GuildEssentialsERROR-1.0.0.zip.sha256
+          if-no-files-found: error

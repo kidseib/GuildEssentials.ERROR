@@ -1,0 +1,24 @@
+package-as: GuildEssentialsERROR
+
+ignore:
+  - .github
+  - docs
+  - tests
+  - tools
+  - dist
+  - README.md
+  - CHANGELOG.md
+  - PROGRESS.md
+  - LICENSE
+  - Makefile
+  - .pkgmeta
+  - .gitignore
+  - .gitattributes
+
+# The three addons our guild uses. CurseForge downloads these automatically for anyone
+# who installs GuildEssentials.ERROR. Recommended addons are intentionally NOT listed
+# here: they must stay opt-in, so they are only described inside the in-game catalog.
+required-dependencies:
+  - profession-master
+  - foreverdb
+  - guildtool
