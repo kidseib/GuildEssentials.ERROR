@@ -180,6 +180,7 @@ function Tab:DiagnosticsText()
         "Guild: " .. tostring(ns.Store.Meta().guildKey ~= "" and ns.Store.Meta().guildKey or "none"),
         "Roster size: " .. tostring(ns.Comms.RosterSize()),
         "Participants cached: " .. tostring(ns.Util.count(ns.Store.GetMembers())),
+        "Audit: " .. (ns.Store.GetSetting("audit") and "whole guild" or "participants only"),
         "Messages sent: " .. tostring(stats.sends) .. ", received: " .. tostring(stats.receives) .. ", dropped: " .. tostring(stats.dropped),
     }
     for _, resolved in ipairs(data.required) do

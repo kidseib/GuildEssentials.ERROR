@@ -28,6 +28,7 @@ local recent = {}
 local pendingHello = false
 local roster = {}
 local rosterNames = {}
+local rosterList = {}
 local rosterSize = 0
 
 local function normalizeName(name)
@@ -39,7 +40,7 @@ end
 
 --- Guild roster names and online state, refreshed only on roster events.
 function C.RefreshRoster()
-    roster, rosterNames, rosterSize = {}, {}, 0
+    roster, rosterNames, rosterList, rosterSize = {}, {}, {}, 0
     local request, count, get = ns.Util.rosterApi()
     if not request then return end
     pcall(request)
@@ -52,16 +53,31 @@ function C.RefreshRoster()
         if result[1] and type(result[2]) == "string" and result[2] ~= "" then
             local key = normalizeName(result[2])
             if key ~= "" and not roster[key] then
-                roster[key] = { name = ns.Util.sanitize(result[2], 60), online = result[10] == true }
+                local record = {
+                    name = ns.Util.sanitize(result[2], 60),
+                    online = result[10] == true,
+                    status = type(result[11]) == "string" and result[11] or nil,
+                    rank = tonumber(result[4]),
+                    level = tonumber(result[5]),
+                }
+                roster[key] = record
                 rosterNames[#rosterNames + 1] = key
+                rosterList[#rosterList + 1] = record
                 rosterSize = rosterSize + 1
             end
         end
     end
+    table.sort(rosterList, function(left, right) return ns.Util.lower(left.name) < ns.Util.lower(right.name) end)
 end
 
 function C.RosterSize()
     return rosterSize
+end
+
+--- Every member of the current guild, sorted by name. Read-only: callers must not mutate it.
+--- Empty when the client has not handed over a roster yet, which the audit treats as "unknown".
+function C.RosterEntries()
+    return rosterList
 end
 
 function C.RosterState(name)
@@ -311,7 +327,7 @@ function C.MemberState(record)
 end
 
 function C.ClearRoster()
-    roster, rosterNames, rosterSize = {}, {}, 0
+    roster, rosterNames, rosterList, rosterSize = {}, {}, {}, 0
 end
 
 function C.ResetPeerState()

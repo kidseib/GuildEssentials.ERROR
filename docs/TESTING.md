@@ -83,6 +83,26 @@ Run these in the client before publishing; the automated suite covers them again
 7. Guild Readiness with one guildmate missing FDB Loot Rolls: their GuildTool version is still
    listed.
 
+### 1.10.0 regression checks - whole guild audit
+
+1. Guild Readiness with the audit off: only participants are listed, exactly as in 1.9.0.
+2. Tick **Whole guild**: every roster member appears. Members who answered show their state and
+   score; everybody else shows a grey **No data** pill, `-` where the score goes, and the line
+   "Online now | no reply yet" or "Offline when last seen | no reply yet".
+3. Count the summary against the roster: `Guild:` must equal the guild size, `Answered:` the
+   number of rows with a real state, `No data:` the rest, `Online now:` the silent rows that are
+   online.
+4. Hover a **No data** pill: the tooltip names all three possible reasons and states that nobody
+   is marked as missing addons.
+5. Untick **Whole guild**, close the window, `/reload`, reopen: the participant list is back and
+   nobody is left with an empty readiness tab.
+6. Invite/remove a guildmate while the audit is open, then `/ge scan`: the roster and the counts
+   follow the change, and a removed member with a cached record is a count (`left`), not a row.
+7. Turn sharing off on a second account that has the addon: that member becomes **No data**, not
+   a zero score - the exact case the audit must never misreport.
+8. In a 500-member guild the window stays responsive and the list stops at 300 rows while the
+   summary still reports the real guild size.
+
 ### 1.8.2 regression checks (from the in-game bug report)
 - [ ] Recommended Addons: `Dungeons` and `Debug & Performance` chips sit side by side without overlap;
       at the minimum window width the last chip wraps to a second row instead of clipping.

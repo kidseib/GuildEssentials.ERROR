@@ -3,6 +3,29 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.10.0] - 2026-12-03
+
+Adds the question the readiness tab could not answer: who in the guild is not in yet.
+
+### Added
+- **Whole guild audit.** A "Whole guild" checkbox on Guild Readiness lists every member of the
+  roster, not only the ones who answered. Answered members keep their real state and score;
+  everyone else is one neutral row: *No data*.
+- The audit counts, not guesses: `Guild: 47 | Answered: 12 | No data: 35 | Online now: 3`.
+- Cached records whose player has left the guild are counted as `left` and never listed as rows.
+- `/ge diagnostics` reports whether the audit is on.
+
+### Deliberately not added
+- A "missing addons" verdict for silence. A member with no answer is either not installed, sharing
+  off, or has not logged in since the last request, and the client cannot tell which. The row, the
+  tooltip and the line under the summary all say so. Silence never lowers anybody's score, and it
+  is never transmitted: the audit reads local data only.
+- Any automatic nagging, invitation or message to the members who have not answered.
+
+### Changed
+- The audit is off by default, persists in Settings, and is throttled to one roster scan a minute.
+  Turning it off restores the participant list exactly as before.
+
 ## [1.9.0] - 2026-12-03
 
 Public release candidate. The essentials, the CurseForge relations and the promise that optional

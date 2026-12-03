@@ -25,7 +25,7 @@ another addon - CurseForge delivers the essentials, the addon only reads what is
 
 | | |
 | --- | --- |
-| **Version** | 1.9.0 ([release notes](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest) · [changelog](CHANGELOG.md)) |
+| **Version** | 1.10.0 ([release notes](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest) · [changelog](CHANGELOG.md)) |
 | **Client** | WoW Forever, interface `16001` (not Retail, not Classic Era, not 1.12) |
 | **Install size** | 21 files, 68 KB |
 | **Dependencies** | 3 required project relations on CurseForge, 24 optional recommendations |
@@ -128,7 +128,8 @@ query CurseForge.
 <td><a href="docs/screenshots/05-settings.png"><img src="docs/screenshots/05-settings.png" alt="Settings"></a><br><sub><b>Settings</b> - sharing, pinning, diagnostics</sub></td>
 </tr>
 <tr>
-<td colspan="2" align="center"><a href="docs/screenshots/02-first-launch.png"><img src="docs/screenshots/02-first-launch.png" width="62%" alt="First launch"></a><br><sub><b>First launch</b> - what is required, what is optional, what is shared</sub></td>
+<td><a href="docs/screenshots/06-whole-guild-audit.png"><img src="docs/screenshots/06-whole-guild-audit.png" alt="Whole guild audit"></a><br><sub><b>Whole guild audit</b> - who is in, and who has not answered yet</sub></td>
+<td><a href="docs/screenshots/02-first-launch.png"><img src="docs/screenshots/02-first-launch.png" alt="First launch"></a><br><sub><b>First launch</b> - what is required, what is optional, what is shared</sub></td>
 </tr>
 </table>
 
@@ -147,6 +148,13 @@ when the client exposes them, together with a concrete troubleshooting line.
 **Guild Readiness** - the members who opted in, their score and per-addon versions, sorted by
 state (ready, incomplete, stale, offline, unverified). A member without this addon never appears
 and is never labelled as missing addons.
+
+**Whole guild audit** - one checkbox on Guild Readiness swaps the participant list for the entire
+roster: `Guild: 47 | Answered: 12 | No data: 35 | Online now: 3`. Members who answered keep their
+real state and score; everyone else is a single neutral row, **No data**, with no score and no
+verdict, because a silent member may be not installed, sharing off, or simply not logged in since
+the request - and the client cannot tell those apart. It is off by default, reads cached data only
+and sends nothing, so it never turns into a roll call of who is "missing addons".
 
 **Recommended Addons** - searchable, categorized catalog with descriptions, benefits, install
 steps and overlap warnings ("do not install this next to that, they do the same job"). Entries can

@@ -34,7 +34,7 @@ C = {
 STATUS_COLOR = {
     "loaded": "ok", "enabled": "info", "disabled": "warn", "missing": "bad",
     "incompatible": "bad", "unknown": "muted", "ready": "ok", "incomplete": "warn",
-    "offline": "muted", "stale": "muted", "unverified": "info",
+    "offline": "muted", "stale": "muted", "unverified": "info", "nodata": "dim",
 }
 
 MAGNIFIER = ('<svg width="14" height="14" viewBox="0 0 16 16">'
@@ -270,6 +270,52 @@ def readiness(size=(760, 700)):
     return shell(size, "readiness", content, FOOTER, score="Essentials 3/3", score_status="loaded")
 
 
+
+def audit(size=(760, 700)):
+    """The whole-guild audit: answered members keep their state, silence is one neutral row."""
+    width, height = size
+    people = [
+        ("Seib", "Profession Master 7.3.1, FDB 1.4.0, GuildTool 1.15.9", "ready", "Ready", "3/3", True),
+        ("Aurelia", "Profession Master 7.3.1, FDB 1.4.0, GuildTool 1.15.9", "ready", "Ready", "3/3", True),
+        ("Bromm", "Profession Master 7.3.1, GuildTool 1.15.9 - FDB missing", "incomplete", "Incomplete", "2/3", True),
+        ("Kestrel", "GuildTool 1.15.9 only - two essentials missing", "incomplete", "Incomplete", "1/3", True),
+        ("Nyx", "Seen 9 days ago - reported 3 of 3", "stale", "Stale", "3/3", False),
+        ("Orla", "Offline - reported 2 of 3 four days ago", "offline", "Offline", "2/3", False),
+        ("Vayne", "Online now  |  no reply yet", "nodata", "No data", "-", True),
+        ("Halvard", "Online now  |  no reply yet", "nodata", "No data", "-", True),
+        ("Wren", "Offline when last seen  |  no reply yet", "nodata", "No data", "-", False),
+        ("Tomas", "Offline when last seen  |  no reply yet", "nodata", "No data", "-", False),
+    ]
+    rows = ""
+    for index, (name, meta, status, label, score, online) in enumerate(people):
+        dot = '<i style="display:inline-block;width:6px;height:6px;background:%s;margin-right:6px"></i>' % (
+            C["ok"] if online else C["dim"])
+        score_color = C["dim"] if status == "nodata" else C["goldBright"]
+        rows += """<div style="position:absolute;left:0;right:0;top:%(top)dpx;height:42px;
+  border-bottom:1px solid rgba(255,255,255,.035)">
+  <div style="position:absolute;left:6px;top:7px;font-size:12px;color:%(text)s">%(dot)s%(name)s</div>
+  <div style="position:absolute;left:6px;top:25px;right:250px;font-size:10px;color:%(muted)s">%(meta)s</div>
+  <div style="position:absolute;right:64px;top:6px">%(pill)s</div>
+  <div style="position:absolute;right:8px;top:9px;width:50px;text-align:right;font-size:13px;color:%(scoreColor)s">%(score)s</div>
+</div>""" % dict(C, top=index * 42, dot=dot, name=esc(name), meta=esc(meta),
+                 pill=pill(status, label), score=score, scoreColor=score_color)
+
+    content = """<div class="sec" style="position:absolute;left:2px;top:0">Guild readiness</div>
+<div style="position:absolute;left:2px;top:22px;font-size:11px;color:%(muted)s">Guild: 47&nbsp;&nbsp;|&nbsp;&nbsp;Answered: 26&nbsp;&nbsp;|&nbsp;&nbsp;No data: 21&nbsp;&nbsp;|&nbsp;&nbsp;Online now: 4</div>
+<div style="position:absolute;left:2px;top:38px;font-size:11px;color:%(info)s">Officer view: you see every guildmate who opted in. No action is automated.</div>
+<div style="position:absolute;right:110px;top:2px">%(share)s</div>
+<div style="position:absolute;right:0;top:2px">%(refresh)s</div>
+<div class="search" style="position:absolute;left:0;top:64px;width:260px">%(mag)s Search guildmates</div>
+<div style="position:absolute;right:110px;top:66px">%(whole)s</div>
+<div style="position:absolute;left:0;right:10px;top:98px;font-size:11px;color:%(dim)s;line-height:1.35">
+  No data means the addon is not installed, sharing is off, or that member has not logged in since the last request.
+  The client cannot tell those apart, so nobody is marked as missing addons.</div>
+<div style="position:absolute;left:0;right:10px;top:150px;bottom:0">%(rows)s</div>""" % dict(
+        C, share=check("Share mine", True), refresh=button("Refresh", 96, 24), mag=MAGNIFIER,
+        whole=check("Whole guild", True), rows=rows)
+    return shell(size, "readiness", content, FOOTER, score="Essentials 3/3", score_status="loaded")
+
+
 def catalog(entries, size=(760, 700)):
     width, height = size
     cats = ["All", "Guild Leadership", "Immersion", "Gear", "Economy", "Exploration", "Dungeons"]
@@ -422,6 +468,7 @@ def main():
     render("03-recommended-addons", catalog(entries), (760, 700))
     render("04-guild-readiness", readiness(), (760, 700))
     render("05-settings", settings(), (760, 700))
+    render("06-whole-guild-audit", audit(), (760, 700))
 
 
 if __name__ == "__main__":

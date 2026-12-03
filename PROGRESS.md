@@ -2,7 +2,7 @@
 
 Recovery notes for an interrupted session. Read this first, then `docs/TESTING.md`.
 
-## State: v1.9.0 packaged, tested, ready to tag
+## State: v1.10.0 packaged, tested, ready to tag
 
 Last updated: 2026-12-03
 
@@ -13,19 +13,19 @@ Last updated: 2026-12-03
 | M3 recommended catalog, integrations | done - Core/Registry, UI/TabCatalog, Core/Integrations |
 | M4 guild readiness, officer overview | done - Core/Comms, UI/TabReadiness |
 | M5 UI polish, performance, bug fixes | done for 1.9.0 - four QA passes, see below |
-| M6 package, test, publish | packaged and tested; tag `v1.9.0` publishes the release |
+| M6 package, test, publish | 1.9.0 released; 1.10.0 packaged, tag `v1.10.0` publishes it |
 
 ## Verified now
 
 ```bash
-make all        # lint + 152 tests + dist zip + sha256
+make all        # lint + 165 tests + dist zip + sha256
 ```
 
-* `make lint` -> 19 files checked, 0 errors, 0 warnings
-* `make test` -> 152/152 tests passed, 1422 assertions, 0 failures
-* `dist/GuildEssentialsERROR-1.9.0.zip` - 21 files, 69497 bytes, sha256
-  `d7ae7c737ef56859a05c0173623f0d60656f92705ea37be4df9222c2ae059e28`
-* `dist/index.html` - release page for 1.9.0 with the checksum
+* `make lint` -> 20 files checked, 0 errors, 0 warnings
+* `make test` -> 165/165 tests passed, 1476 assertions, 0 failures
+* `dist/GuildEssentialsERROR-1.10.0.zip` - 22 files, 72475 bytes, sha256
+  `11ace2b25ee9f576fdce55214fddf5ddaf0224552d5122ddd39a1f79336f210e`
+* `dist/index.html` - release page for 1.10.0 with the checksum
 
 ## What 1.9.0 changed
 
@@ -76,3 +76,24 @@ Four QA passes over the 1.8.2 baseline (`7b3f968`).
   - Repo description and topics cannot be set: the automation token has no administration
     permission (`PATCH /repos` -> 403). Set them by hand in the About panel; suggested text is in
     the session notes.
+
+## 1.10.0 - whole guild audit
+
+The readiness tab could only answer "who is in". It now also answers "who is not in yet" without
+turning into a roll call.
+
+* `Core/Audit.lua` merges the guild roster (from `Comms.RefreshRoster`, which now keeps rank,
+  level and status as well) with the cached readiness records. Answered members keep their real
+  state; everyone else becomes one neutral row, `nodata`, with no score.
+* `UI/TabReadiness.lua` gained a "Whole guild" checkbox (setting `audit`, off by default) and a
+  summary line `Guild: N | Answered: N | No data: N | Online now: N`. Turning it off restores the
+  participant list exactly.
+* Deliberate limits: silence is never a "missing addons" verdict, never lowers a score and is
+  never transmitted. A cached record for a player who left the guild is counted as `left`, not
+  listed. Rows are capped at 300; the roster scan is throttled to once a minute.
+* `/ge diagnostics` reports the audit mode.
+* 13 new tests (11 module, 2 UI). `docs/TESTING.md` has the eight-step manual check.
+* New gallery image `docs/screenshots/06-whole-guild-audit.png` from `tools/render_screens.py`.
+
+Next action: tag `v1.10.0` and push to publish the release (CI verifies the TOC version matches the
+tag, then attaches the ZIP and its checksum).

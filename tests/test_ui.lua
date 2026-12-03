@@ -119,6 +119,45 @@ F.describe("UI", function()
         F.assertTrue(#row.name:GetText() <= 40, "displayed name is clamped")
     end)
 
+    F.test("the whole-guild audit lists silent members with no score and no verdict", function()
+        local mock, ns = boot()
+        ns.Store.SetMember("Alice", { name = "Alice", score = 3, bits = "111", t = ns.Util.now(), v = {} })
+        ns.Store.SetSetting("audit", true)
+        ns.UI.Show("readiness")
+
+        local readiness = ns.Tabs.readiness
+        F.assertEquals(readiness.list.count, 3, "Tester, Alice and Bob are all in the roster")
+
+        local foundSilent = false
+        for position = 1, readiness.list.count do
+            local row = readiness.list.rows[position]
+            if row and row.pill.label:GetText() == "No data" then
+                foundSilent = true
+                F.assertEquals(row.score:GetText(), "-", "silence is not a 0/3 score")
+                F.assertContains(row.meta:GetText(), "no reply yet")
+            end
+        end
+        F.assertTrue(foundSilent, "at least one member has not answered")
+
+        F.assertContains(readiness.summary:GetText(), "Guild: 3")
+        F.assertContains(readiness.summary:GetText(), "No data:")
+    end)
+
+    F.test("the audit is off by default and returns to the participant list", function()
+        local mock, ns = boot()
+        ns.UI.Show("readiness")
+        F.assertEquals(ns.Tabs.readiness.list.count, 0, "no participants, so no rows")
+
+        ns.Store.SetSetting("audit", true)
+        ns.Tabs.readiness:Refresh()
+        F.assertEquals(ns.Tabs.readiness.list.count, 3)
+
+        ns.Store.SetSetting("audit", false)
+        ns.Tabs.readiness:Refresh()
+        F.assertEquals(ns.Tabs.readiness.list.count, 0, "turning it off hides the roster again")
+        F.assertContains(ns.Tabs.readiness.privacy:GetText(), "not listed here")
+    end)
+
     F.test("a category filter is never restored from a previous session", function()
         local _, ns = boot()
         ns.Store.SetSetting("catalogCategory", "economy")

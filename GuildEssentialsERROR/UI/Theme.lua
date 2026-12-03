@@ -34,6 +34,7 @@ T.statusColor = {
     offline = T.color.muted,
     stale = T.color.muted,
     unverified = T.color.info,
+    nodata = T.color.dim,
 }
 
 local MEDIA = "Interface\\AddOns\\GuildEssentialsERROR\\Media\\"

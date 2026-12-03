@@ -39,6 +39,7 @@ function S.Defaults()
             share = true,
             notify = false,
             onboarded = false,
+            audit = false,
             debug = false,
             lastTab = "overview",
             catalogCategory = "all",
@@ -65,6 +66,7 @@ function S.Normalize(raw)
     settings.minimap = isBoolean(settings.minimap, defaults.settings.minimap)
     settings.share = isBoolean(settings.share, defaults.settings.share)
     settings.notify = isBoolean(settings.notify, defaults.settings.notify)
+    settings.audit = isBoolean(settings.audit, defaults.settings.audit)
     settings.onboarded = isBoolean(settings.onboarded, defaults.settings.onboarded)
     settings.debug = isBoolean(settings.debug, defaults.settings.debug)
     settings.minimapAngle = isNumber(settings.minimapAngle, defaults.settings.minimapAngle, 0, 360)
