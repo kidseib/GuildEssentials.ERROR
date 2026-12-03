@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.2
+## [1.7.2] - 2026-12-03
 
 - Remove the mistakenly recommended database addon from the catalog and saved preferences.
 - Confirm FDB Loot Rolls project metadata and correct catalog project links.
