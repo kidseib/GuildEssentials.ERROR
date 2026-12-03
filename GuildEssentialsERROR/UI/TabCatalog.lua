@@ -74,6 +74,10 @@ function Tab:Build(host)
     self.dInstall = W.Body(content, "", T.color.muted, 12)
     self.dVerified = W.Body(content, "", T.color.dim, 10)
     self.dVerified:SetWordWrap(true)
+    -- The evidence note is a sentence, not a field: it gets its own line so the facts above it
+    -- stay scannable instead of running into a wall of text.
+    self.dEvidence = W.Body(content, "", T.color.dim, 10)
+    self.dEvidence:SetWordWrap(true)
 
     self.dCopy = W.Button(self.detail, "Copy CurseForge link", 152, function()
         local entry = ns.Registry.Get(Tab.selectedKey)
@@ -233,14 +237,11 @@ function Tab:ShowDetail(key)
 
     local verified = entry.verified or {}
     local verifiedText = "CurseForge project " .. tostring(entry.projectId or "unconfirmed")
-    if entry.folderUnverified then
-        verifiedText = verifiedText .. "  |  installed folder unverified"
-    end
     if verified.version then verifiedText = verifiedText .. "  |  verified file " .. verified.version end
     if verified.fileId then verifiedText = verifiedText .. " (file " .. tostring(verified.fileId) .. ")" end
     if verified.date then verifiedText = verifiedText .. "  |  checked " .. verified.date end
-    if verified.note then verifiedText = verifiedText .. "  |  " .. verified.note end
     self.dVerified:SetText(verifiedText)
+    self.dEvidence:SetText(verified.note or "")
 
     self.dIgnore:SetText(ignored and "Restore" or "Ignore")
     self.dOpen:SetEnabled(resolved and resolved.installed or false)
@@ -276,7 +277,8 @@ function Tab:layoutDetail()
     end
     place(self.dInstallTitle, 4)
     place(self.dInstall, 10)
-    place(self.dVerified, 4)
+    place(self.dVerified, 2)
+    place(self.dEvidence, 4)
 
     self.detailScroll:SetContentHeight(y + 8)
 end

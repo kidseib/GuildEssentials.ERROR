@@ -8,8 +8,8 @@ local ADDONS = {
     { "Guild_Roster_Manager", "Guild Roster Manager", { version = "1.99531" } },
 }
 
-local function boot()
-    local mock, ns = F.NewAddon({ addons = ADDONS })
+local function boot(options)
+    local mock, ns = F.NewAddon({ addons = (options and options.addons) or ADDONS })
     mock.guild.members = { { name = "Tester", online = true }, { name = "Alice", online = true }, { name = "Bob", online = false } }
     mock:FireEvent("PLAYER_LOGIN")
     return mock, ns
@@ -330,6 +330,14 @@ F.describe("UI", function()
             if line:find("Unknown command", 1, true) then found = true end
         end
         F.assertTrue(found, "unknown command is reported")
+
+        -- The tab labels are longer than the keys, so both are accepted from chat.
+        handler("recommended")
+        F.assertEquals(ns.UI.activeKey, "catalog")
+        handler("settings")
+        F.assertEquals(ns.UI.activeKey, "settings")
+        handler("readiness")
+        F.assertEquals(ns.UI.activeKey, "readiness")
     end)
 
     F.test("repeated refreshes do not leak frames", function()
@@ -635,5 +643,89 @@ F.describe("UI", function()
         end
         F.assertEquals(#mock.frames, afterFirstPass,
             "80 refreshes across four tabs must reuse the frames that already exist")
+    end)
+
+    F.test("settings text follows the window width instead of a fixed 620px", function()
+        local mock, ns = boot()
+        local frame = ns.UI.frame
+        frame:SetSize(ns.UI.MIN_WIDTH, ns.UI.MIN_HEIGHT)
+        ns.UI.Show("settings")
+        local tab = ns.Tabs.settings
+        F.assertNotNil(tab.wide, "the settings tab tracks its wide labels")
+        local contentWidth = ns.UI.MIN_WIDTH - 28
+        for index, label in ipairs(tab.wide) do
+            local width = label:GetWidth() or 0
+            F.assertTrue(width > 0, "label " .. index .. " has a width")
+            F.assertTrue(width <= contentWidth - 4,
+                string.format("label %d is %d px wide in a %d px tab", index, width, contentWidth))
+        end
+
+        frame:SetSize(920, 700)
+        frame.scripts.OnSizeChanged(frame)
+        tab:Relayout()
+        local wider = tab.wide[1]:GetWidth() or 0
+        F.assertTrue(wider > (contentWidth - 20), "a wider window gives the text more room")
+    end)
+
+    F.test("the catalog detail pane shows evidence and note on separate lines", function()
+        local mock, ns = boot()
+        ns.UI.Show("catalog")
+        local tab = ns.Tabs.catalog
+        F.assertNotNil(tab.dVerified, "detail pane has an evidence line")
+        F.assertNotNil(tab.dEvidence, "detail pane has a note line")
+        tab:ShowDetail("posty")
+        F.assertContains(tab.dVerified:GetText(), "CurseForge project")
+        F.assertTrue((tab.dEvidence:GetText() or "") ~= "", "the note explains how it was checked")
+    end)
+
+    F.test("teaser rows anchor their text to the status pill, not a guessed offset", function()
+        local mock, ns = boot()
+        ns.UI.Show("overview")
+        local tab = ns.Tabs.overview
+        F.assertTrue(#tab.teaserRows >= 1, "the overview shows teaser rows")
+        for index, row in ipairs(tab.teaserRows) do
+            local anchored = false
+            for _, point in ipairs(row.detail.points or {}) do
+                if point.relativeTo == row.pill and point.point == "RIGHT" then anchored = true end
+            end
+            F.assertTrue(anchored, "teaser row " .. index .. " keeps its text off the pill")
+        end
+    end)
+
+    F.test("every essential state renders in every tab without an error", function()
+        local cases = {
+            { name = "all missing", addons = {} },
+            { name = "all loaded", addons = {
+                { "ProfessionMaster", "Profession Master", { version = "7.3.1" } },
+                { "FDBLootRolls", "FDB Loot Rolls", { version = "1.2.0" } },
+                { "GuildTool", "GuildTool", { version = "1.15.9" } },
+            } },
+            { name = "all disabled", addons = {
+                { "ProfessionMaster", "Profession Master", { loaded = false, loadable = false, reason = "DISABLED" } },
+                { "FDBLootRolls", "FDB Loot Rolls", { loaded = false, loadable = false, reason = "DISABLED" } },
+                { "GuildTool", "GuildTool", { loaded = false, loadable = false, reason = "DISABLED" } },
+            } },
+            { name = "all incompatible", addons = {
+                { "ProfessionMaster", "Profession Master", { loaded = false, loadable = false, reason = "INTERFACE_VERSION" } },
+                { "FDBLootRolls", "FDB Loot Rolls", { loaded = false, loadable = false, reason = "INTERFACE_VERSION" } },
+                { "GuildTool", "GuildTool", { loaded = false, loadable = false, reason = "INTERFACE_VERSION" } },
+            } },
+            { name = "one of each", addons = {
+                { "ProfessionMaster", "Profession Master", { version = "7.3.1" } },
+                { "FDBLootRolls", "FDB Loot Rolls", { loaded = false, loadable = false, reason = "DISABLED" } },
+                { "GuildTool", "GuildTool", { loaded = false, loadable = false, reason = "INTERFACE_VERSION" } },
+            } },
+        }
+        for _, case in ipairs(cases) do
+            local mock, ns = boot({ addons = case.addons })
+            for _, key in ipairs({ "overview", "readiness", "catalog", "settings" }) do
+                ns.UI.Show(key)
+                ns.UI.Refresh()
+                F.assertEquals(ns.UI.activeKey, key, case.name .. ": " .. key .. " opens")
+            end
+            local data = ns.Detect.Snapshot()
+            F.assertTrue(data.score >= 0 and data.score <= 3, case.name .. ": score is in range")
+            F.assertEquals(mock.errors and #mock.errors or 0, 0, case.name .. ": no Lua errors")
+        end
     end)
 end)

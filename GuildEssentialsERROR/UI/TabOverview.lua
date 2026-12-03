@@ -117,12 +117,14 @@ function Tab:Build(host)
 
         row.detail = W.Label(row, "", T.color.muted, 11)
         row.detail:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -2)
-        row.detail:SetPoint("RIGHT", -160, 0)
         row.detail:SetJustifyH("LEFT")
 
         row.pill = W.StatusPill(row)
         row.pill:SetSize(124, 18)
         row.pill:SetPoint("TOPRIGHT", -92, -4)
+        -- Anchor to the pill instead of a guessed offset: a fixed -160 ran the detail text
+        -- underneath the status pill.
+        row.detail:SetPoint("RIGHT", row.pill, "LEFT", -8, 0)
 
         row.info = W.Button(row, "Details", 84, function()
             ns.UI.Show("catalog")

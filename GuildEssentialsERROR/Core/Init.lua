@@ -179,6 +179,15 @@ ns.Events.Subscribe("GUILDESSENTIALS_ROSTER_DATA", scheduleRosterRefresh)
 
 --- Slash commands -------------------------------------------------------------
 
+-- Words a player is likely to type for a tab. The tab labels are longer than the keys, so both
+-- forms are accepted instead of answering "unknown command" and printing the whole help.
+local TAB_ALIASES = {
+    overview = "overview", home = "overview", dashboard = "overview",
+    readiness = "readiness", guild = "readiness", roster = "readiness",
+    catalog = "catalog", recommended = "catalog", addons = "catalog",
+    settings = "settings", options = "settings", config = "settings",
+}
+
 local function printHelp()
     ns.Util.print("/ge - open the window")
     ns.Util.print("/ge share on|off - share readiness with the guild")
@@ -189,6 +198,7 @@ local function printHelp()
     ns.Util.print("/ge scan - rescan installed addons")
     ns.Util.print("/ge debug - print what the addon and the client support")
     ns.Util.print("/ge welcome - show the welcome card again")
+    ns.Util.print("/ge recommended|readiness|settings - open that tab")
     ns.Util.print("/ge pin - only serve the guild you are in now")
     ns.Util.print("/ge unpin - follow whichever guild you are in")
 end
@@ -255,6 +265,8 @@ local function handleSlash(message)
         ns.Detect.Invalidate()
         ns.Util.print("Addon list rescanned.")
         if ns.UI then ns.UI.Refresh() end
+    elseif TAB_ALIASES[command] then
+        ns.UI.Show(TAB_ALIASES[command])
     else
         ns.Util.print("Unknown command '" .. command .. "'.")
         printHelp()

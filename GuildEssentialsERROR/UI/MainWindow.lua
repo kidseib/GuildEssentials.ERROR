@@ -222,6 +222,10 @@ function UI.relayoutAll()
             host:ClearAllPoints()
             host:SetPoint("TOPLEFT", UI.frame.content, "TOPLEFT", 0, 0)
             host:SetPoint("BOTTOMRIGHT", UI.frame.content, "BOTTOMRIGHT", 0, 0)
+            -- Same reasoning as the tab bar: the two anchors already define this width on a live
+            -- client, and setting it explicitly gives every tab a number to lay out against.
+            local width = (UI.frame:GetWidth() or UI.DEFAULT_WIDTH) - 28
+            if width > 100 then host:SetWidth(width) end
         end
         local module = moduleFor(key)
         local layout = module and (module.Layout or module.Relayout)
@@ -347,9 +351,9 @@ local function buildFrame()
             saveGeometry(self)
         end)
         frame:SetScript("OnSizeChanged", function()
-            UI.LayoutTabs()
-            local active = moduleFor(UI.activeKey)
-            if active and active.Relayout then pcall(active.Relayout, active) end
+            -- Every tab follows the new size, not only the visible one: switching tabs after a
+            -- resize must not show a page laid out for the old width.
+            UI.relayoutAll()
         end)
     end)
     if not frame then return end

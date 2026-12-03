@@ -192,6 +192,16 @@ end
 
 --- Positions every settings row in reading order and grows rows that wrap to more lines.
 function Tab:ApplyLayout()
+    -- The 660px minimum window leaves about 632px of content. A fixed 620px body plus the
+    -- scroll bar was a few pixels too wide there, so wide labels follow the tab instead.
+    local width = (self.host and self.host:GetWidth()) or 0
+    if width < 320 and self.scroll then width = self.scroll:GetWidth() or 0 end
+    if width < 320 then width = 620 end
+    width = math.floor(width - 14)
+    for _, label in ipairs(self.wide or {}) do
+        if label.SetWidth then label:SetWidth(width) end
+    end
+
     local y = 0
     for _, item in ipairs(self.rows or {}) do
         local frame = item.frame
@@ -248,9 +258,13 @@ function Tab:Refresh()
         "/ge scan - rescan installed addons",
         "/guildessentials - same as /ge",
     }, "\n"))
+    self.wide = { self.status, self.lockText, self.shareText, self.diag, self.commandList }
     self:ApplyLayout()
 end
 
 function Tab:Relayout()
-    if self.diag then self:Refresh() end
+    if self.diag then
+        self:Refresh()
+        self:ApplyLayout()
+    end
 end
