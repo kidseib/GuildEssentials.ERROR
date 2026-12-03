@@ -51,7 +51,7 @@ function Tab:Build(host)
     self.refresh = W.Button(host, "Refresh", 96, function()
         local sent = ns.Comms.SendHello()
         if sent then
-            ns.Util.print("Asked the guild for readiness. Replies arrive over the next few seconds.")
+            Tab:BeginWaiting()
         elseif not ns.Store.GetSetting("share") then
             ns.Util.print("Sharing is off. Enable 'Share mine' to take part.")
         elseif not (IsInGuild and IsInGuild()) then
@@ -70,6 +70,11 @@ function Tab:Build(host)
     end)
     self.search:SetPoint("TOPLEFT", 0, -64)
     self.search:SetSize(260, 26)
+
+    -- Shown while the request is in flight, so the answer does not have to be a chat message.
+    self.waiting = W.Label(host, "", T.color.gold, 11)
+    self.waiting:SetPoint("TOPLEFT", self.search, "TOPRIGHT", 12, -7)
+    self.waiting:Hide()
 
     self.privacy = W.Body(host,
         "Guildmates without this addon are not listed here, and nobody is ever marked as missing addons for not taking part. "
@@ -100,6 +105,23 @@ function Tab:Build(host)
     end)
     self.lockClaim:SetPoint("TOPLEFT", self.lockBody, "BOTTOMLEFT", 0, -12)
     self.lockClaim:Hide()
+end
+
+--- Called when a probe actually left the client. Keeps the tab honest for a few seconds:
+--- replies trickle in over the next seconds, and the label counts them without a chat message.
+function Tab:BeginWaiting()
+    local generation = (self.waitGeneration or 0) + 1
+    self.waitGeneration = generation
+    self.waitStarted = ns.Util.clock()
+    self.waitBefore = ns.Util.count(ns.Store.GetMembers())
+    self:Refresh()
+    if C_Timer and type(C_Timer.After) == "function" then
+        C_Timer.After(12, function()
+            if self.waitGeneration ~= generation then return end
+            self.waitStarted = nil
+            self:Refresh()
+        end)
+    end
 end
 
 local function collect()
@@ -218,6 +240,17 @@ function Tab:Refresh()
             filtered[#filtered + 1] = entry
         end
     end
+
+    local waiting = self.waiting and self.waitStarted ~= nil
+        and (ns.Util.clock() - self.waitStarted) < 12
+    if waiting then
+        local answered = ns.Util.count(ns.Store.GetMembers()) - (self.waitBefore or 0)
+        if answered < 0 then answered = 0 end
+        self.waiting:SetText(answered > 0
+            and string.format("Asking the guild... %d answered so far.", answered)
+            or "Asking the guild... replies arrive over the next few seconds.")
+    end
+    if self.waiting then ns.Util.show(self.waiting, waiting) end
 
     local empty
     if not (IsInGuild and IsInGuild()) then

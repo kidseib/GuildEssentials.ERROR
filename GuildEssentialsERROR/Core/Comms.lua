@@ -191,11 +191,13 @@ local function parseState(fields)
     end
     if counted ~= score then return nil end
 
+    -- A missing version is stored as false rather than nil: a nil hole would end an ipairs walk
+    -- and hide the versions that follow it.
     local versions = {}
     for index = 1, ns.Registry.REQUIRED_COUNT do
         local value = fields[4 + index]
         if not validVersion(value) then return nil end
-        versions[index] = (value ~= "-") and value or nil
+        versions[index] = (value ~= "-") and value or false
     end
     if #fields > 6 + ns.Registry.REQUIRED_COUNT then return nil end
     if fields[6 + ns.Registry.REQUIRED_COUNT] ~= nil
@@ -282,7 +284,10 @@ function C.OnAddonMessage(prefix, payload, channel, sender)
             seen = state.stamp,
             v = {},
         }
-        for index, version in ipairs(state.versions) do stored.v[index] = version end
+        for index = 1, ns.Registry.REQUIRED_COUNT do
+            local version = state.versions[index]
+            stored.v[index] = (version and version ~= false) and version or nil
+        end
         ns.Store.SetMember(name, stored)
         ns.Store.Stats().receives = ns.Store.Stats().receives + 1
         if ns.Events then ns.Events.Trigger("GUILDESSENTIALS_ROSTER_DATA") end

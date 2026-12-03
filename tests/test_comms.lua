@@ -180,4 +180,92 @@ F.describe("Comms", function()
         F.assertEquals(ns.Util.count(ns.Store.GetMembers()), 120)
         F.assertEquals(#mock.sent, 0, "state messages never trigger replies")
     end)
+
+    F.test("two clients see each other's readiness over the same guild channel", function()
+        local members = { { name = "Tester", online = true }, { name = "Alice", online = true } }
+        -- The mock client installs globals, so the two clients take turns rather than overlap.
+        local mockA, a = withComms({ addons = allLoaded(), members = members })
+        F.assertTrue(a.Comms.SendHello())
+        local probe = mockA:LastSent()
+        F.assertNotNil(probe, "the probe left A's client")
+        F.assertContains(probe.message, "GEX1|H|")
+
+        local mockB, b = withComms({ addons = {
+            { "ProfessionMaster", "Profession Master", { version = "7.3.1" } },
+            { "GuildTool", "GuildTool", { version = "1.15.9" } },
+        }, members = members })
+        F.assertTrue(b.Comms.OnAddonMessage(probe.prefix, probe.message, probe.channel, "Tester"))
+        mockB:RunTimers()
+        local reply = mockB:LastSent()
+        -- B has Profession Master and GuildTool, so bit 2 (FDB Loot Rolls) is the missing one.
+        F.assertContains(reply.message, "GEX1|S|101|2")
+
+        F.assertTrue(a.Comms.OnAddonMessage(reply.prefix, reply.message, reply.channel, "Alice"))
+        local record = a.Store.GetMember("Alice")
+        F.assertNotNil(record)
+        F.assertEquals(record.bits, "101")
+        F.assertEquals(record.v[1], "7.3.1")
+        F.assertEquals(record.v[2], nil, "B has no FDB Loot Rolls")
+        F.assertEquals(record.v[3], "1.15.9")
+        F.assertEquals(a.Comms.MemberState(record), "incomplete")
+        F.assertEquals(a.Store.GetMember("Tester"), nil, "A never stores itself")
+    end)
+
+    F.test("a guildmate on an older addon build is understood, a newer protocol is not guessed", function()
+        local _, ns = withComms({ addons = allLoaded() })
+        local now = ns.Util.now()
+        local older = table.concat({ "GEX1", "S", "101", "2", "7.3.1", "-", "1.15.9", tostring(now), "1.8.0" }, "|")
+        F.assertTrue(ns.Comms.OnAddonMessage(ns.Comms.PREFIX, older, "GUILD", "Alice"))
+        local record = ns.Store.GetMember("Alice")
+        F.assertEquals(record.score, 2)
+        F.assertEquals(record.bits, "101")
+
+        F.assertFalse(ns.Comms.OnAddonMessage(ns.Comms.PREFIX, "GEX2|S|111|3|-|-|-|1|1.9.0", "GUILD", "Alice"))
+        F.assertFalse(ns.Comms.OnAddonMessage(ns.Comms.PREFIX,
+            "GEX1|S|111|3|-|-|-|1|1.9.0|extra", "GUILD", "Alice"))
+    end)
+
+    F.test("changing guild drops every record from the old guild", function()
+        local mock, ns = withComms({ addons = allLoaded(), members = { { name = "Alice", online = true } } })
+        local payload = ns.Comms.BuildState(ns.Detect.Snapshot())
+        F.assertTrue(ns.Comms.OnAddonMessage(ns.Comms.PREFIX, payload, "GUILD", "Alice"))
+        F.assertEquals(ns.Util.count(ns.Store.GetMembers()), 1)
+
+        mock.guild.name = "Another Guild"
+        mock:FireEvent("PLAYER_GUILD_UPDATE")
+        F.assertEquals(ns.Util.count(ns.Store.GetMembers()), 0, "old guild data is gone")
+        F.assertEquals(ns.Store.Stats().receives, 0, "counters are per guild as well")
+    end)
+
+    F.test("a member who left the roster is unverified, never reported as missing addons", function()
+        local _, ns = withComms({ addons = allLoaded(), members = { { name = "Alice", online = true } } })
+        local payload = ns.Comms.BuildState(ns.Detect.Snapshot())
+        F.assertTrue(ns.Comms.OnAddonMessage(ns.Comms.PREFIX, payload, "GUILD", "Alice"))
+        ns.Store.GetMember("Alice").name = "Alice"
+
+        -- Alice leaves the guild: the roster no longer contains her, but her record is still fresh.
+        _, ns = withComms({ addons = allLoaded(), members = { { name = "Tester", online = true } } })
+        F.assertEquals(ns.Comms.RosterSize(), 1)
+        ns.Store.SetMember("Alice", { score = 3, bits = "111", t = ns.Util.now() })
+        F.assertEquals(ns.Comms.MemberState(ns.Store.GetMember("Alice")), "unverified")
+    end)
+
+    F.test("replies are counted for the waiting label and it clears itself", function()
+        local mock, ns = withComms({ addons = allLoaded(), members = { { name = "Alice", online = true } } })
+        ns.UI.Show("readiness")
+        local tab = ns.Tabs.readiness
+        F.assertNotNil(tab, "readiness tab exists")
+        tab:BeginWaiting()
+        F.assertTrue(tab.waiting:IsShown(), "the tab says it is waiting")
+        F.assertContains(tab.waiting:GetText(), "Asking the guild")
+
+        local payload = ns.Comms.BuildState(ns.Detect.Snapshot())
+        ns.Comms.OnAddonMessage(ns.Comms.PREFIX, payload, "GUILD", "Alice")
+        tab:Refresh()
+        F.assertContains(tab.waiting:GetText(), "1 answered so far")
+
+        mock.clock = mock.clock + 13
+        mock:RunTimers()
+        F.assertFalse(tab.waiting:IsShown(), "the label clears when the wait is over")
+    end)
 end)

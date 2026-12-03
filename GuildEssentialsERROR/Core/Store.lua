@@ -252,6 +252,9 @@ function S.SyncGuild(guildKey)
         db.meta.guildKey = guildKey
         db.members = {}
         db.meta.lastHello = 0
+        -- The counters describe traffic in one guild; carrying them over would read as if the
+        -- new guild had already been answering.
+        db.stats.sends, db.stats.receives, db.stats.dropped = 0, 0, 0
         return true
     end
     return false
