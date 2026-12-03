@@ -210,7 +210,7 @@ end
 function Tab:ApplyOnboardingVisibility()
     if not self.onboarding then return end
     local complete = ns.Store.GetSetting("onboarded")
-    self.onboarding:SetShown(not complete)
+    ns.Util.show(self.onboarding, not complete)
 end
 
 function Tab:Refresh()

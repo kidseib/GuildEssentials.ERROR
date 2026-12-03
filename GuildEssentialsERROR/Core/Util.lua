@@ -19,6 +19,20 @@ function U.print(msg)
     end
 end
 
+--- Vanilla-safe visibility. Frame:SetShown arrived after the 1.12 API, so every call site
+--- goes through here instead of assuming it exists.
+function U.show(frame, shown)
+    if not frame then return end
+    shown = shown and true or false
+    if frame.SetShown then
+        frame:SetShown(shown)
+    elseif shown then
+        frame:Show()
+    else
+        frame:Hide()
+    end
+end
+
 function U.debug(enabled, msg)
     if enabled then U.print("|cff7f7f7f" .. tostring(msg) .. "|r") end
 end
@@ -181,5 +195,5 @@ local function tocField(field)
     return nil
 end
 
-ns.version = tostring(tocField("Version") or "1.0.9")
+ns.version = tostring(tocField("Version") or "1.1.0")
 ns.interfaceVersion = tonumber(tocField("Interface")) or 16001

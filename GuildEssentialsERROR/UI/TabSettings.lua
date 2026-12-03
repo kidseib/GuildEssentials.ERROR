@@ -189,8 +189,8 @@ function Tab:Refresh()
                 .. "Pinning is optional and only useful if you want this copy tied to one guild.")
         end
         self.lockText:SetWidth(math.max(280, (self.scroll:GetWidth() or 620) - 24))
-        self.lockClaim:SetShown(lock == nil and guildName ~= nil)
-        self.lockUnlock:SetShown(lock ~= nil and not ns.Guild.IsFixed())
+        ns.Util.show(self.lockClaim, lock == nil and guildName ~= nil)
+        ns.Util.show(self.lockUnlock, lock ~= nil and not ns.Guild.IsFixed())
     end
 
     self.diag:SetText(self:DiagnosticsText())

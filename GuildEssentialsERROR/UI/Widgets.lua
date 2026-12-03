@@ -363,7 +363,7 @@ function W.Checkbox(parent, label, checked, onClick)
 
     function box:SetChecked(value)
         self.checked = value and true or false
-        check:SetShown(self.checked)
+        ns.Util.show(check, self.checked)
     end
 
     box:SetChecked(checked)

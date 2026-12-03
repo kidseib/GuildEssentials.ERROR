@@ -184,8 +184,8 @@ function Tab:ShowDetail(key)
     self.dOverlap:SetText(entry.overlap or "")
 
     local overlapShown = entry.overlap ~= nil
-    self.dOverlapTitle:SetShown(overlapShown)
-    self.dOverlap:SetShown(overlapShown)
+    ns.Util.show(self.dOverlapTitle, overlapShown)
+    ns.Util.show(self.dOverlap, overlapShown)
 
     local verified = entry.verified or {}
     local verifiedText

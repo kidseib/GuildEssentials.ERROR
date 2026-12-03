@@ -3,6 +3,19 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.1.0] - 2026-12-03
+
+### Added
+- `/ge simple`: a plain text view with every fact the addon knows, drawn without scroll
+  frames, cards or templates. The addon switches to it automatically when the window has no
+  drawing area.
+
+### Changed
+- All four tabs are built when the window opens instead of on first click, so a tab can never
+  be shown before it exists.
+- Visibility goes through `ns.Util.show`, which falls back to `Show`/`Hide` on clients
+  without `Frame:SetShown`.
+
 ## [1.0.9] - 2026-12-03
 
 ### Added

@@ -150,7 +150,7 @@ end
 
 function O.RefreshVisibility()
     if not card then return end
-    card:SetShown(not ns.Store.GetSetting("onboarded"))
+    ns.Util.show(card, not ns.Store.GetSetting("onboarded"))
 end
 
 function O.Dismiss()

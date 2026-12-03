@@ -124,6 +124,12 @@ explained before anything is sent, and it can be switched off in one click in Se
 `/ge share off`. Incoming messages are validated, rate limited (one per peer per 45 s), only
 accepted from current guild members, and cached data is cleared when you change guilds.
 
+## Plain view
+
+If the tabbed window ever draws badly on a client, `/ge simple` shows the same facts as one
+block of plain text - no scroll frames, no cards, no templates. The addon switches to it
+automatically when the window has no drawing area, and `/ge simple` switches back.
+
 ## Commands
 
 | Command | Effect |

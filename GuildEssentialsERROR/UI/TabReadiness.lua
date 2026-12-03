@@ -184,15 +184,15 @@ function Tab:Refresh()
         self.search, self.privacy, self.list.scroll }
     if self.title then table.insert(widgets, 1, self.title) end
     for _, widget in ipairs(widgets) do
-        widget:SetShown(home)
+        ns.Util.show(widget, home)
     end
-    self.lockCard:SetShown(not home)
+    ns.Util.show(self.lockCard, not home)
     if not home then
         self.lockTitle:SetText("Readiness is pinned to " .. ns.Guild.Describe())
         self.lockBody:SetText("You are in a different guild, so nothing is shared and no roster is collected here. "
             .. "Your own dashboard on the Overview tab still works normally. "
             .. "Pinning is optional - switch to your current guild to use readiness wherever you are.")
-        self.lockClaim:SetShown(not ns.Guild.IsFixed())
+        ns.Util.show(self.lockClaim, not ns.Guild.IsFixed())
         return
     end
     self.privacy:SetWidth(math.max(280, (self.host:GetWidth() or 640) - 12))

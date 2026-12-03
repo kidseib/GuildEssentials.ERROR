@@ -109,7 +109,7 @@ end
 function M.Apply()
     if not button then return end
     local shown = ns.Store.GetSetting("minimap")
-    button:SetShown(shown and true or false)
+    ns.Util.show(button, shown and true or false)
     local angle = math.rad(ns.Store.GetSetting("minimapAngle") or 210)
     positionFromAngle(angle)
 end

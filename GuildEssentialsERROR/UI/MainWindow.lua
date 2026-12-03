@@ -102,11 +102,11 @@ local function selectTab(key)
     ns.Store.SetSetting("lastTab", key)
 
     for tabKey, host in pairs(UI.hosts) do
-        host:SetShown(tabKey == key)
+        ns.Util.show(host, tabKey == key)
     end
     for tabKey, button in pairs(UI.tabButtons) do
         local active = tabKey == key
-        if button.underline then button.underline:SetShown(active) end
+        if button.underline then ns.Util.show(button.underline, active) end
         if button.label then
             button.label:SetTextColor(T.Color(active and T.color.goldBright or T.color.muted))
         end
@@ -359,6 +359,10 @@ hostFor = function(key)
 end
 
 function UI.Show(tabKey)
+    if ns.Simple and ns.Store.GetSetting("simpleUI") then
+        if ns.Simple then ns.Simple.Toggle(true) end
+        return
+    end
     if not UI.frame then buildFrame() end
     tabKey = tabKey or ns.Store.GetSetting("lastTab") or "overview"
     if not moduleFor(tabKey) then tabKey = "overview" end
@@ -368,9 +372,25 @@ function UI.Show(tabKey)
     end
 
     hostFor(tabKey)
+    -- Build every tab once instead of waiting for a click. Four tabs of static widgets is a
+    -- cheap price for never showing an empty page, and it removes the whole class of "the tab
+    -- I clicked was never built" bugs.
+    for _, tab in ipairs(UI.TABS) do hostFor(tab.key) end
+
     UI.frame:Show()
     selectTab(tabKey)
     UI.UpdateHeader()
+
+    -- If the tab that should be visible has no drawing area, the window is not usable on this
+    -- client. Say so once and switch to the plain view rather than leaving a black page.
+    local host = UI.hosts[tabKey]
+    if host and (host:GetWidth() or 0) < 10 then
+        if not UI.fallbackNoticed then
+            UI.fallbackNoticed = true
+            ns.Util.print("The window has no drawing area on this client. Showing the plain view; /ge tabs for details.")
+        end
+        if ns.Simple then ns.Simple.Toggle(true) end
+    end
 end
 
 function UI.Hide()
