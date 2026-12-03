@@ -16,7 +16,7 @@ because they are declared as required project relations on the CurseForge projec
 | Addon | CurseForge | Installed folder | Why the guild uses it |
 | --- | --- | --- | --- |
 | Profession Master | [profession-master](https://www.curseforge.com/wow/addons/profession-master) | `ProfessionMaster` | Guild crafting, recipes, cooldowns |
-| ForeverDB | [foreverdb](https://www.curseforge.com/wow/addons/foreverdb) | `ForeverDB` | Quests, dungeons, gear and professions in game |
+| FDB Loot Rolls | search link in game (project unconfirmed) | `FDBLootRolls` | Loot rolls on one readable panel |
 | GuildTool | [guildtool](https://www.curseforge.com/wow/addons/guildtool) | `GuildTool` | Members, alts, trade board, group finder |
 
 The addon itself still loads when none of them are installed, and then explains what is missing
@@ -48,6 +48,7 @@ and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
 | Social Diary | search link in game | Immersion |
 | SNRN Rummage - Smart Consumables | search link in game | Gear |
 | Questie | search link in game | Immersion |
+| ForeverDB | [foreverdb](https://www.curseforge.com/wow/addons/foreverdb) | Exploration |
 | Baganator | search link in game | Gear |
 | Syndicator | search link in game | Gear |
 | Deadly Boss Mods | search link in game | Dungeons |

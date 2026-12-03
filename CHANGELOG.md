@@ -3,6 +3,15 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.7.1] - 2026-12-03
+
+### Fixed
+- The welcome text, README and CurseForge description still named ForeverDB as one of the three
+  essentials. The three are Profession Master, FDB Loot Rolls and GuildTool; ForeverDB is an
+  optional exploration entry.
+- Goblin Pawn Stars was described as a price tool. It is a pawn shop mini game, so its copy now
+  says so and it no longer implies an overlap with Auctionator or Cheap Upgrades.
+
 ## [1.7.0] - 2026-12-03
 
 ### Changed

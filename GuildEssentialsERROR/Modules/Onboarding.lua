@@ -123,7 +123,7 @@ function O.CreateCard(parent)
     local readme = W.Button(card, "How it works", 110, function()
         W.ShowCopyDialog(
             "GuildEssentials.ERROR\n\n"
-            .. "1. Three essentials arrive with this addon: Profession Master, ForeverDB and GuildTool.\n"
+            .. "1. Three essentials arrive with this addon: Profession Master, FDB Loot Rolls and GuildTool.\n"
             .. "2. Recommended addons are listed in the catalog. Install only what you want.\n"
             .. "3. Guild readiness shares which of the three essentials you have loaded and their versions.\n"
             .. "   Nothing else is sent. It is optional and can be switched off in Settings.\n"
