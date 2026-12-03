@@ -1,21 +1,63 @@
-# GuildEssentials.ERROR
+<div align="center">
 
-[![CI](https://github.com/kidseib/GuildEssentials.ERROR/actions/workflows/ci.yml/badge.svg)](https://github.com/kidseib/GuildEssentials.ERROR/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/kidseib/GuildEssentials.ERROR?label=release)](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest)
-[![Licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+<img src="docs/icon-512.png" width="132" alt="GuildEssentials.ERROR icon">
 
-**One link. One installation. Three essentials. A curated set of optional extras.**
+<h1>GuildEssentials.ERROR</h1>
 
-GuildEssentials.ERROR is a free, open-source guild companion for **World of Warcraft: Forever**
-(interface `16001`). It installs the three addons our guild runs, explains the optional extras,
-and shows a private, opt-in guild readiness overview.
+<p><strong>One link. One installation. Three essentials.<br>A curated set of optional extras.</strong></p>
 
-![GuildEssentials.ERROR icon](docs/icon-512.png)
+<p>A free, open-source guild companion for <strong>World of Warcraft: Forever</strong>.</p>
+
+<a href="https://github.com/kidseib/GuildEssentials.ERROR/actions/workflows/ci.yml"><img src="https://github.com/kidseib/GuildEssentials.ERROR/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/kidseib/GuildEssentials.ERROR/releases/latest"><img src="https://img.shields.io/github/v/release/kidseib/GuildEssentials.ERROR?label=release&color=d6ab54" alt="Latest release"></a>
+<img src="https://img.shields.io/badge/interface-16001-d6ab54" alt="Interface 16001">
+<img src="https://img.shields.io/badge/tests-152%20passing-6bc278" alt="152 tests passing">
+<img src="https://img.shields.io/badge/Lua-5.1-8cb3eb" alt="Lua 5.1">
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
+
+</div>
+
+---
+
+GuildEssentials.ERROR installs the three addons our guild runs, explains the optional extras, and
+shows a private, opt-in guild readiness overview. It never installs, enables or reconfigures
+another addon - CurseForge delivers the essentials, the addon only reads what is there.
+
+| | |
+| --- | --- |
+| **Version** | 1.9.0 ([release notes](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest) · [changelog](CHANGELOG.md)) |
+| **Client** | WoW Forever, interface `16001` (not Retail, not Classic Era, not 1.12) |
+| **Install size** | 21 files, 68 KB |
+| **Dependencies** | 3 required project relations on CurseForge, 24 optional recommendations |
+| **Data sent** | Three status digits and three version numbers, guild channel only, opt-out |
+| **Licence** | MIT |
+
+**Contents** · [Install](#install) · [The three essentials](#the-three-essentials-installed-automatically) ·
+[Optional extras](#optional-extras-never-installed-for-you) · [Screens](#what-it-looks-like) ·
+[What it does](#what-the-addon-does) · [Privacy](#privacy-contract) · [Commands](#commands) ·
+[Development](#development) · [Documentation](#documentation) · [Release status](#release-status)
+
+## Install
+
+**GitHub release (available now).** Download `GuildEssentialsERROR-1.9.0.zip` from the
+[latest release](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest), check it against
+the `.sha256` published next to it, and unzip into `Interface/AddOns/` so you end up with
+`Interface/AddOns/GuildEssentialsERROR/`. Then install the three essentials below.
+
+**CurseForge.** The project is prepared and awaiting review; the listing is not live yet. Once it
+is, one install brings the three essentials with it, because they are declared as required project
+relations.
+
+**Manual.** Extract the ZIP to
+`World of Warcraft\_forever_\Interface\AddOns\GuildEssentialsERROR\` and install Profession Master,
+FDB Loot Rolls and GuildTool yourself. The addon still loads without them and tells you exactly
+what is missing.
 
 ## The three essentials (installed automatically)
 
-Installing GuildEssentials.ERROR through the CurseForge app also installs these three projects,
-because they are declared as required project relations on the CurseForge project:
+These three are declared as required project relations on the CurseForge project, so the app
+fetches them with GuildEssentials.ERROR. They are installation dependencies, not load-time
+dependencies: this addon loads fine without them and then shows what is missing and how to fix it.
 
 | Addon | CurseForge | Installed folder | Why the guild uses it |
 | --- | --- | --- | --- |
@@ -23,13 +65,11 @@ because they are declared as required project relations on the CurseForge projec
 | FDB Loot Rolls | [fdb-loot-rolls](https://www.curseforge.com/wow/addons/fdb-loot-rolls) | `FDBLootRolls` (folder alias, not independently verified) | Loot roll advice |
 | GuildTool | [guildtool](https://www.curseforge.com/wow/addons/guildtool) | `GuildTool` | Members, alts, trade board, group finder |
 
-The addon itself still loads when none of them are installed, and then explains what is missing
-and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
-
 ## Optional extras (never installed for you)
 
-Twenty-four recommendations, grouped by what they actually do. Category names are the ones in
-the addon's own catalog, so the README and the game show the same thing.
+Twenty-four recommendations, grouped by what they actually do. Category names are the ones in the
+addon's own catalog, so the README and the game show the same thing. None of them is a dependency
+of this project, none is installed for you, and missing one never lowers your score.
 
 | Addon | CurseForge | Category | What it does |
 | --- | --- | --- | --- |
@@ -62,17 +102,41 @@ Project links are distinct from verified compatibility and version snapshots. Ch
 Forever files. Where the catalog marks an install folder as unverified, the addon falls back to
 matching the addon title, and says so in its own detail panel.
 
-## Outdated addons
+### Why Spoken: English stays optional
+
+It works best when the CurseForge app installs it and its voice packs. The project holds no code
+or audio of its own; the app resolves the English packs from its own dependencies. Adding it as a
+required relation here would drag several gigabytes of audio into every installation of a 68 KB
+addon.
+
+### Outdated addons
 
 The catalog compares each installed addon against the version this build was tested with. A
-version older than that snapshot is flagged as an update, with both numbers shown. Newer
-versions are not flagged, and the addon never claims to know the newest release because the
-client cannot query CurseForge.
+version older than that snapshot is flagged as an update, with both numbers shown. Newer versions
+are not flagged, and the addon never claims to know the newest release because the client cannot
+query CurseForge.
 
-Spoken: English is listed as an optional recommendation precisely because it works best when the
-CurseForge app installs it and its voice packs. It holds no code or audio of its own; the app
-resolves the English packs from its own dependencies. Adding it as a required relation of this
-addon would drag several gigabytes of audio into every installation.
+## What it looks like
+
+<table>
+<tr>
+<td width="50%"><a href="docs/screenshots/01-overview-3of3.png"><img src="docs/screenshots/01-overview-3of3.png" alt="Overview at 3/3"></a><br><sub><b>Overview</b> - the three essentials, real versions, one-click fixes</sub></td>
+<td width="50%"><a href="docs/screenshots/03-recommended-addons.png"><img src="docs/screenshots/03-recommended-addons.png" alt="Recommended addons"></a><br><sub><b>Recommended Addons</b> - searchable, categorised, never forced</sub></td>
+</tr>
+<tr>
+<td><a href="docs/screenshots/04-guild-readiness.png"><img src="docs/screenshots/04-guild-readiness.png" alt="Guild readiness"></a><br><sub><b>Guild Readiness</b> - opted-in members only, never a shaming list</sub></td>
+<td><a href="docs/screenshots/05-settings.png"><img src="docs/screenshots/05-settings.png" alt="Settings"></a><br><sub><b>Settings</b> - sharing, pinning, diagnostics</sub></td>
+</tr>
+<tr>
+<td colspan="2"><a href="docs/screenshots/02-first-launch.png"><img src="docs/screenshots/02-first-launch.png" alt="First launch"></a><br><sub><b>First launch</b> - what is required, what is optional, what is shared</sub></td>
+</tr>
+</table>
+
+> **These are layout renders, not in-game screenshots.** They are generated from the addon's own
+> measurements, colours and strings by [`tools/render_screens.py`](tools/render_screens.py),
+> because no WoW Forever client exists in the build environment.
+> [`docs/screenshots/README.md`](docs/screenshots/README.md) explains how to regenerate them and
+> how to replace them with real captures after the in-game pass.
 
 ## What the addon does
 
@@ -90,19 +154,6 @@ be ignored; ignoring only hides them from you.
 
 **Settings** - sharing, minimap button, login notification (off by default), diagnostics, data
 reset, and the welcome card replay.
-
-## What it looks like
-
-| | |
-| --- | --- |
-| ![Overview](docs/screenshots/01-overview-3of3.png) | ![Recommended addons](docs/screenshots/03-recommended-addons.png) |
-| Overview: three essentials, real versions | Recommended addons: searchable, never forced |
-| ![Guild readiness](docs/screenshots/04-guild-readiness.png) | ![Settings](docs/screenshots/05-settings.png) |
-| Guild readiness: opted-in members only | Settings: sharing, pinning, diagnostics |
-
-These are layout renders generated from the addon's own measurements, colours and strings by
-`tools/render_screens.py` - not in-game screenshots. `docs/screenshots/README.md` explains why and
-how to regenerate them.
 
 ## Any guild, no setup
 
@@ -158,6 +209,7 @@ automatically when the window has no drawing area, and `/ge simple` switches bac
 | Command | Effect |
 | --- | --- |
 | `/ge` or `/guildessentials` | Open or close the window |
+| `/ge overview` · `readiness` · `recommended` · `settings` | Open that tab |
 | `/ge help` | List every command |
 | `/ge share on\|off` | Toggle guild sharing |
 | `/ge refresh` | Ask the guild for readiness |
@@ -166,36 +218,20 @@ automatically when the window has no drawing area, and `/ge simple` switches bac
 | `/ge reset` | Reset window position and welcome card |
 | `/ge scan` | Rescan installed addons |
 
-## Installation
-
-**GitHub release:** download `GuildEssentialsERROR-<version>.zip` from the
-[latest release](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest), verify the
-`.sha256` next to it, and unzip it into `Interface/AddOns/` so you get
-`Interface/AddOns/GuildEssentialsERROR/`.
-
-**CurseForge app (recommended):** search for *GuildEssentials.ERROR*, click Install. The three
-essentials arrive with it.
-
-**Manual:** download the release ZIP, extract `GuildEssentialsERROR` into
-`World of Warcraft\_forever_\Interface\AddOns\`, and install the three essentials yourself.
-
-Requires the Forever client (interface `16001`). It is not built for Retail, Classic Era or a
-1.12 private server client.
-
 ## Development
 
 ```bash
 make lint      # TOC, metadata, forbidden API and Lua 5.1 syntax checks
-make test      # mocked-client test suite (152 tests)
+make test      # mocked-client test suite (152 tests, 1422 assertions)
 make package   # dist/GuildEssentialsERROR-<version>.zip + SHA-256
 make all       # lint, test, package
 ```
 
 The test suite runs against a mock of the client (`tests/mock_wow.lua`), not against the game.
-See `docs/TESTING.md` for what is covered and what still needs a human in game, and
-`docs/DEPENDENCIES.md` for the verified CurseForge relations.
+See [`docs/TESTING.md`](docs/TESTING.md) for what is covered and what still needs a human in game,
+and [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) for the verified CurseForge relations.
 
-## Repository layout
+### Repository layout
 
 ```
 GuildEssentialsERROR/        the addon itself (this folder goes into AddOns)
@@ -204,34 +240,54 @@ GuildEssentialsERROR/        the addon itself (this folder goes into AddOns)
   Modules/                   onboarding, minimap button
   Media/icon.tga             addon icon
 tests/                       Lua 5.1 test suite and client mock
-tools/                       linter, packager, icon generator
-docs/                        research, dependencies, CurseForge, testing
+tools/                       linter, packager, icon generator, screenshot renderer
+docs/                        research, dependencies, CurseForge, testing, screenshots
 ```
 
-## Design reference
+## Documentation
 
-`docs/ui-preview.html` is a static layout reference for the Overview and Recommended Addons tabs,
-drawn from the same measurements as the Lua code. It is explicitly **not** a game screenshot;
-none exists yet.
+| Document | What is in it |
+| --- | --- |
+| [`CHANGELOG.md`](CHANGELOG.md) | Every release, with the defects each one fixed |
+| [`docs/RESEARCH.md`](docs/RESEARCH.md) | Client APIs and restrictions verified against Forever |
+| [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) | The dependency line of every addon, read from its published TOC |
+| [`docs/CURSEFORGE.md`](docs/CURSEFORGE.md) | Submission materials, relations, gallery captions |
+| [`docs/TESTING.md`](docs/TESTING.md) | Automated coverage and the in-game checklist |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Module map and event flow |
+| [`PROGRESS.md`](PROGRESS.md) | Recovery notes: state of play and the exact next action |
+| [`docs/ui-preview.html`](docs/ui-preview.html) | Static layout reference, explicitly not a screenshot |
 
-## Status
+## Release status
 
-Version 1.9.0 is the public release candidate. Every recommended addon's published package was
-downloaded and its TOC read, so detection now knows the folder each one really installs into, and
+| | |
+| --- | --- |
+| **1.9.0 shipped on GitHub** | ZIP, `.sha256` and release notes published by CI |
+| **CurseForge listing** | Prepared, awaiting review - the three required relations are a website step |
+| **In-game verification** | **Not done.** No WoW Forever client exists in the build environment |
+
+Version 1.9.0 comes from four QA passes over 1.8.2. Every recommended addon's published package
+was downloaded and its TOC read, so detection knows the folder each one really installs into, and
 loose title patterns that could match the wrong addon (`^Bug`, `^Trade`, `^Dungeon`) are anchored
 and specific. Guild readiness keeps every version a member reports even when one essential is
-missing, and says "Asking the guild..." in the tab while replies arrive. The window stays readable
-at the 660px minimum: settings text follows the tab width and the overview's recommended rows no
-longer run underneath their status pill.
+missing, and counts replies in the tab ("Asking the guild...") instead of narrating in chat. The
+window stays readable at the 660px minimum: settings text follows the tab width and the overview's
+recommended rows no longer run underneath their status pill.
 
-Version 1.8.2, reported from inside the client by a guild member and fixed with regression tests,
-is the previous release: SNRN Rummage was detected as "Not installed" because it installs into a
-folder called `Rummage`, colour markup in a TOC title defeated title matching, a window-wide gold
-rule floated over the tab content, status pills wrapped onto two lines, and the category chips
-overlapped.
+1.8.2 was reported from inside the client by a guild member and fixed with regression tests: SNRN
+Rummage showed as "Not installed" because it installs into a folder called `Rummage`, colour markup
+in a TOC title defeated title matching, a window-wide gold rule floated over the tab content,
+status pills wrapped onto two lines, and the category chips overlapped.
 
-The addon has **not** been executed in the live game client by this project: no screenshots,
-benchmarks or CurseForge installation results are claimed. See `docs/TESTING.md`.
+**Honest limits.** No screenshot, benchmark or CurseForge installation result is claimed here. The
+152 automated tests run against a mock, not the game. The seven checks in
+[`docs/TESTING.md`](docs/TESTING.md#190-regression-checks) are what a human still has to run.
+
+## Contributing
+
+Bug reports are welcome - include your client version, the output of `/ge diagnostics`, and
+whether the three essentials are installed. Please do not open a pull request that bundles another
+addon's code: every dependency stays an independent project with its own licence and its own
+release cycle.
 
 ## License
 

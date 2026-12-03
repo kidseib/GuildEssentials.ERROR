@@ -1,0 +1,62 @@
+name: Bug report
+description: Something in the window, the detection or the readiness sharing is wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. `/ge diagnostics` prints everything needed to start, and it is
+        faster than guessing from a screenshot.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+      placeholder: "GuildTool shows as Not installed even though it is in my AddOns folder."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Install the three essentials
+        2. Reload the UI
+        3. Open /ge and look at the GuildTool row
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Output of /ge diagnostics
+      description: Copy the whole block. It contains no character data.
+      render: text
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Addon version
+      description: The version in the window footer or the ZIP file name.
+      placeholder: "1.9.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: essentials
+    attributes:
+      label: Which essentials are installed?
+      multiple: true
+      options:
+        - Profession Master
+        - FDB Loot Rolls
+        - GuildTool
+        - None of them
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I searched the existing issues.
+          required: true
+        - label: I am on the Forever client (interface 16001), not Retail or Classic Era.
+          required: true

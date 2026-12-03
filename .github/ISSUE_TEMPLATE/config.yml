@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Manual test checklist
+    url: https://github.com/kidseib/GuildEssentials.ERROR/blob/main/docs/TESTING.md
+    about: What is covered by automated tests, and what still needs a run in the client.
+  - name: Dependency facts
+    url: https://github.com/kidseib/GuildEssentials.ERROR/blob/main/docs/DEPENDENCIES.md
+    about: The dependency line of every recommended addon, read from its published TOC.

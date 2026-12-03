@@ -1,0 +1,58 @@
+name: Addon suggestion
+description: Suggest an addon for the optional catalog. Nothing here is ever installed automatically.
+labels: ["catalog"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The catalog only ever recommends. An accepted entry adds a description, a category and an
+        install note to the window - it never becomes a dependency, and it never lowers anyone's
+        readiness score.
+  - type: input
+    id: name
+    attributes:
+      label: Addon name
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: CurseForge link
+      description: The project page, not a download link.
+      placeholder: "https://www.curseforge.com/wow/addons/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Guild Leadership
+        - Immersion
+        - Gear
+        - Economy
+        - Exploration
+        - Dungeons
+        - Debug & Performance
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why should a guildmate install it?
+      description: One or two sentences. This becomes the "Why it helps" line in the window.
+    validations:
+      required: true
+  - type: input
+    id: folder
+    attributes:
+      label: Installed folder name, if you know it
+      description: Detection matches the folder first and the TOC title second. Guessed folders are marked unverified.
+      placeholder: "Auctionator"
+  - type: checkboxes
+    id: overlap
+    attributes:
+      label: Overlap
+      options:
+        - label: I checked that no entry in the README already does the same job.
+          required: true
