@@ -1,0 +1,203 @@
+local addonName, ns = ...
+
+--- Addon detection. One scan of the client's addon list, matched against the registry
+--- by folder alias first and by addon title second, because two recommended addons
+--- install into folders that differ from their project slug.
+local D = {}
+ns.Detect = D
+
+D.STATUS = {
+    LOADED = "loaded",
+    ENABLED = "enabled",
+    DISABLED = "disabled",
+    MISSING = "missing",
+    INCOMPATIBLE = "incompatible",
+    UNKNOWN = "unknown",
+}
+
+D.LABEL = {
+    loaded = "Loaded",
+    enabled = "Enabled, not loaded",
+    disabled = "Disabled",
+    missing = "Not installed",
+    incompatible = "Incompatible",
+    unknown = "Unknown",
+}
+
+D.HINT = {
+    loaded = "The addon is installed, enabled and running.",
+    enabled = "Installed and enabled, but it has not loaded yet. It may load on demand the first time you open its window.",
+    disabled = "Installed but switched off in the AddOns list. Tick its checkbox and reload the UI.",
+    missing = "Not installed. Install it from CurseForge; the app adds it automatically with GuildEssentials.ERROR.",
+    incompatible = "Installed, but the client refused to load it. The version is probably not built for this client version yet - update it through CurseForge.",
+    unknown = "Installed, but the client did not report a usable state. Reload the UI and check the AddOns list for an error message.",
+}
+
+local index = {}
+local byTitle = {}
+local snapshot = nil
+
+local function safe(fn, ...)
+    local ok, result = pcall(fn, ...)
+    if ok then return result end
+    return nil
+end
+
+--- pcall keeps every return value, unlike safe() which only forwards the first.
+local function safeMany(fn, ...)
+    local results = { pcall(fn, ...) }
+    if results[1] then
+        table.remove(results, 1)
+        return unpack(results)
+    end
+    return nil
+end
+
+--- Reads the whole addon list once. Cheap enough to run on demand, never on a timer.
+function D.Scan()
+    index, byTitle = {}, {}
+    local addons = C_AddOns
+    if not addons or type(addons.GetNumAddOns) ~= "function" then
+        snapshot = nil
+        return false
+    end
+
+    local count = safe(addons.GetNumAddOns) or 0
+    for position = 1, count do
+        local folder = safe(addons.GetAddOnName, position)
+        if folder and folder ~= "" then
+            local name, title, _, loadable, reason, security = safeMany(addons.GetAddOnInfo, folder)
+            local record = {
+                folder = folder,
+                title = title or name or folder,
+                loadable = loadable and true or false,
+                reason = reason or "",
+                security = security or "",
+                loaded = (safe(addons.IsAddOnLoaded, folder) == true),
+            }
+            index[folder:lower()] = record
+            if type(record.title) == "string" and record.title ~= "" then
+                local key = record.title:lower()
+                -- Prefer the first match; duplicate titles are rare and harmless here.
+                if not byTitle[key] then byTitle[key] = record end
+            end
+        end
+    end
+    snapshot = nil
+    return true
+end
+
+local function statusFromRecord(record)
+    if not record then return D.STATUS.MISSING end
+    if record.loaded then return D.STATUS.LOADED end
+    if record.loadable then return D.STATUS.ENABLED end
+    local reason = (record.reason or ""):upper()
+    if reason == "DISABLED" then return D.STATUS.DISABLED end
+    if reason == "MISSING" then return D.STATUS.MISSING end
+    if reason == "INTERFACE_VERSION" or reason == "DEP_MISSING" or reason == "CORRUPT" then
+        return D.STATUS.INCOMPATIBLE
+    end
+    if reason == "" then return D.STATUS.DISABLED end
+    return D.STATUS.UNKNOWN
+end
+
+local function findRecord(entry)
+    for _, alias in ipairs(entry.folders or {}) do
+        local record = index[alias:lower()]
+        if record then return record, "folder" end
+    end
+    if entry.titlePattern then
+        local pattern = entry.titlePattern:lower()
+        for title, record in pairs(byTitle) do
+            if title:find(pattern) then return record, "title" end
+        end
+    end
+    return nil
+end
+
+function D.Resolve(entry)
+    if not next(index) then D.Scan() end
+    local record, matchedBy = findRecord(entry)
+    local status = statusFromRecord(record)
+    local version = nil
+    if record and C_AddOns and type(C_AddOns.GetAddOnMetadata) == "function" then
+        version = safe(C_AddOns.GetAddOnMetadata, record.folder, "Version")
+        if type(version) ~= "string" or version == "" then version = nil end
+    end
+
+    local resolved = {
+        key = entry.key,
+        entryName = entry.name,
+        status = status,
+        label = D.LABEL[status] or status,
+        hint = D.HINT[status] or "",
+        version = version and ns.Util.sanitize(version, 24) or nil,
+        folder = record and record.folder or nil,
+        title = record and record.title or nil,
+        reason = record and record.reason or nil,
+        matchedBy = matchedBy,
+        installed = record ~= nil,
+        ready = (status == D.STATUS.LOADED),
+        required = entry.required and true or false,
+    }
+    return resolved
+end
+
+--- 1 when loaded, 2 when installed but not usable, 0 when not installed.
+function D.Bits(status)
+    if status == D.STATUS.LOADED then return "1" end
+    if status == D.STATUS.MISSING then return "0" end
+    return "2"
+end
+
+function D.Snapshot()
+    if snapshot then return snapshot end
+    local result = {
+        required = {},
+        recommended = {},
+        score = 0,
+        total = 0,
+        bits = "",
+        installedRequired = 0,
+        broken = 0,
+    }
+    for _, entry in ipairs(ns.Registry.required) do
+        local resolved = D.Resolve(entry)
+        result.required[#result.required + 1] = resolved
+        result.bits = result.bits .. D.Bits(resolved.status)
+        if resolved.ready then result.score = result.score + 1 end
+        if resolved.installed then result.installedRequired = result.installedRequired + 1 end
+        if resolved.status == D.STATUS.DISABLED or resolved.status == D.STATUS.INCOMPATIBLE then
+            result.broken = result.broken + 1
+        end
+    end
+    result.total = ns.Registry.REQUIRED_COUNT
+    for _, entry in ipairs(ns.Registry.recommended) do
+        result.recommended[#result.recommended + 1] = D.Resolve(entry)
+    end
+    snapshot = result
+    return result
+end
+
+function D.Get(key)
+    local data = D.Snapshot()
+    for _, resolved in ipairs(data.required) do
+        if resolved.key == key then return resolved end
+    end
+    for _, resolved in ipairs(data.recommended) do
+        if resolved.key == key then return resolved end
+    end
+    return nil
+end
+
+function D.Invalidate()
+    snapshot = nil
+end
+
+--- Human readable one line used in the dashboard and in tooltips.
+function D.Describe(resolved)
+    if not resolved then return "Unknown addon" end
+    local parts = { resolved.entryName or resolved.key, resolved.label }
+    if resolved.version then parts[#parts + 1] = "v" .. resolved.version end
+    return table.concat(parts, " - ")
+end
