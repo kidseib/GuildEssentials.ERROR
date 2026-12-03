@@ -198,7 +198,8 @@ none exists yet.
 
 ## Status
 
-Version 1.7.2 updates the catalog and project links. It has **not** been executed in
+Version 1.8.0 removes ForeverDB from the catalog and fixes a set of UI, detection and
+compatibility bugs. It has **not** been executed in
 the live game client by this project: no screenshots, benchmarks or CurseForge installation
 results are claimed. See `docs/TESTING.md`.
 

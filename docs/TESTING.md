@@ -7,10 +7,10 @@ in-game checklist that still has to be executed by a human on a Forever client.
 
 ```
 $ make test
-73/73 tests passed, 429 assertions, 0 failures
+120/120 tests passed, 925 assertions, 0 failures
 
 $ make lint
-16 files checked, 0 errors, 0 warnings
+19 files checked, 0 errors, 0 warnings
 ```
 
 Environment: Lua 5.1.5 built from source, no WoW client involved. The suite loads the real TOC,
@@ -22,11 +22,12 @@ client (`tests/mock_wow.lua`) that records addon messages, frames and timers.
 | Area | Tests |
 | --- | --- |
 | Util | trim, sanitize, split, version compare, human time, hash, throttle interval + budget |
-| Registry | exactly 3 required and 6 recommended, project IDs/slugs/folders, copy completeness, category set, overlap notes, verified metadata |
+| Registry | exactly 3 required and 25 recommended, project IDs/slugs/folders, copy completeness, category set, overlap notes, verified metadata |
 | Detection | all 8 presence combinations of the three essentials, disabled, incompatible, enabled-not-loaded, unknown reason, title fallback, folder aliases, Spoken core vs Spoken: English, empty client, cache invalidation, version clamping |
 | Store | defaults, corrupted SavedVariables repair (wrong types, numeric keys, negative counters), name validation, prune by age and cap, guild change, ignore/dismiss, reset paths, window position |
 | Comms | protocol round-trip, 10 malformed/hostile payloads rejected, roster gate, duplicate suppression, probe reply with peer cooldown, sharing off, combat queue, burst and rolling budget, state mapping (ready/incomplete/offline/stale/unverified), 120-member burst |
-| UI | first-login window, every tab build + refresh + relayout, real row text, disabled explanation, readiness counts and search, 400-member roster, row pool reuse (no frame growth over 40 refreshes), long names, catalog filter/search/ignore, overlap pane, settings toggles, slash commands, guild change, opt-in notification |
+| UI | first-login window, every tab build + refresh + relayout, real row text, disabled explanation, readiness counts and search, 400-member roster, row pool reuse (no frame growth over 40 refreshes), long names, catalog filter/search/ignore, overlap pane, settings toggles, slash commands, guild change, opt-in notification, tab fit at the minimum width, saved and clamped window size, error surface, checkbox state sync, plain-window switch |
+| Compatibility | legacy addon and roster APIs (no C_AddOns / C_GuildInfo), version-shape guard, late-load rescan, roster burst coalescing |
 
 ### Reproducing
 
