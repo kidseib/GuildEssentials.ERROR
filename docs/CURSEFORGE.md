@@ -109,3 +109,21 @@ This is not a Retail, Classic Era or 1.12 addon. It is free and open source unde
 5. Minimap button and onboarding card.
 
 Each screenshot must come from the real client. Nothing in this repository fakes them.
+
+## Gallery images
+
+`docs/screenshots/` holds five images for the Gallery tab, one per tab of the window. They are
+**layout renders, not in-game screenshots** (`docs/screenshots/README.md` explains how they are
+generated and why that matters for the listing).
+
+| Order | File | Caption to use |
+| --- | --- | --- |
+| 1 | `01-overview-3of3.png` | Your three essentials, with versions and one-click fixes |
+| 2 | `02-first-launch.png` | First launch: what is required, what is optional, what is shared |
+| 3 | `03-recommended-addons.png` | The optional catalog: searchable, categorised, never forced |
+| 4 | `04-guild-readiness.png` | Guild readiness from members who opted in |
+| 5 | `05-settings.png` | Sharing, pinning and diagnostics |
+
+Caption rule: unless the image is a real capture, the caption must not imply it was taken in game.
+Add "layout preview" when uploading the renders, and replace them with real captures after the
+in-game pass in `docs/TESTING.md`.

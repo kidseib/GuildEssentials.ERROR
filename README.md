@@ -91,6 +91,19 @@ be ignored; ignoring only hides them from you.
 **Settings** - sharing, minimap button, login notification (off by default), diagnostics, data
 reset, and the welcome card replay.
 
+## What it looks like
+
+| | |
+| --- | --- |
+| ![Overview](docs/screenshots/01-overview-3of3.png) | ![Recommended addons](docs/screenshots/03-recommended-addons.png) |
+| Overview: three essentials, real versions | Recommended addons: searchable, never forced |
+| ![Guild readiness](docs/screenshots/04-guild-readiness.png) | ![Settings](docs/screenshots/05-settings.png) |
+| Guild readiness: opted-in members only | Settings: sharing, pinning, diagnostics |
+
+These are layout renders generated from the addon's own measurements, colours and strings by
+`tools/render_screens.py` - not in-game screenshots. `docs/screenshots/README.md` explains why and
+how to regenerate them.
+
 ## Any guild, no setup
 
 Every copy serves the guild its player is in. Nothing has to be claimed or configured: install

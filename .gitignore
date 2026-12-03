@@ -3,3 +3,6 @@ dist/
 *.zip
 
 .openhands/
+
+# renderer scratch
+docs/preview/
