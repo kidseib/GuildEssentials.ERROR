@@ -96,6 +96,12 @@ function handlers:PLAYER_LOGIN()
         ns.UI.Show("overview")
     end
 
+    -- A tab file that failed to load would otherwise only show up as a page that will not open.
+    local missing = ns.UI and ns.UI.MissingTabs and ns.UI.MissingTabs() or {}
+    if #missing > 0 then
+        ns.Util.print("These tabs did not load: " .. table.concat(missing, ", ") .. ". Type /ge debug.")
+    end
+
     announceOnce()
     scheduleHello()
     if ns.UI then ns.UI.Refresh() end
@@ -154,6 +160,7 @@ for event in pairs(handlers) do
 end
 
 ns.Events.Subscribe("GUILDESSENTIALS_ROSTER_DATA", scheduleRosterRefresh)
+
 
 --- Slash commands -------------------------------------------------------------
 

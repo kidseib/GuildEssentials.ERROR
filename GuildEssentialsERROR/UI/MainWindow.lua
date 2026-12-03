@@ -91,17 +91,33 @@ local hostFor
 
 local function selectTab(key)
     if not UI.frame then return end
-    local module = moduleFor(key)
-    if not module then return end
 
     UI.activeKey = key
     ns.Store.SetSetting("lastTab", key)
 
-    -- Visibility first. If anything later fails, the player still sees the tab they clicked
-    -- instead of a stack of hosts with the last built one on top.
+    -- Visibility first, and before any lookup that can fail. A tab whose module is missing used
+    -- to leave the previously shown tab on screen, so clicking it looked like nothing happened.
     for tabKey, host in pairs(UI.hosts) do
         ns.Util.show(host, tabKey == key)
     end
+
+    local module = moduleFor(key)
+    if not module then
+        local host = hostFor(key)
+        if host and not host.missingNote then
+            host.missingNote = W.Body(host, "This tab did not load on this client.\n\n"
+                .. "Type /ge debug and send the output.", T.color.bad, 12)
+            host.missingNote:SetPoint("TOPLEFT", 12, -12)
+            host.missingNote:SetPoint("RIGHT", -12, 0)
+            local names = {}
+            for tabKey in pairs(ns.Tabs or {}) do names[#names + 1] = tabKey end
+            table.sort(names)
+            ns.Util.print("Tab '" .. tostring(key) .. "' is missing. Loaded tabs: "
+                .. (#names > 0 and table.concat(names, ", ") or "none"))
+        end
+        return
+    end
+
     pcall(hostFor, key)
     for tabKey, button in pairs(UI.tabButtons) do
         local active = tabKey == key
@@ -209,6 +225,16 @@ function UI.VerifyDrawable()
         ns.Util.print("The tabbed window drew no text on this client. Switching to the plain view; /ge window tries the tabs again.")
         ns.Simple.Toggle(true)
     end
+end
+
+--- Names the tabs that never registered, so a load-time error in one tab file is visible
+--- instead of silently turning that page into a no-op.
+function UI.MissingTabs()
+    local missing = {}
+    for _, tab in ipairs(UI.TABS) do
+        if not moduleFor(tab.key) then missing[#missing + 1] = tab.key end
+    end
+    return missing
 end
 
 --- Per-tab report for /ge tabs. If a tab is ever blank again, this says whether the host
@@ -623,6 +649,10 @@ function UI.DebugText()
             tostring(frame.header ~= nil), tostring(frame.tabBar ~= nil),
             tostring(frame.content ~= nil), tostring(frame.footer ~= nil))
     end
+    local registered = {}
+    for key in pairs(ns.Tabs or {}) do registered[#registered + 1] = key end
+    table.sort(registered)
+    lines[#lines + 1] = "tabs registered: " .. (#registered > 0 and table.concat(registered, ", ") or "none")
     lines[#lines + 1] = "tab buttons: " .. tostring(ns.Util.count(UI.tabButtons)) .. " | active: " .. tostring(UI.activeKey)
     local hosts = {}
     for key, host in pairs(UI.hosts) do

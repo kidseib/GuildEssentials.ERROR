@@ -208,6 +208,33 @@ F.describe("UI", function()
         F.assertContains(ns.UI.TabReport(), "settings: shown")
     end)
 
+    F.test("settings shows a check state in text and a confirmation for actions", function()
+        local _, ns = boot()
+        ns.UI.Show("settings")
+        local tab = ns.Tabs.settings
+        tab.minimap:SetChecked(true)
+        F.assertContains(tab.minimap.label:GetText(), "[x]")
+        tab.minimap:SetChecked(false)
+        F.assertContains(tab.minimap.label:GetText(), "[ ]")
+        tab:Flash("Minimap button on.")
+        F.assertEquals(tab.status:GetText(), "Minimap button on.")
+        tab:Flash("Could not send right now.", "bad")
+        F.assertEquals(tab.status:GetText(), "Could not send right now.")
+    end)
+
+    F.test("a tab whose module never loaded says so instead of doing nothing", function()
+        local _, ns = boot()
+        ns.UI.Show("overview")
+        local saved = ns.Tabs.catalog
+        ns.Tabs.catalog = nil
+        ns.UI.Select("catalog")
+        F.assertEquals(ns.UI.activeKey, "catalog")
+        F.assertTrue(ns.UI.hosts.catalog:IsShown(), "the clicked tab is the one on screen")
+        F.assertFalse(ns.UI.hosts.overview:IsShown(), "previous tab hidden")
+        F.assertNotNil(ns.UI.hosts.catalog.missingNote, "missing tab explains itself")
+        ns.Tabs.catalog = saved
+    end)
+
     F.test("the plain view describes the addon without any scroll frame", function()
         local _, ns = boot()
         local text = ns.Simple.Text()

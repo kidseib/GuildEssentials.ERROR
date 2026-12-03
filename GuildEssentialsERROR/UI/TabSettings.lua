@@ -9,6 +9,21 @@ ns.Tabs.settings = Tab
 local T = ns.Theme
 local W = ns.Widgets
 
+--- Shows a result line in the window for a few seconds. One timer per message, replaced by
+--- the next one, so pressing buttons repeatedly cannot pile up timers.
+function Tab:Flash(message, kind)
+    if not self.status then return end
+    self.status:SetText(tostring(message))
+    self.status:SetTextColor(T.Color(kind == "bad" and T.color.bad or T.color.ok))
+    self.flashToken = (self.flashToken or 0) + 1
+    local token = self.flashToken
+    if C_Timer and C_Timer.After then
+        C_Timer.After(6, function()
+            if Tab.flashToken == token and Tab.status then Tab.status:SetText("") end
+        end)
+    end
+end
+
 function Tab:Build(host)
     self.host = host
 
@@ -23,22 +38,30 @@ function Tab:Build(host)
         return frame
     end
 
+    -- Feedback line. A switch that changes a setting and prints to chat looks broken while the
+    -- window is open, so every action also confirms itself here.
+    self.status = W.Body(content, "", T.color.ok, 11)
+    self.status:SetWidth(620)
+    row(self.status, 16, 2, true)
+
     row(W.SectionTitle(content, "Display", nil), 20, 6)
 
     self.minimap = row(W.Checkbox(content, "Show the minimap button", ns.Store.GetSetting("minimap"), function(checked)
         ns.Store.SetSetting("minimap", checked)
         if ns.Minimap then ns.Minimap.Apply() end
+        Tab:Flash(checked and "Minimap button on." or "Minimap button off.")
     end), 20, 6)
 
     self.notify = row(W.Checkbox(content, "Notify me when an essential addon needs attention", ns.Store.GetSetting("notify"), function(checked)
         ns.Store.SetSetting("notify", checked)
+        Tab:Flash(checked and "Login notes on." or "Login notes off.")
     end), 20, 2)
 
     row(W.Label(content, "Off by default. When on, one short chat line on login if something is missing or disabled.", T.color.dim, 10), 14, 10)
 
     row(W.Button(content, "Reset window position", 170, function()
         ns.UI.ResetPosition()
-        ns.Util.print("Window position reset.")
+        Tab:Flash("Window position reset.")
     end), 24, 16)
 
     row(W.SectionTitle(content, "Guild", nil), 20, 6)
@@ -51,13 +74,13 @@ function Tab:Build(host)
     lockRow:SetHeight(24)
     self.lockClaim = W.Button(lockRow, "Pin to this guild", 140, function()
         local ok, message = ns.Guild.Pin()
-        ns.Util.print(message)
+        Tab:Flash(message, ok and "ok" or "bad")
         if ok then Tab:Refresh() end
     end)
     self.lockClaim:SetPoint("LEFT", 0, 0)
     self.lockUnlock = W.Button(lockRow, "Follow any guild", 130, function()
         local ok, message = ns.Guild.Unpin()
-        ns.Util.print(message)
+        Tab:Flash(message, ok and "ok" or "bad")
         if ok then Tab:Refresh() end
     end)
     self.lockUnlock:SetPoint("LEFT", self.lockClaim, "RIGHT", 8, 0)
@@ -68,6 +91,8 @@ function Tab:Build(host)
     self.share = row(W.Checkbox(content, "Share my addon readiness with my guild", ns.Store.GetSetting("share"), function(checked)
         ns.Store.SetSetting("share", checked)
         if ns.UI then ns.UI.UpdateHeader() end
+        Tab:Flash(checked and "Sharing on - your readiness is sent to guildmates on login."
+            or "Sharing off - nothing is sent.")
     end), 20, 4)
 
     self.shareText = W.Body(content,
@@ -80,19 +105,19 @@ function Tab:Build(host)
 
     self.clearData = row(W.Button(content, "Clear shared guild data", 170, function()
         ns.Store.ClearMembers()
-        ns.Util.print("Shared readiness data cleared.")
+        Tab:Flash("Shared readiness data cleared.")
         if ns.UI then ns.UI.Refresh() end
     end), 24, 6)
 
     self.testRequest = W.Button(content, "Send test request", 150, function()
         if not ns.Store.GetSetting("share") then
-            ns.Util.print("Sharing is off - nothing will be sent.")
+            Tab:Flash("Sharing is off - nothing was sent.", "bad")
             return
         end
         if ns.Comms.SendHello() then
-            ns.Util.print("Request sent. Replies appear in Guild Readiness.")
+            Tab:Flash("Request sent. Replies appear in Guild Readiness.")
         else
-            ns.Util.print("Could not send right now (combat, no guild, or rate limited).")
+            Tab:Flash("Could not send right now (combat, no guild, or rate limited).", "bad")
         end
     end)
     self.testRequest:SetPoint("LEFT", self.clearData, "RIGHT", 8, 0)
@@ -116,7 +141,7 @@ function Tab:Build(host)
     self.scan = W.Button(content, "Rescan addons", 120, function()
         ns.Detect.Scan()
         ns.Detect.Invalidate()
-        ns.Util.print("Addon list rescanned.")
+        Tab:Flash("Addon list rescanned.")
         ns.UI.Refresh()
     end)
     self.scan:SetPoint("LEFT", self.copyDiag, "RIGHT", 8, 0)

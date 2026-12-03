@@ -350,20 +350,25 @@ function W.Checkbox(parent, label, checked, onClick)
     button:SetBackdropColor(0.03, 0.03, 0.04, 1)
     button:SetBackdropBorderColor(T.Color(T.color.border))
 
+    -- A solid fill instead of the Blizzard checkmark texture: that file is not in every client,
+    -- and a missing texture makes the box look like it never responds.
     local check = button:CreateTexture(nil, "ARTWORK")
-    check:SetSize(12, 12)
+    check:SetSize(10, 10)
     check:SetPoint("CENTER")
-    check:SetTexture("Interface\\Common\\UI-CheckBox-Check")
-    check:SetVertexColor(T.Color(T.color.goldBright))
+    check:SetColorTexture(T.Color(T.color.goldBright))
     box.check = check
 
     local text = W.Label(box, label, T.color.text, 12)
     text:SetPoint("LEFT", button, "RIGHT", 6, 0)
     box.label = text
+    box.text = label
 
     function box:SetChecked(value)
         self.checked = value and true or false
         ns.Util.show(check, self.checked)
+        button:SetBackdropBorderColor(T.Color(self.checked and T.color.gold or T.color.border))
+        -- Text as well as the fill: if a client cannot draw the fill, the state is still legible.
+        text:SetText((self.checked and "[x] " or "[ ] ") .. tostring(self.text or ""))
     end
 
     box:SetChecked(checked)

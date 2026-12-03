@@ -3,6 +3,20 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.3.0] - 2026-12-03
+
+### Fixed
+- Checkboxes showed no state: the tick was the Blizzard checkmark texture, which this client
+  does not have. The box now draws a solid gold fill and the label reads `[x]` or `[ ]`, so the
+  state is visible even if no texture loads at all.
+- Clicking a tab whose module failed to load did nothing at all, leaving the previous page on
+  screen. The clicked tab is now always shown, and if its module is missing the page says so.
+- Every Settings action now confirms itself in a line at the top of the page instead of only
+  in chat, which is invisible while the window is open.
+
+### Added
+- `/ge debug` lists which tabs actually registered, and login prints a line if any did not.
+
 ## [1.2.0] - 2026-12-03
 
 ### Fixed
