@@ -207,6 +207,10 @@ local function handleSlash(message)
         ns.UI.Show("overview")
         if ns.Onboarding then ns.Onboarding.Refresh() end
         if ns.UI then ns.UI.Refresh() end
+    elseif command == "tabs" then
+        for line in tostring(ns.UI.TabReport()):gmatch("[^\n]+") do
+            ns.Util.print(line)
+        end
     elseif command == "debug" then
         for line in tostring(ns.UI.DebugText()):gmatch("[^\n]+") do
             ns.Util.print(line)

@@ -3,6 +3,11 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.0.9] - 2026-12-03
+
+### Added
+- `/ge tabs` prints every tab's visibility and size, so a blank tab can be reported in one line.
+
 ## [1.0.8] - 2026-12-03
 
 ### Fixed

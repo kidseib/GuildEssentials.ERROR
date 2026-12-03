@@ -124,6 +124,24 @@ local function selectTab(key)
     end
 end
 
+--- Per-tab report for /ge tabs. If a tab is ever blank again, this says whether the host
+--- exists, whether it is shown, and how big it is.
+function UI.TabReport()
+    local lines = {}
+    for _, tab in ipairs(UI.TABS) do
+        local host = UI.hosts[tab.key]
+        if not host then
+            lines[#lines + 1] = tab.key .. ": not built yet"
+        else
+            lines[#lines + 1] = string.format("%s: %s  %dx%d  frameLevel %s", tab.key,
+                host:IsShown() and "shown" or "hidden",
+                math.floor(host:GetWidth() or -1), math.floor(host:GetHeight() or -1),
+                tostring(host:GetFrameLevel()))
+        end
+    end
+    return table.concat(lines, "\n")
+end
+
 function UI.Select(key)
     if not UI.frame then UI.Show(key) return end
     selectTab(key)
