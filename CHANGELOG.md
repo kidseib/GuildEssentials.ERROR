@@ -3,6 +3,22 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.0.5] - 2026-12-03
+
+### Fixed
+- Tabs rendered empty on the test client while the header, tab bar and footer worked. The tab
+  content lives in a scroll frame, and a scroll frame that resolves to zero size clips its
+  whole scroll child away. The window's content area, each tab host and each scroll frame are
+  now anchored explicitly and sized from their parent instead of waiting for an event.
+- A failing widget update no longer stops the tab layout: refresh and layout run as separate
+  stages.
+
+### Added
+- Build and refresh errors now appear as a red banner inside the window, so a screenshot shows
+  the exact failure.
+- `/ge debug` reports the geometry of the active tab: host size, scroll size, scroll child size,
+  scroll offset and the first children with their sizes.
+
 ## [1.0.4] - 2026-12-03
 
 ### Fixed

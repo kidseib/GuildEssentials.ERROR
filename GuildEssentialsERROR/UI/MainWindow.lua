@@ -58,14 +58,27 @@ function UI.UpdateHeader()
     end
 end
 
+--- Records a failure and, once the window exists, shows it on screen too. A screenshot is
+--- then enough to diagnose a client quirk without asking the player to retype chat.
+function UI.ShowError(message)
+    UI.errors[#UI.errors + 1] = message
+    ns.Util.print("|cffff6060UI error|r " .. tostring(message))
+    if not UI.frame then return end
+    if not UI.banner then
+        local banner = W.Label(UI.frame, "", T.color.bad, 11)
+        banner:SetPoint("TOPLEFT", 16, -104)
+        banner:SetPoint("RIGHT", UI.frame, "RIGHT", -16, 0)
+        banner:SetJustifyH("LEFT")
+        UI.banner = banner
+    end
+    UI.banner:SetText("UI error: " .. tostring(message):sub(1, 150))
+    UI.banner:Show()
+end
+
 --- Runs one build stage. A failure is recorded and printed, never fatal for the window.
 local function section(name, fn)
     local ok, err = pcall(fn)
-    if not ok then
-        local message = name .. ": " .. tostring(err)
-        UI.errors[#UI.errors + 1] = message
-        ns.Util.print("|cffff6060UI error|r " .. message)
-    end
+    if not ok then UI.ShowError(name .. ": " .. tostring(err)) end
     return ok
 end
 
@@ -90,10 +103,13 @@ local function selectTab(key)
 
     if module.Refresh then
         local ok, err = pcall(module.Refresh, module)
-        if not ok then
-            UI.errors[#UI.errors + 1] = "refresh " .. key .. ": " .. tostring(err)
-            ns.Util.print("|cffff6060UI error|r refresh " .. key .. ": " .. tostring(err))
-        end
+        if not ok then UI.ShowError("refresh " .. key .. ": " .. tostring(err)) end
+    end
+    -- Layout is a separate stage: a widget update that fails must not leave the tab unsized.
+    local layout = module.Layout or module.Relayout
+    if layout then
+        local ok, err = pcall(layout, module)
+        if not ok then UI.ShowError("layout " .. key .. ": " .. tostring(err)) end
     end
 end
 
@@ -220,8 +236,8 @@ local function buildFrame()
 
     section("content", function()
         local content = CreateFrame("Frame", nil, frame)
-        content:SetPoint("TOPLEFT", 14, -100)
-        content:SetPoint("BOTTOMRIGHT", -14, 30)
+        content:SetPoint("TOPLEFT", frame, "TOPLEFT", 14, -100)
+        content:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -14, 30)
         content:SetFrameLevel((tonumber(frame:GetFrameLevel()) or 0) + 3)
         frame.content = content
 
@@ -282,7 +298,14 @@ local function hostFor(key)
     local parent = UI.frame and UI.frame.content
     if not parent then return nil end
     host = CreateFrame("Frame", nil, parent)
-    host:SetAllPoints()
+    host:SetAllPoints(parent)
+    if (host:GetWidth() or 0) < 10 or (host:GetHeight() or 0) < 10 then
+        -- Some clients do not resolve SetAllPoints before the parent is shown. Anchor both
+        -- corners explicitly so the tab always has a real drawing area.
+        host:ClearAllPoints()
+        host:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
+        host:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
+    end
     host:SetFrameLevel((tonumber(parent:GetFrameLevel()) or 0) + 1)
     UI.hosts[key] = host
 
@@ -290,12 +313,16 @@ local function hostFor(key)
     if module and module.Build then
         local ok, err = pcall(module.Build, module, host)
         if not ok then
-            UI.errors[#UI.errors + 1] = "build " .. key .. ": " .. tostring(err)
-            ns.Util.print("|cffff6060UI error|r build " .. key .. ": " .. tostring(err))
+            UI.ShowError("build " .. key .. ": " .. tostring(err))
             local failure = W.Body(host, "This tab could not be drawn on this client.\n"
                 .. tostring(err) .. "\n\nType /ge debug and send the output.", T.color.bad, 11)
             failure:SetPoint("TOPLEFT", 8, -8)
             failure:SetPoint("RIGHT", -8, 0)
+        end
+        local layout = module.Layout or module.Relayout
+        if layout and ok then
+            local laidOut, layoutErr = pcall(layout, module)
+            if not laidOut then UI.ShowError("layout " .. key .. ": " .. tostring(layoutErr)) end
         end
     end
     host:Hide()
@@ -340,7 +367,7 @@ function UI.Refresh()
     local module = moduleFor(UI.activeKey)
     if module and module.Refresh then
         local ok, err = pcall(module.Refresh, module)
-        if not ok then ns.Util.print("|cffff6060UI error|r refresh: " .. tostring(err)) end
+        if not ok then UI.ShowError("refresh: " .. tostring(err)) end
     end
     if ns.Onboarding then ns.Onboarding.RefreshVisibility() end
 end
@@ -462,5 +489,33 @@ function UI.DebugText()
     table.sort(hosts)
     lines[#lines + 1] = "hosts: " .. (#hosts > 0 and table.concat(hosts, " ") or "none")
     lines[#lines + 1] = "errors: " .. (#UI.errors > 0 and table.concat(UI.errors, " || ") or "none")
+
+    -- Geometry of the visible tab. A tab that builds but shows nothing is almost always a
+    -- zero-sized scroll area or a clipped scroll child, and these numbers say which.
+    local host = UI.activeKey and UI.hosts[UI.activeKey]
+    if host then
+        lines[#lines + 1] = string.format("host %s: %dx%d level=%s shown=%s children=%s",
+            tostring(UI.activeKey), math.floor(host:GetWidth() or -1), math.floor(host:GetHeight() or -1),
+            tostring(host.GetFrameLevel and host:GetFrameLevel()), tostring(host:IsShown()),
+            tostring(host.GetNumChildren and host:GetNumChildren()))
+        local tab = ns.Tabs and ns.Tabs[UI.activeKey]
+        local scroll = tab and tab.scroll
+        if scroll then
+            lines[#lines + 1] = string.format("scroll: %dx%d | content: %dx%d | offset=%s",
+                math.floor(scroll:GetWidth() or -1), math.floor(scroll:GetHeight() or -1),
+                math.floor(scroll.content:GetWidth() or -1), math.floor(scroll.content:GetHeight() or -1),
+                tostring(scroll.GetVerticalScroll and scroll:GetVerticalScroll()))
+            if scroll.content.GetChildren then
+                local kids = { scroll.content:GetChildren() }
+                lines[#lines + 1] = "content children: " .. tostring(#kids)
+                for index = 1, math.min(#kids, 5) do
+                    local kid = kids[index]
+                    lines[#lines + 1] = string.format("  %d %s %dx%d shown=%s", index,
+                        tostring(kid.kind or (kid.GetObjectType and kid:GetObjectType()) or "?"),
+                        math.floor(kid:GetWidth() or -1), math.floor(kid:GetHeight() or -1), tostring(kid:IsShown()))
+                end
+            end
+        end
+    end
     return table.concat(lines, "\n")
 end

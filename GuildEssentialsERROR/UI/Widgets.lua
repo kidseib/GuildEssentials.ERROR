@@ -131,6 +131,14 @@ end
 function W.Scroll(parent)
     local scroll = CreateFrame("ScrollFrame", nil, parent)
     scroll:EnableMouseWheel(true)
+    -- A zero-sized scroll frame clips its whole scroll child away, which looks like an empty
+    -- tab. Size it from the parent immediately instead of waiting for OnSizeChanged.
+    if (scroll:GetWidth() or 0) < 10 or (scroll:GetHeight() or 0) < 10 then
+        local width, height = parent:GetWidth() or 0, parent:GetHeight() or 0
+        if width > 1 and height > 1 then
+            scroll:SetSize(width, height)
+        end
+    end
     if scroll.SetClipsChildren then scroll:SetClipsChildren(true) end
 
     local content = CreateFrame("Frame", nil, scroll)

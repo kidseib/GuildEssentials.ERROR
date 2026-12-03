@@ -3,7 +3,7 @@
 ## Notes: Guild companion for WoW Forever: tracks your three essential guild addons, explains optional extras and shares readiness with your guild.
 ## Notes-deDE: Gildenbegleiter fuer WoW Forever: prueft die drei wichtigen Gilden-Addons, erklaert optionale Extras und teilt die Bereitschaft mit deiner Gilde.
 ## Author: Error.Seib
-## Version: 1.0.4
+## Version: 1.0.5
 ## SavedVariables: GuildEssentialsERRORDB
 ## IconTexture: Interface\AddOns\GuildEssentialsERROR\Media\icon
 ## Category: Guild
