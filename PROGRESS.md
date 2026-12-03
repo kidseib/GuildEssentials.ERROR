@@ -58,3 +58,21 @@ Four QA passes over the 1.8.2 baseline (`7b3f968`).
    request review. See `docs/CURSEFORGE.md`.
 3. In-game manual pass: `docs/TESTING.md`, section "1.9.0 regression checks". Nothing in this
    repository has been executed in the live client; that pass is the only outstanding evidence.
+
+## Repository presentation (2026-12-03, after 1.9.0)
+
+* README rebuilt as a front page: centred header (icon, h3 wordmark, pitch, six badges), a facts
+  table, a contents line, install that leads with the GitHub release and marks the CurseForge
+  listing as awaiting review, an HTML gallery of the five renders, a documentation table and a
+  release-status table that states plainly that in-game verification has not happened.
+* `docs/screenshots/` (five PNGs) + `docs/screenshots/README.md`; regenerate with
+  `python3 tools/render_screens.py` (Pillow required, chromium headless available at
+  `/usr/bin/chromium`). Layout offsets come from `UI/MainWindow.lua` and `UI/TabOverview.lua`.
+* `.github/ISSUE_TEMPLATE/` (bug form, addon suggestion form, contact links),
+  `.github/pull_request_template.md`, `CONTRIBUTING.md`, `SECURITY.md`, label `catalog`.
+* GitHub limitations hit here:
+  - Inline `style` attributes are stripped by the sanitiser, so the wordmark uses `<h3>` (h1 and
+    h2 get a GitHub border that cuts through a centred header).
+  - Repo description and topics cannot be set: the automation token has no administration
+    permission (`PATCH /repos` -> 403). Set them by hand in the About panel; suggested text is in
+    the session notes.
