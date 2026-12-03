@@ -58,10 +58,13 @@ test -f "$ZIP" || { echo "    missing $ZIP" >&2; exit 1; }
 echo "    version $VERSION"
 
 echo "==> Push"
+# The token stays in the environment: never written into .git/config.
 git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$REPO.git"
-git remote set-url origin "https://${GITHUB_TOKEN}@github.com/$REPO.git"
-git push -u origin "$BRANCH" || exit 1
-git push origin --tags || exit 1
+git remote set-url origin "https://github.com/$REPO.git"
+GIT_TERMINAL_PROMPT=0 git -c credential.helper='!f() { echo "username=x-access-token"; echo "password=$GITHUB_TOKEN"; }; f' \
+    push -u origin "$BRANCH" || exit 1
+GIT_TERMINAL_PROMPT=0 git -c credential.helper='!f() { echo "username=x-access-token"; echo "password=$GITHUB_TOKEN"; }; f' \
+    push origin --tags || exit 1
 
 echo "==> Topics"
 api -X PUT "$API/repos/$REPO/topics" \

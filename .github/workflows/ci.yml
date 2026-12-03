@@ -35,13 +35,13 @@ jobs:
       - name: Verify archive checksum
         run: |
           cd dist
-          sha256sum -c GuildEssentialsERROR-1.0.0.zip.sha256
+          sha256sum -c ./*.zip.sha256
 
       - name: Upload archive
         uses: actions/upload-artifact@v4
         with:
           name: GuildEssentialsERROR
           path: |
-            dist/GuildEssentialsERROR-1.0.0.zip
-            dist/GuildEssentialsERROR-1.0.0.zip.sha256
+            dist/*.zip
+            dist/*.zip.sha256
           if-no-files-found: error
