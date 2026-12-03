@@ -109,8 +109,18 @@ local function newFrame(kind, name)
             if key == "CreateAnimationGroup" then
                 return function() return newFrame("AnimationGroup") end
             end
+            if key == "ClearAllPoints" then
+                return function(self)
+                    self.points = {}
+                    return self
+                end
+            end
             if key == "SetPoint" then
                 return function(self, point, relativeTo, relativePoint, x, y)
+                    -- The client accepts SetPoint(point, x, y) as well as the full five argument form.
+                    if type(relativeTo) == "number" then
+                        relativeTo, relativePoint, x, y = nil, nil, relativeTo, relativePoint
+                    end
                     table.insert(self.points, { point = point, relativeTo = relativeTo, relativePoint = relativePoint, x = x, y = y })
                     return self
                 end
@@ -195,8 +205,14 @@ function Mock:Install()
     _G.NORMAL_FONT_COLOR = { r = 1, g = 1, b = 1 }
     _G.Minimap = newFrame("Frame")
     _G.GameTooltip = newFrame("Frame")
-    _G.GameTooltip.SetText = function() end
-    _G.GameTooltip.AddLine = function() end
+    _G.GameTooltip.lines = {}
+    _G.GameTooltip.SetText = function(self, text)
+        self.title = text
+        self.lines = {}
+    end
+    _G.GameTooltip.AddLine = function(self, text)
+        table.insert(self.lines, text)
+    end
     _G.GameTooltip.SetOwner = function() end
     _G.GameTooltip.Show = function() end
     _G.GameTooltip.Hide = function() end

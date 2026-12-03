@@ -31,7 +31,6 @@ function Tab:Build(host)
     self.search:SetPoint("TOPRIGHT", 0, -2)
 
     self.categoryButtons = {}
-    local previous
     for _, category in ipairs(ns.Registry.CATEGORIES) do
         local button = W.Button(host, category.label, 0, function()
             Tab.category = category.key
@@ -39,16 +38,9 @@ function Tab:Build(host)
             Tab:RefreshList()
         end)
         button:SetHeight(22)
-        button:SetWidth(math.max(64, #category.label * 6 + 18))
-        if previous then
-            button:SetPoint("LEFT", previous, "RIGHT", 4, 0)
-        else
-            button:SetPoint("TOPLEFT", 0, -44)
-        end
         button.label:SetFontObject(GameFontNormalSmall)
         button.label:SetText(category.label)
         self.categoryButtons[category.key] = button
-        previous = button
     end
 
     -- Sits in its own strip below the list; anchored to the host's bottom edge it covered the
@@ -57,8 +49,6 @@ function Tab:Build(host)
     self.count:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -2, 1)
 
     self.list = W.List(host, 40)
-    self.list.scroll:SetPoint("TOPLEFT", 0, -74)
-    self.list.scroll:SetPoint("BOTTOMLEFT", host, "BOTTOM", 0, 16)
     self.list.scroll:SetWidth(300)
 
     self.detail = W.Card(host)
@@ -111,6 +101,7 @@ function Tab:Build(host)
     self.dIgnore:SetPoint("BOTTOMRIGHT", self.detail, "BOTTOMRIGHT", -12, 10)
 
     self.list:SetData({}, function() end, "")
+    self:LayoutCategories()
     self:RefreshList()
 end
 
@@ -138,7 +129,7 @@ local function buildRow(row, entry)
         row.line:SetColorTexture(T.Color(T.color.border))
     end
 
-    row.name:SetText(entry.name)
+    row.name:SetText(ns.Util.Truncate(entry.name, 26))
     row.category:SetText(ns.Registry.CategoryLabel(entry.category))
 
     local resolved = ns.Detect.Get(entry.key)
@@ -155,9 +146,17 @@ local function buildRow(row, entry)
     end
 
     row.button:SetScript("OnClick", function() Tab:ShowDetail(entry.key) end)
-    row.button:SetScript("OnEnter", function() row.name:SetTextColor(T.Color(T.color.goldBright)) end)
+    row.button:SetScript("OnEnter", function()
+        row.name:SetTextColor(T.Color(T.color.goldBright))
+        GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+        GameTooltip:SetText(entry.name, 0.95, 0.82, 0.48, 1, true)
+        GameTooltip:AddLine(entry.tagline, 0.85, 0.84, 0.81, true)
+        GameTooltip:AddLine(ns.Registry.CategoryLabel(entry.category), 0.55, 0.55, 0.55, true)
+        GameTooltip:Show()
+    end)
     row.button:SetScript("OnLeave", function()
         row.name:SetTextColor(T.Color(ignored and T.color.dim or T.color.text))
+        GameTooltip:Hide()
     end)
 end
 
@@ -209,13 +208,9 @@ function Tab:ShowDetail(key)
     ns.Util.show(self.dOverlap, overlapShown)
 
     local verified = entry.verified or {}
-    local verifiedText
-    if entry.verifiedPending and entry.linkConfirmed then
-        verifiedText = "CurseForge project link confirmed; version and installed folder not verified"
-    elseif entry.verifiedPending then
-        verifiedText = "CurseForge project not confirmed yet - use the search link, not a guessed project page"
-    else
-        verifiedText = "CurseForge project " .. tostring(entry.projectId or "unknown")
+    local verifiedText = "CurseForge project " .. tostring(entry.projectId or "unconfirmed")
+    if entry.folderUnverified then
+        verifiedText = verifiedText .. "  |  installed folder unverified"
     end
     if verified.version then verifiedText = verifiedText .. "  |  verified file " .. verified.version end
     if verified.fileId then verifiedText = verifiedText .. " (file " .. tostring(verified.fileId) .. ")" end
@@ -260,6 +255,36 @@ function Tab:layoutDetail()
     place(self.dVerified, 4)
 
     self.detailScroll:SetContentHeight(y + 8)
+end
+
+--- Category chips flow left to right and wrap onto another row when the tab is narrow, so a new
+--- category can never clip the last chip. The list starts below the last row.
+function Tab:LayoutCategories(width)
+    if not self.host then return 0 end
+    local hostWidth = width or self.host:GetWidth() or 600
+    local gap, rowHeight, top = 4, 26, -44
+    local x, row = 0, 0
+    for _, category in ipairs(ns.Registry.CATEGORIES) do
+        local button = self.categoryButtons[category.key]
+        if button then
+            local chipWidth = math.max(64, #category.label * 6 + 18)
+            if x > 0 and x + chipWidth > hostWidth then
+                x, row = 0, row + 1
+            end
+            button:ClearAllPoints()
+            button:SetSize(chipWidth, 22)
+            button:SetPoint("TOPLEFT", x, top - row * rowHeight)
+            x = x + chipWidth + gap
+        end
+    end
+    self.categoryRows = row + 1
+    if self.list and self.list.scroll then
+        local listTop = top - (self.categoryRows - 1) * rowHeight - 26
+        self.list.scroll:ClearAllPoints()
+        self.list.scroll:SetPoint("TOPLEFT", 0, listTop)
+        self.list.scroll:SetPoint("BOTTOMLEFT", self.host, "BOTTOM", 0, 16)
+    end
+    return self.categoryRows
 end
 
 function Tab:RefreshList()
@@ -321,5 +346,6 @@ function Tab:Refresh()
 end
 
 function Tab:Relayout()
+    self:LayoutCategories()
     if self.detailScroll then self:layoutDetail() end
 end

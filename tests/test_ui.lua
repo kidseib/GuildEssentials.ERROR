@@ -125,7 +125,7 @@ F.describe("UI", function()
         local _, fresh = F.NewAddon({ addons = {} })
         fresh.UI.Show("catalog")
         F.assertEquals(fresh.Tabs.catalog.category, "all")
-        F.assertEquals(fresh.Tabs.catalog.list.count, 25)
+        F.assertEquals(fresh.Tabs.catalog.list.count, 24)
     end)
 
     F.test("catalog filters by category and search, and ignore does not uninstall", function()
@@ -134,7 +134,7 @@ F.describe("UI", function()
         local catalog = ns.Tabs.catalog
         catalog.category = "economy"
         catalog:RefreshList()
-        F.assertEquals(catalog.list.count, 3)
+        F.assertEquals(catalog.list.count, 5)
         F.assertEquals(catalog.selectedKey, "auctionator")
 
         catalog:Focus("auctionator")
@@ -479,6 +479,40 @@ F.describe("UI", function()
         F.assertFalse(ns.Store.GetSetting("simpleUI"))
     end)
 
+    F.test("a long catalog name is shortened in the row and complete in the tooltip", function()
+        local _, ns = boot()
+        ns.UI.Show("catalog")
+        local catalog = ns.Tabs.catalog
+        catalog:Focus("snrnrummage")
+        local row
+        for _, candidate in ipairs(catalog.list.rows) do
+            if candidate.name and candidate.name:GetText():find("SNRN", 1, true) then row = candidate end
+        end
+        F.assertNotNil(row, "the SNRN row is rendered")
+        F.assertEquals(#row.name:GetText(), 26, "row name is truncated to fit beside the status pill")
+        F.assertEquals(row.name:GetText():sub(-3), "...")
+        F.assertEquals(row.category:GetText(), "Economy")
+        row.button.scripts.OnEnter()
+        F.assertEquals(GameTooltip.title, "SNRN Rummage - Smart Consumables", "the tooltip carries the full name")
+        row.button.scripts.OnLeave()
+    end)
+
+    F.test("category chips wrap instead of clipping when a category is added", function()
+        local _, ns = boot()
+        ns.UI.Show("catalog")
+        local catalog = ns.Tabs.catalog
+        local rows = catalog:LayoutCategories(300)
+        F.assertTrue(rows > 1, "a narrow tab puts the chips on more than one row")
+        for _, category in ipairs(ns.Registry.CATEGORIES) do
+            local button = catalog.categoryButtons[category.key]
+            local _, _, _, x = button:GetPoint()
+            F.assertTrue(x >= 0, "chip starts inside the tab: " .. category.key)
+            F.assertTrue(x + button:GetWidth() <= 300, "chip fits the tab width: " .. category.key)
+        end
+        F.assertEquals(catalog:LayoutCategories(2000), 1, "a wide tab keeps one row")
+        F.assertEquals(catalog.list.scroll.points[1].y, -70, "one row of chips keeps the original list offset")
+    end)
+
     F.test("the catalog count has its own strip below the list", function()
         local mock, ns = boot()
         ns.UI.Show("catalog")
@@ -489,7 +523,7 @@ F.describe("UI", function()
             if point.point == "BOTTOMLEFT" then bottom = point.y end
         end
         F.assertEquals(bottom, 16, "the list stops above the count line")
-        F.assertContains(tab.count:GetText(), "25 optional addons")
+        F.assertContains(tab.count:GetText(), "24 optional addons")
     end)
 
     F.test("repeated refreshes and tab switches create no new frames", function()

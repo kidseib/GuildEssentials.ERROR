@@ -32,7 +32,7 @@ required-dependencies:
 
 1. Open the project, **Relations** tab.
 2. **Add relation** -> *Required Dependency* for each of the three projects above.
-3. Leave **Optional Dependency** empty. The 25 recommendations must not be relations, or the
+3. Leave **Optional Dependency** empty. The 24 recommendations must not be relations, or the
    CurseForge app would install them for everyone and the "optional" promise would be false.
 4. Save. Then upload a file (see `docs/CURSEFORGE.md`); the relations apply to the project, so
    the next approved file carries them.
@@ -82,5 +82,5 @@ falls back to the addon title and the catalog entry only uses the public slug UR
 
 The registry in `GuildEssentialsERROR/Core/Registry.lua` is the single source of truth for names,
 slugs, project IDs, folder aliases, categories, copy and verified versions. `tests/test_registry.lua`
-fails if the three required entries or the 25 recommendations drift, and
+fails if the three required entries or the 24 recommendations drift, and
 `tools/check_addon.py` cross-checks the IDs against the same constants used for the relations.

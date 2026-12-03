@@ -6,7 +6,9 @@ its root - the layout the client and the CurseForge app expect. Timestamps are f
 rebuilding the same sources produces an identical archive.
 """
 import hashlib
+import html
 import os
+import re
 import sys
 import zipfile
 
@@ -15,6 +17,8 @@ ADDON_NAME = "GuildEssentialsERROR"
 ADDON_DIR = os.path.join(ROOT, ADDON_NAME)
 TOC = os.path.join(ADDON_DIR, ADDON_NAME + ".toc")
 DIST = os.path.join(ROOT, "dist")
+
+CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
 
 FIXED_TIME = (2026, 12, 3, 0, 0, 0)
 EXCLUDED_NAMES = {".DS_Store", "Thumbs.db"}
@@ -27,6 +31,89 @@ def version():
             if line.startswith("## Version:"):
                 return line.split(":", 1)[1].strip()
     raise SystemExit("TOC has no Version field")
+
+
+def changelog_section(version_string):
+    """Returns the CHANGELOG body for one version, so the release page cannot go stale."""
+    try:
+        with open(CHANGELOG, encoding="utf-8") as handle:
+            text = handle.read()
+    except OSError:
+        return []
+    heading = f"## [{version_string}]"
+    start = text.find(heading)
+    if start < 0:
+        return []
+    body = text.find("\n", start) + 1
+    end = text.find("\n## [", body)
+    section = text[body:] if end < 0 else text[body:end]
+    return [line.rstrip() for line in section.strip().splitlines()]
+
+
+def render_section(lines):
+    """Turns the CHANGELOG section into small HTML. Source line wrapping is joined back up."""
+    blocks = []
+    for line in lines:
+        text = line.strip()
+        if not text:
+            continue
+        if text.startswith("### "):
+            blocks.append(["h", text[4:]])
+        elif text.startswith("- "):
+            blocks.append(["li", text[2:]])
+        elif blocks and blocks[-1][0] in ("li", "p"):
+            blocks[-1][1] = blocks[-1][1] + " " + text
+        else:
+            blocks.append(["p", text])
+
+    def inline(value):
+        value = html.escape(value, quote=False)
+        value = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", value)
+        return re.sub(r"`(.+?)`", r"<code>\1</code>", value)
+
+    out, in_list = [], False
+    for kind, text in blocks:
+        if kind == "li":
+            if not in_list:
+                out.append('<ul class="muted">')
+                in_list = True
+            out.append(f"<li>{inline(text)}</li>")
+            continue
+        if in_list:
+            out.append("</ul>")
+            in_list = False
+        out.append(f"<h2>{inline(text)}</h2>" if kind == "h" else f'<p class="muted">{inline(text)}</p>')
+    if in_list:
+        out.append("</ul>")
+    return "\n".join(out)
+
+
+LANDING = """<!doctype html>
+<meta charset="utf-8">
+<title>GuildEssentials.ERROR {version}</title>
+<style>
+ body{{background:#111114;color:#edeae3;font-family:system-ui,sans-serif;padding:40px;line-height:1.55;max-width:800px}}
+ a{{color:#f5d17a}} code{{background:#1d1d21;padding:2px 6px;border-radius:3px;font-size:13px}}
+ .muted{{color:#9e9c95;font-size:13px}} h2{{margin-top:32px;font-size:16px;color:#f5d17a}}
+ ul{{padding-left:22px}} li{{margin:4px 0}}
+</style>
+<h1>GuildEssentials.ERROR {version}</h1>
+<p><a href="{archive}">{archive}</a><br>
+<span class="muted">sha256 <code>{checksum}</code></span></p>
+<p><a href="{archive}.sha256">checksum file</a></p>
+{body}
+"""
+
+
+def write_landing(version_string, archive_name, checksum):
+    page = LANDING.format(
+        version=version_string,
+        archive=archive_name,
+        checksum=checksum,
+        body=render_section(changelog_section(version_string)),
+    )
+    with open(os.path.join(DIST, "index.html"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(page)
 
 
 def collect():
@@ -81,6 +168,8 @@ def build():
     checksum_path = archive + ".sha256"
     with open(checksum_path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(f"{checksum}  {os.path.basename(archive)}\n")
+
+    write_landing(version_string, os.path.basename(archive), checksum)
 
     size = os.path.getsize(archive)
     print(f"{os.path.relpath(archive, ROOT)}")

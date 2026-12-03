@@ -42,6 +42,20 @@ function U.trim(value)
     return (value:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
+--- Shortens text for a fixed width row. Counts characters, not bytes, so a name with a
+--- multibyte letter is never cut in half.
+function U.Truncate(value, maxChars)
+    if type(value) ~= "string" then return "" end
+    if not maxChars or maxChars < 4 or #value <= maxChars then return value end
+    local pieces, used = {}, 0
+    for character in value:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+        if used + #character > maxChars - 3 then break end
+        pieces[#pieces + 1] = character
+        used = used + #character
+    end
+    return table.concat(pieces) .. "..."
+end
+
 function U.lower(value)
     if type(value) ~= "string" then return "" end
     return value:lower()
@@ -272,5 +286,5 @@ local function tocField(field)
     return nil
 end
 
-ns.version = tostring(tocField("Version") or "1.8.0")
+ns.version = tostring(tocField("Version") or "1.8.1")
 ns.interfaceVersion = tonumber(tocField("Interface")) or 16001

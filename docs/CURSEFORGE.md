@@ -27,7 +27,7 @@ credentials, so this is a prepared submission, not a published project.
 | FDB Loot Rolls | `fdb-loot-rolls` (1818063) | Required Dependency |
 | GuildTool | `guildtool` | Required Dependency |
 
-Nothing else. Do **not** add the 25 recommendations as relations. See `docs/DEPENDENCIES.md`
+Nothing else. Do **not** add the 24 recommendations as relations. See `docs/DEPENDENCIES.md`
 for the verified IDs, the `.pkgmeta` block and the exact click path.
 
 ## Project description (short, for the summary field)
@@ -55,7 +55,8 @@ week, and for players who want to keep their own UI and their own addons.
 * **A dashboard that tells the truth.** Loaded, enabled but not loaded, disabled, missing or
   incompatible - with the installed version when the client exposes it, and one concrete fix
   per problem.
-* **A catalog of optional extras.** Twenty-five recommendations, searchable and categorized, each
+* **A catalog of optional extras.** Twenty-four recommendations, searchable and categorized
+  (Guild Leadership, Immersion, Gear, Economy, Exploration, Dungeons, Debug & Performance), each
   with exactly one job, what it does, why it might help and how to install it. Ignore
   the ones you do not want; nothing is ever installed for you and nothing affects your score.
 * **Guild readiness, only for people who opt in.** Guildmates who share see who has the three

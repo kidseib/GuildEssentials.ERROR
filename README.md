@@ -28,35 +28,39 @@ and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
 
 ## Optional extras (never installed for you)
 
-| Addon | CurseForge | Category |
-| --- | --- | --- |
-| Guild Roster Manager | [guild-roster-manager](https://www.curseforge.com/wow/addons/guild-roster-manager) | Guild Leadership |
-| Spoken: English | [spoken-english](https://www.curseforge.com/wow/addons/spoken-english) | Immersion |
-| Cheap Upgrades | [cheap-upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | Gear |
-| Layer-Swap | [layer](https://www.curseforge.com/wow/addons/layer) | Exploration |
-| Auctionator | [auctionator](https://www.curseforge.com/wow/addons/auctionator) | Economy |
-| DungeonJournal | [dungeonjournal](https://www.curseforge.com/wow/addons/dungeonjournal) | Dungeons |
-| Trade Board | [trade-board](https://www.curseforge.com/wow/addons/trade-board) | Economy |
-| Posty Forever | [posty-forever](https://www.curseforge.com/wow/addons/posty-forever) | Guild Leadership |
-| Bug Grabber | [bug-grabber](https://www.curseforge.com/wow/addons/bug-grabber) | Immersion |
-| Bug Sack | [bugsack](https://www.curseforge.com/wow/addons/bugsack) | Immersion |
-| Ready Forever | [ready-forever](https://www.curseforge.com/wow/addons/ready-forever) | Guild Leadership |
-| Dungeon Manager | [dungeonmanager](https://www.curseforge.com/wow/addons/dungeonmanager) | Dungeons |
-| GuildByMorricette (GBM) | [guildbymorricette](https://www.curseforge.com/wow/addons/guildbymorricette) | Guild Leadership |
-| Open Map | [openmap](https://www.curseforge.com/wow/addons/openmap) | Exploration |
-| Polestar | [polestar](https://www.curseforge.com/wow/addons/polestar) | Exploration |
-| Goblin Pawn Stars | [goblin-pawn-stars](https://www.curseforge.com/wow/addons/goblin-pawn-stars) | Economy |
-| Max DPS | [maxdps-rotation-helper](https://www.curseforge.com/wow/addons/maxdps-rotation-helper) | Gear |
-| Habibi Perf | [habibi-perf-fps-ping-lag-addon-performance-monitor](https://www.curseforge.com/wow/addons/habibi-perf-fps-ping-lag-addon-performance-monitor) | Gear |
-| OneForAll | [oneforall-forever](https://www.curseforge.com/wow/addons/oneforall-forever) | Immersion |
-| Social Diary | [social-diary](https://www.curseforge.com/wow/addons/social-diary) | Immersion |
-| SNRN Rummage - Smart Consumables | [snrn-rummage](https://www.curseforge.com/wow/addons/snrn-rummage) | Gear |
-| Questie | [questie](https://www.curseforge.com/wow/addons/questie) | Immersion |
-| Deadly Boss Mods | [deadly-boss-mods](https://www.curseforge.com/wow/addons/deadly-boss-mods) | Dungeons |
-| Baganator | [baganator](https://www.curseforge.com/wow/addons/baganator) | Gear |
-| Syndicator | [syndicator](https://www.curseforge.com/wow/addons/syndicator) | Gear |
+Twenty-four recommendations, grouped by what they actually do. Category names are the ones in
+the addon's own catalog, so the README and the game show the same thing.
 
-Project links are distinct from verified compatibility and version snapshots. Choose compatible Forever files. Trade Board stays optional and supports Profession Master.
+| Addon | CurseForge | Category | What it does |
+| --- | --- | --- | --- |
+| Auctionator | [auctionator](https://www.curseforge.com/wow/addons/auctionator) | Economy | Prices in tooltips, scans and shopping lists |
+| Baganator | [baganator](https://www.curseforge.com/wow/addons/baganator) | Gear | Bags and bank in one searchable window |
+| Bug Grabber | [bug-grabber](https://www.curseforge.com/wow/addons/bug-grabber) | Debug & Performance | Catches Lua errors before they cover your screen |
+| Bug Sack | [bugsack](https://www.curseforge.com/wow/addons/bugsack) | Debug & Performance | The window that shows the errors Bug Grabber catches |
+| Cheap Upgrades | [cheap-upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | Gear | The cheapest real upgrade per slot, from the auction house |
+| Deadly Boss Mods | [deadly-boss-mods](https://www.curseforge.com/wow/addons/deadly-boss-mods) | Dungeons | Boss timers and warnings for dungeons and raids |
+| DungeonJournal | [dungeonjournal](https://www.curseforge.com/wow/addons/dungeonjournal) | Dungeons | Dungeon quests, locations and boss loot |
+| DungeonManager | [dungeonmanager](https://www.curseforge.com/wow/addons/dungeonmanager) | Dungeons | Every dungeon quest in one run, planned by level |
+| Goblin Pawn Stars | [goblin-pawn-stars](https://www.curseforge.com/wow/addons/goblin-pawn-stars) | Economy | A pawnshop management minigame |
+| Guild Roster Manager | [guild-roster-manager](https://www.curseforge.com/wow/addons/guild-roster-manager) | Guild Leadership | Join dates, promotion history and a guild change log |
+| Habibi Perf | [habibi-perf-fps-ping-lag-addon-performance-monitor](https://www.curseforge.com/wow/addons/habibi-perf-fps-ping-lag-addon-performance-monitor) | Debug & Performance | FPS, ping, stutter log and per-addon CPU use |
+| Layer-Swap | [layer](https://www.curseforge.com/wow/addons/layer) | Exploration | Swap layers with one click and host swaps |
+| MaxDps Rotation Helper | [maxdps-rotation-helper](https://www.curseforge.com/wow/addons/maxdps-rotation-helper) | Gear | Highlights the next ability on your action bars |
+| OneForAll | [oneforall-forever](https://www.curseforge.com/wow/addons/oneforall-forever) | Immersion | One window for sets, quests, professions and pets |
+| OpenMap | [openmap](https://www.curseforge.com/wow/addons/openmap) | Exploration | A seamless world map you can zoom and pan |
+| Polestar | [polestar](https://www.curseforge.com/wow/addons/polestar) | Exploration | Leveling routes from 1 to 60 with an arrow |
+| Posty Forever | [posty-forever](https://www.curseforge.com/wow/addons/posty-forever) | Economy | Postal for Forever: open all mail in one click |
+| Questie | [questie](https://www.curseforge.com/wow/addons/questie) | Exploration | Quest markers on the map and minimap |
+| Ready Forever | [ready-forever](https://www.curseforge.com/wow/addons/ready-forever) | Guild Leadership | Attunements and dungeon keys for the whole guild |
+| SNRN Rummage - Smart Consumables | [snrn-rummage](https://www.curseforge.com/wow/addons/snrn-rummage) | Economy | One macro per item type, always the best in your bags |
+| Social Diary | [social-diary](https://www.curseforge.com/wow/addons/social-diary) | Immersion | A diary of the players you meet |
+| Spoken: English | [spoken-english](https://www.curseforge.com/wow/addons/spoken-english) | Immersion | Quest, zone and book text read aloud in English |
+| Syndicator | [syndicator](https://www.curseforge.com/wow/addons/syndicator) | Gear | Knows what every character owns |
+| Trade Board | [trade-board](https://www.curseforge.com/wow/addons/trade-board) | Economy | Trade chat offers and requests in two lists |
+
+Project links are distinct from verified compatibility and version snapshots. Choose compatible
+Forever files. Where the catalog marks an install folder as unverified, the addon falls back to
+matching the addon title, and says so in its own detail panel.
 
 ## Outdated addons
 
@@ -66,8 +70,9 @@ versions are not flagged, and the addon never claims to know the newest release 
 client cannot query CurseForge.
 
 Spoken: English is listed as an optional recommendation precisely because it works best when the
-CurseForge app installs it and its voice packs. Adding it as a required relation of this addon
-would drag several gigabytes of audio into every installation.
+CurseForge app installs it and its voice packs. It holds no code or audio of its own; the app
+resolves the English packs from its own dependencies. Adding it as a required relation of this
+addon would drag several gigabytes of audio into every installation.
 
 ## What the addon does
 

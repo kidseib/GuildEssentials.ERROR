@@ -21,7 +21,6 @@ local EXPECTED_RECOMMENDED = {
     ["bugsack"] = true,
     ["ready-forever"] = true,
     ["dungeonmanager"] = true,
-    ["guildbymorricette"] = true,
     ["openmap"] = true,
     ["polestar"] = true,
     ["goblin-pawn-stars"] = true,
@@ -53,7 +52,7 @@ F.describe("Registry", function()
 
     F.test("the recommended catalog has no required entries", function()
         local _, ns = F.NewAddon()
-        F.assertEquals(#ns.Registry.recommended, 25)
+        F.assertEquals(#ns.Registry.recommended, 24)
         local seen = {}
         for _, entry in ipairs(ns.Registry.recommended) do
             F.assertTrue(EXPECTED_RECOMMENDED[entry.slug] ~= nil, "unexpected recommendation " .. tostring(entry.slug))
@@ -108,6 +107,7 @@ F.describe("Registry", function()
         F.assertEquals(allowed.economy, "Economy")
         F.assertEquals(allowed.exploration, "Exploration")
         F.assertEquals(allowed.dungeons, "Dungeons")
+        F.assertEquals(allowed.debug, "Debug & Performance")
         F.assertEquals(allowed.all, "All")
 
         local used = {}
@@ -120,6 +120,25 @@ F.describe("Registry", function()
         F.assertNotNil(ns.Registry.Get("guildroster").overlap)
         F.assertNotNil(ns.Registry.Get("dungeonjournal").overlap)
         F.assertNotNil(ns.Registry.Get("auctionator").overlap)
+    end)
+
+    F.test("categories describe what the addon actually does", function()
+        local _, ns = F.NewAddon()
+        local byCategory = {}
+        for _, entry in ipairs(ns.Registry.ENTRIES) do
+            byCategory[entry.category] = byCategory[entry.category] or {}
+            table.insert(byCategory[entry.category], entry.key)
+        end
+        local debug = byCategory.debug or {}
+        local seen = {}
+        for _, key in ipairs(debug) do seen[key] = true end
+        F.assertTrue(seen.buggrabber, "Bug Grabber is a debugging tool")
+        F.assertTrue(seen.bugsack, "Bug Sack is a debugging tool")
+        F.assertTrue(seen.habibiperf, "Habibi Perf measures performance")
+        F.assertEquals(#debug, 3, "nothing else belongs in the debugging category")
+        F.assertEquals(ns.Registry.Get("posty").category, "economy", "mail is an economy tool, not leadership")
+        F.assertEquals(ns.Registry.Get("readyforever").category, "leadership")
+        F.assertEquals(ns.Registry.Get("polestar").category, "exploration")
     end)
 
     F.test("search matches name, category and copy without case sensitivity", function()
@@ -140,23 +159,39 @@ F.describe("Registry", function()
         F.assertTrue(slugs["dungeonjournal"])
         F.assertTrue(slugs["dungeonmanager"])
         F.assertTrue(slugs["deadly-boss-mods"])
-        F.assertEquals(#ns.Registry.Filter("", "all"), 28)
+        F.assertEquals(#ns.Registry.Filter("", "all"), 27)
     end)
 
-    F.test("verified metadata is present for every addon with a project id", function()
+    F.test("every entry carries a dated verification block", function()
         local _, ns = F.NewAddon()
         for _, entry in ipairs(ns.Registry.ENTRIES) do
-            if entry.verifiedPending then
-                F.assertNil(entry.projectId, "a pending entry must not claim a project id: " .. entry.key)
-                F.assertNil(entry.verified, "a pending entry must not claim verification: " .. entry.key)
-            else
-                F.assertNotNil(entry.verified, "verified block for " .. entry.key)
-                F.assertMatches(entry.verified.date, "^%d%d%d%d%-%d%d%-%d%d$", "verified date for " .. entry.key)
-                if entry.projectId then
-                    F.assertTrue(entry.projectId > 0, "project id for " .. entry.key)
-                    F.assertNotNil(entry.verified.version, "verified version for " .. entry.key)
-                end
+            F.assertNotNil(entry.verified, "verified block for " .. entry.key)
+            F.assertMatches(entry.verified.date, "^%d%d%d%d%-%d%d%-%d%d$", "verified date for " .. entry.key)
+            if entry.projectId then
+                F.assertTrue(entry.projectId > 0, "project id for " .. entry.key)
             end
+            if entry.verified.version then
+                F.assertMatches(entry.verified.version, "^%d+", "version shape for " .. entry.key)
+            end
+        end
+    end)
+
+    F.test("a guessed install folder is flagged instead of presented as fact", function()
+        local _, ns = F.NewAddon()
+        for _, entry in ipairs(ns.Registry.ENTRIES) do
+            if entry.folderUnverified then
+                F.assertTrue(entry.verified ~= nil, "flagged folder still needs a verification block")
+                F.assertEquals(entry.linkUrl, entry.url, "a flagged entry still links to its real project page")
+            end
+        end
+        F.assertTrue(ns.Registry.Get("professionmaster").folderUnverified == nil, "known folder is not flagged")
+    end)
+
+    F.test("the removed officer addon cannot come back unnoticed", function()
+        local _, ns = F.NewAddon()
+        F.assertNil(ns.Registry.Get("guildbymorricette"))
+        for _, entry in ipairs(ns.Registry.ENTRIES) do
+            F.assertFalse(entry.slug == "guildbymorricette", "unverified project must stay out of the catalog")
         end
     end)
 end)

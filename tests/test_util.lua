@@ -15,6 +15,22 @@ F.describe("Util", function()
         F.assertEquals(ns.Util.sanitize(nil, 10), "")
     end)
 
+    F.test("Truncate shortens text without splitting a multibyte character", function()
+        local _, ns = F.NewAddon()
+        F.assertEquals(ns.Util.Truncate("Short", 26), "Short")
+        F.assertEquals(ns.Util.Truncate(nil, 26), "")
+        local long = "SNRN Rummage - Smart Consumables"
+        local cut = ns.Util.Truncate(long, 26)
+        F.assertEquals(#cut, 26)
+        F.assertEquals(cut:sub(-3), "...")
+        F.assertTrue(long:find(cut:sub(1, -4), 1, true) == 1, "prefix is preserved")
+        -- 25 bytes of Cyrillic plus a tail: the cut must land on a character boundary.
+        local cyrillic = string.rep("\208\176", 20)
+        local trimmed = ns.Util.Truncate(cyrillic, 12)
+        F.assertEquals(#trimmed, 11, "9 whole characters plus the ellipsis")
+        F.assertEquals(trimmed:sub(-3), "...")
+    end)
+
     F.test("split handles empty and repeated separators", function()
         local _, ns = F.NewAddon()
         local parts = ns.Util.split("a||b|", "|")

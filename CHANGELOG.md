@@ -3,6 +3,51 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.8.1] - 2026-12-03
+
+Catalog correctness release. The three essentials and the required project relations are
+unchanged. No addon is installed, enabled or reconfigured by this update.
+
+### Added
+- A **Debug & Performance** category. Bug Grabber, Bug Sack and Habibi Perf live there now;
+  Habibi Perf had been filed under Gear, which described neither its job nor its name.
+- Project ids for seventeen recommendations that previously had none, checked against the
+  published CurseForge projects (Auctionator 6124, Baganator 914482, Bug Grabber 13344, Bug Sack 6273,
+  DBM 3358, DungeonManager 1783896, Goblin Pawn Stars 1831770, Habibi Perf 1809850, MaxDps 91970,
+  OneForAll 1714201, OpenMap 1735937, Posty 1715921, Questie 334372, Ready Forever 1815374,
+  Social Diary 1733454, Syndicator 988370, Trade Board 1602556).
+- `folderUnverified` on entries whose install folder is a guess, shown in the detail pane, so a
+  detection miss is explained instead of looking like a bug.
+
+### Fixed
+- Descriptions that did not match the addon. Several entries described a different addon than the
+  one linked: Trade Board was called a crafting-order board (it reads trade chat into offers and
+  requests), Ready Forever was called a ready check (it tracks attunements and dungeon keys),
+  OpenMap was called a fog remover (it is a zoomable seamless world map), Polestar was called a
+  coordinate tool (it is a 1-60 leveling guide), Habibi Perf was called a damage meter (it is an
+  FPS, ping, stutter and per-addon CPU monitor), SNRN Rummage was called a bag search (it keeps
+  one macro per consumable type), Social Diary was called manual notes (it records interactions
+  automatically), and Spoken: English was described as containing the audio (it is a meta package
+  with no code or audio that pulls Spoken and the English packs).
+- Posty Forever is filed under Economy instead of Guild Leadership: it is a mailbox addon.
+- Profession Master and FDB Loot Rolls moved out of Guild Leadership into Economy and Gear, which
+  is what they actually do. GuildTool keeps Guild Leadership.
+- **GuildByMorricette (GBM) is gone from the catalog.** No CurseForge project of that name could
+  be found, so the entry and its guessed folders were removed rather than shipped unverified.
+- Baganator, DungeonManager and Questie now state their real dependencies (Syndicator, Questie,
+  QuestieDB), which the CurseForge app resolves for you.
+- Spoken: English is detected from its module folders (Spoken_Quests, Spoken_Places, Spoken_Books,
+  Spoken_Readables), so the bare Spoken core addon no longer counts as the English set installed.
+
+### Changed
+- Long catalog names are shortened in the list row and shown in full in a hover tooltip, so
+  "SNRN Rummage - Smart Consumables" no longer runs under the status pill.
+- Catalog category chips wrap onto a second row when the tab is narrow. Seven fixed chips already
+  filled the bar at the minimum window width; an eighth would have been clipped.
+- The catalog detail pane states the project id, or "unconfirmed", plus a folder warning when the
+  install folder is a guess. The old "search link" fallback is gone: every listed project page is
+  confirmed, so the catalog always links the real project.
+
 ## [1.8.0] - 2026-12-03
 
 QA and polish release. No new features, no new recommendations, and the required addons are
