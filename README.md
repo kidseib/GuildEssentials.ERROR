@@ -2,7 +2,7 @@
 
 <img src="docs/icon-512.png" width="132" alt="GuildEssentials.ERROR icon">
 
-<h1>GuildEssentials.ERROR</h1>
+<h3>GuildEssentials.ERROR</h3>
 
 <p><strong>One link. One installation. Three essentials.<br>A curated set of optional extras.</strong></p>
 
