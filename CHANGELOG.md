@@ -1,13 +1,50 @@
 # Changelog
 
+All notable changes to GuildEssentials.ERROR are documented here.
+Format follows Keep a Changelog; the project uses semantic versioning.
+
+## [1.8.0] - 2026-12-03
+
+QA and polish release. No new features, no new recommendations, and the required addons are
+unchanged: Profession Master, FDB Loot Rolls and GuildTool.
+
+### Removed
+- ForeverDB is gone from the catalog entirely. It overlapped FDB Loot Rolls and was never one of
+  the essentials. Ignore and dismiss flags saved for it are pruned on first load, so no
+  SavedVariables entry is left pointing at an addon the addon no longer knows.
+
+### Fixed
+- Tabs had fixed 158px widths, so at the 660px minimum window width the fourth tab was clipped.
+  Widths now divide the bar evenly and follow every resize.
+- The window size was never saved - only the position was - so a resize was lost on every reload.
+  Size and position now share one record, clamped on restore.
+- Overview rows were 54px tall on a 50px pitch, and teaser rows stacked a 22px button under an
+  18px pill inside a 38px row. Both overlapped their neighbours.
+- The catalog's addon count was drawn on top of the last list row.
+- UI errors drew a banner across the top of the active tab. They now report in the footer.
+- Detection and the roster assumed C_AddOns and C_GuildInfo. On a client with only the older
+  global functions, every addon was reported as missing. Both APIs are now resolved at call time.
+- "Outdated" compared any two version strings, so an addon that versions itself "358" was
+  reported as older than a "1.7.1" snapshot. Comparison now requires the same version shape.
+- ADDON_LOADED invalidated the detection cache without rescanning, so an addon that finished
+  loading after login stayed "enabled, not loaded" until /ge scan.
+- /ge reset and the settings button discarded the saved window size.
+- A checked checkbox lost its gold border when the mouse left it.
+
+### Changed
+- A burst of guild roster updates now refreshes the window once, 0.5s after the burst ends.
+- Peer reply cooldowns are pruned, so a long session cannot grow that table.
+- Joining a guild after login schedules one readiness hello instead of waiting for a reload.
+- Settings gained a plain-window switch, so the /ge simple fallback is discoverable.
+- Tabs gained hover colour and tooltips.
+- Version wording now says the number is the snapshot the build was tested against, not live
+  update information.
+
 ## [1.7.2] - 2026-12-03
 
 - Remove the mistakenly recommended database addon from the catalog and saved preferences.
 - Confirm FDB Loot Rolls project metadata and correct catalog project links.
 - Update documentation and catalog regression expectations; live client testing remains outstanding.
-
-All notable changes to GuildEssentials.ERROR are documented here.
-Format follows Keep a Changelog; the project uses semantic versioning.
 
 ## [1.7.1] - 2026-12-03
 

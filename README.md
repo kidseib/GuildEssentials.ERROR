@@ -168,7 +168,7 @@ Requires the Forever client (interface `16001`). It is not built for Retail, Cla
 
 ```bash
 make lint      # TOC, metadata, forbidden API and Lua 5.1 syntax checks
-make test      # mocked-client test suite
+make test      # mocked-client test suite (120 tests)
 make package   # dist/GuildEssentialsERROR-<version>.zip + SHA-256
 make all       # lint, test, package
 ```
