@@ -34,30 +34,20 @@ make all        # lint + 73 tests + dist zip + sha256
    through `docs/TESTING.md` -> "Manual in-game checklist". Fix whatever it finds, bump the patch
    version, rebuild.
 2. **Capture screenshots** listed at the bottom of `docs/CURSEFORGE.md`, from the real client.
-3. **Publish.** Create the GitHub repository `kidseib/GuildEssentials.ERROR`, push `master`, then:
-   ```bash
-   # On a machine with repository-create permission, either create the repo in the UI, or
-   # import the prepared history straight from the bundle:
-   git clone dist/GuildEssentialsERROR-1.0.0.bundle GuildEssentials.ERROR
-   cd GuildEssentials.ERROR
-   git remote set-url origin https://github.com/kidseib/GuildEssentials.ERROR.git
-   git push -u origin master
-   git push origin v1.0.0      # the tag already exists; this triggers the release workflow
-   ```
-   The tag triggers `.github/workflows/release.yml`, which re-runs the tests and attaches the ZIP
-   and checksum to a GitHub release.
+3. **Publish.** Done. `https://github.com/kidseib/GuildEssentials.ERROR` exists, `main` holds the
+   history, tag `v1.7.1` is pushed, and the release workflow attached the ZIP and checksum.
+   The CI-built ZIP has the same SHA-256 as the local build, so packaging is reproducible.
+   Future releases: bump the version in the TOC and `Core/Util.lua`, run `make all`, commit,
+   then `git tag -a vX.Y.Z -m "..." && git push origin main --tags`.
 4. **CurseForge.** Follow `docs/CURSEFORGE.md`: create the project, set the three required
    relations, upload the ZIP, request review.
 
 ## Blockers
 
-* **GitHub repository creation is denied for this token.** `gh auth status` shows a logged in
-  account (`kidseib`), but `gh repo create` returns
-  `GraphQL: Resource not accessible by integration (createRepository)` and the token reports no
-  OAuth scopes (fine-grained, permissionless). The repository therefore does not exist and
-  nothing is pushed. All commits, the annotated tag `v1.0.0` and the release ZIP are ready
-  locally, and `dist/GuildEssentialsERROR-1.0.0.bundle` is a complete git bundle of the
-  history for a one-command transfer once a repository exists.
+* **Repository administration is denied for this token.** Pushing, tagging and publishing
+  releases work. Creating a repository, setting topics or the description, and enabling GitHub
+  Pages all return `403 Resource not accessible by integration`. Those four clicks belong to the
+  user; everything else is automated.
 * No CurseForge API key or author account, so the project and its relations cannot be created.
 * No Forever game client in this container, so no in-game validation, screenshots or CurseForge
   installation test has been done. Nothing in the repository claims otherwise.
