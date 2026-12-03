@@ -9,7 +9,7 @@ ns.Tabs.overview = Tab
 local T = ns.Theme
 local W = ns.Widgets
 
-local ROW_HEIGHT = 58
+local ROW_HEIGHT = 50
 
 local function scoreWord(score, total)
     if score >= total then return "All set", T.color.ok end
@@ -62,30 +62,32 @@ function Tab:Build(host)
         row.bg:SetColorTexture(1, 1, 1, index % 2 == 0 and 0.02 or 0.0)
 
         row.name = W.Label(row, "", T.color.text, 13)
-        row.name:SetPoint("TOPLEFT", 12, -6)
+        row.name:SetPoint("TOPLEFT", 12, -5)
+
+        row.pill = W.StatusPill(row)
+        row.pill:SetPoint("TOPRIGHT", -12, -4)
+        row.pill:SetSize(150, 19)
 
         row.meta = W.Label(row, "", T.color.muted, 11)
         row.meta:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -2)
-        row.meta:SetPoint("RIGHT", -112, 0)
+        row.meta:SetPoint("RIGHT", -170, 0)
         row.meta:SetJustifyH("LEFT")
 
-        row.pill = W.StatusPill(row)
-        row.pill:SetPoint("TOPLEFT", 12, -34)
-        row.pill:SetSize(150, 19)
-
-        row.open = W.Button(row, "Open", 74, function()
+        row.open = W.Button(row, "Open", 70, function()
             local entry = ns.Registry.Get(row.entryKey)
             local ok, message = ns.Integrations.Open(entry)
             if not ok then ns.Util.print(message) end
             Tab:Refresh()
         end)
-        row.open:SetPoint("TOPRIGHT", -12, -8)
+        row.open:SetHeight(20)
+        row.open:SetPoint("TOPRIGHT", -12, -26)
 
-        row.copy = W.Button(row, "Copy link", 84, function()
+        row.copy = W.Button(row, "Copy link", 76, function()
             local entry = ns.Registry.Get(row.entryKey)
             W.ShowCopyDialog(entry.url, "CurseForge: " .. entry.name)
         end)
-        row.copy:SetPoint("TOPRIGHT", row.open, "BOTTOMRIGHT", 0, -4)
+        row.copy:SetHeight(20)
+        row.copy:SetPoint("RIGHT", row.open, "LEFT", -6, 0)
 
         self.rows[index] = row
     end

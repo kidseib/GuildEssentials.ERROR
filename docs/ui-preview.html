@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GuildEssentials.ERROR - layout reference (not a game screenshot)</title>
+<style>
+  :root {
+    --bg: #0e0e11;
+    --panel: #1b1b1e;
+    --panel-alt: #222226;
+    --border: #52483a;
+    --gold: #d8b45a;
+    --gold-bright: #f5d17a;
+    --text: #edeae3;
+    --muted: #9e9c95;
+    --dim: #6b6b70;
+    --ok: #6bc278;
+    --warn: #edba4f;
+    --bad: #db6960;
+    --info: #8cb3eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px;
+    background: #07070a;
+    color: var(--text);
+    font-family: "Friz Quadrata", "Palatino Linotype", Georgia, serif;
+  }
+  .note {
+    max-width: 1040px; margin: 0 auto 18px;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 13px; line-height: 1.5; color: #b9b7b0;
+    border-left: 3px solid var(--bad); padding: 8px 12px; background: #16161a;
+  }
+  .note b { color: var(--bad); }
+  .window {
+    width: 760px; margin: 0 auto 36px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 60px rgba(0,0,0,.6);
+  }
+  .header { display: flex; align-items: center; gap: 10px; padding: 12px 14px 10px; border-bottom: 1px solid var(--border); }
+  .icon { width: 32px; height: 32px; }
+  .title { font-size: 17px; color: var(--gold-bright); letter-spacing: .2px; }
+  .subtitle { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border); background: var(--panel-alt);
+    padding: 3px 8px; font-size: 11px; border-radius: 2px;
+    font-family: ui-sans-serif, system-ui, sans-serif;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .info { color: var(--info); } .muted { color: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.bad { background: var(--bad); }
+  .close { margin-left: auto; border: 1px solid var(--border); background: var(--panel-alt); width: 24px; height: 22px; color: var(--text); font-size: 12px; }
+  .tabs { display: flex; gap: 6px; padding: 8px 14px 0; border-bottom: 1px solid var(--border); }
+  .tab { padding: 6px 14px 8px; font-size: 12px; color: var(--muted); border-bottom: 2px solid transparent; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .tab.active { color: var(--gold-bright); border-bottom-color: var(--gold); }
+  .body { padding: 12px 14px; }
+  .card { background: var(--panel); border: 1px solid var(--border); padding: 12px; margin-bottom: 10px; }
+  .card.alt { background: var(--panel-alt); border-left: 3px solid var(--gold); }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  h2 { font-size: 13px; color: var(--gold-bright); margin: 0 0 6px; font-weight: normal; }
+  h3 { font-size: 12px; color: var(--gold); margin: 12px 0 4px; font-weight: normal; }
+  .score { font-size: 30px; color: var(--gold-bright); line-height: 1; }
+  .score-label { font-size: 11px; color: var(--ok); text-align: right; margin-top: 4px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .segments { display: flex; gap: 6px; margin: 10px 0 12px; }
+  .segment { height: 5px; flex: 1; background: #3a3a40; }
+  .segment.ok { background: var(--ok); } .segment.warn { background: var(--warn); } .segment.bad { background: var(--bad); }
+  .addon { position: relative; padding: 7px 2px; border-top: 1px solid #26262b; }
+  .addon:first-of-type { border-top: 0; }
+  .addon-head { display: flex; justify-content: space-between; padding-right: 170px; }
+  .addon .addon-meta { padding-right: 170px; }
+  .addon-name { font-size: 13px; }
+  .addon-meta { font-size: 11px; color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .addon-actions { position: absolute; right: 0; bottom: 6px; display: flex; gap: 6px; }
+  .btn { border: 1px solid var(--border); background: var(--panel-alt); color: var(--text); font-size: 11px; padding: 4px 10px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .btn.gold { border-color: var(--gold); color: var(--gold-bright); }
+  .status { font-size: 11px; font-family: ui-sans-serif, system-ui, sans-serif; display: inline-flex; align-items: center; gap: 5px; }
+  p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .footer { display: flex; justify-content: space-between; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--dim); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .columns { display: grid; grid-template-columns: 300px 1fr; gap: 10px; }
+  .list-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 6px; border-bottom: 1px solid #26262b; font-size: 12px; }
+  .list-row .meta { font-size: 10px; color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .search { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: #08080a; padding: 5px 8px; font-size: 12px; color: var(--dim); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; margin: 10px 0; }
+  .chip { border: 1px solid var(--border); padding: 3px 8px; font-size: 10px; color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; }
+  .chip.active { border-color: var(--gold); color: var(--gold-bright); }
+  ul { margin: 4px 0 0 16px; padding: 0; }
+  li { font-size: 12px; color: var(--muted); margin-bottom: 3px; font-family: ui-sans-serif, system-ui, sans-serif; }
+  .caption { text-align: center; font-size: 11px; color: var(--dim); margin: -28px 0 36px; font-family: ui-sans-serif, system-ui, sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="note">
+  <b>Not a game screenshot.</b> This file is a static layout reference drawn from the same
+  measurements as the Lua UI (760×560 default window, 50 px addon rows, 300 px catalog list).
+  It exists so reviewers can judge spacing and hierarchy without launching the client. No
+  in-game screenshot exists yet; see <code>docs/TESTING.md</code>.
+</div>
+
+<div class="window">
+  <div class="header">
+    <img class="icon" src="icon-64.png" alt="">
+    <div>
+      <div class="title">GuildEssentials.ERROR</div>
+      <div class="subtitle">Guild companion for World of Warcraft: Forever</div>
+    </div>
+    <span class="pill" style="margin-left:12px"><span class="dot ok"></span><span class="ok">Essentials 2/3</span></span>
+    <button class="close">x</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active">Overview</div>
+    <div class="tab">Guild Readiness</div>
+    <div class="tab">Recommended Addons</div>
+    <div class="tab">Settings</div>
+  </div>
+
+  <div class="body">
+    <div class="card alt">
+      <h2>Welcome to the guild</h2>
+      <p style="color:var(--text)">This window checks the three addons our guild runs and explains the optional extras.
+      Nothing is installed for you and nothing is enforced - it is a compass, not a rulebook.</p>
+      <p style="margin-top:8px">1&nbsp;&nbsp; Essentials: the three addons we use together.<br>
+      2&nbsp;&nbsp; Optional: extras you may like, never required.<br>
+      3&nbsp;&nbsp; Sharing: readiness only, and only if you allow it.</p>
+      <p style="margin-top:8px;color:var(--text)">☑ Share my addon readiness with guildmates</p>
+      <p style="margin-left:26px;color:var(--dim)">Only which of the three addons you have and their versions. No character data.</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+        <button class="btn">How it works</button>
+        <button class="btn gold">Got it</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2>Your essentials</h2>
+          <div class="segments" style="width:330px">
+            <div class="segment ok"></div><div class="segment bad"></div><div class="segment ok"></div>
+          </div>
+        </div>
+        <div>
+          <div class="score">2/3</div>
+          <div class="score-label" style="color:var(--warn)">Almost there</div>
+        </div>
+      </div>
+
+      <div class="addon">
+        <div class="addon-head">
+          <div class="addon-name">Profession Master</div>
+          <span class="status ok"><span class="dot ok"></span>Loaded</span>
+        </div>
+        <div class="addon-meta">Loaded - version 7.3.1 - API available</div>
+        <div class="addon-actions">
+          <button class="btn">Open</button>
+          <button class="btn">Copy link</button>
+        </div>
+      </div>
+      <div class="addon">
+        <div class="addon-head">
+          <div class="addon-name">ForeverDB</div>
+          <span class="status warn"><span class="dot warn"></span>Disabled</span>
+        </div>
+        <div class="addon-meta">Installed but switched off in the AddOns list. Tick its checkbox and reload the UI.</div>
+        <div class="addon-actions">
+          <button class="btn" disabled style="opacity:.6">Open</button>
+          <button class="btn">Copy link</button>
+        </div>
+      </div>
+      <div class="addon">
+        <div class="addon-head">
+          <div class="addon-name">GuildTool</div>
+          <span class="status ok"><span class="dot ok"></span>Loaded</span>
+        </div>
+        <div class="addon-meta">Loaded - version 1.15.9</div>
+        <div class="addon-actions">
+          <button class="btn">Open</button>
+          <button class="btn">Copy link</button>
+        </div>
+      </div>
+    </div>
+
+    <p style="margin:0 0 10px">Sharing: GuildEssentials.ERROR can tell your guildmates which of these three addons you have
+    loaded and which version. No gear, locations, notes or play times are sent. Turn it off any time in Settings.</p>
+
+    <div class="card">
+      <h2>Worth a look</h2>
+      <p>Optional extras. Never installed for you, never counted against you.</p>
+      <div class="addon">
+        <div>
+          <div class="addon-name">Auctionator</div>
+          <div class="addon-meta">Economy - A usable auction house with price history.</div>
+        </div>
+        <div class="addon-actions"><span class="status info"><span class="dot info"></span>Loaded</span><button class="btn">Details</button></div>
+      </div>
+      <div class="addon">
+        <div>
+          <div class="addon-name">Guild Roster Manager</div>
+          <div class="addon-meta">Guild Leadership - Join dates, promotion history and activity logs.</div>
+        </div>
+        <div class="addon-actions"><span class="status bad"><span class="dot bad"></span>Not installed</span><button class="btn">Details</button></div>
+      </div>
+      <div class="addon">
+        <div>
+          <div class="addon-name">Spoken: English</div>
+          <div class="addon-meta">Immersion - Quest and zone text read aloud in English.</div>
+        </div>
+        <div class="addon-actions"><span class="status bad"><span class="dot bad"></span>Not installed</span><button class="btn">Details</button></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn">Browse all recommended addons</button></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Optional addons installed: 1/6 &nbsp;|&nbsp; sharing on &nbsp;|&nbsp; /ge help</span>
+    <span>1.0.0</span>
+  </div>
+</div>
+<div class="caption">Overview tab · 760 × 560 · scrolling below the fold</div>
+
+<div class="window">
+  <div class="header">
+    <img class="icon" src="icon-64.png" alt="">
+    <div>
+      <div class="title">GuildEssentials.ERROR</div>
+      <div class="subtitle">Guild companion for World of Warcraft: Forever</div>
+    </div>
+    <span class="pill" style="margin-left:12px"><span class="dot ok"></span><span class="ok">Essentials 2/3</span></span>
+    <button class="close">x</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab">Overview</div>
+    <div class="tab">Guild Readiness</div>
+    <div class="tab active">Recommended Addons</div>
+    <div class="tab">Settings</div>
+  </div>
+
+  <div class="body">
+    <div class="row" style="margin-bottom:8px">
+      <div>
+        <h2 style="margin-bottom:2px">Recommended addons</h2>
+        <p style="font-size:11px">Optional. Install what you like, ignore the rest - it never affects your readiness score.</p>
+      </div>
+      <div class="search" style="width:220px">Search addons</div>
+    </div>
+
+    <div class="chips">
+      <span class="chip active">All</span><span class="chip">Guild Leadership</span><span class="chip">Immersion</span>
+      <span class="chip">Gear</span><span class="chip">Economy</span><span class="chip">Exploration</span><span class="chip">Dungeons</span>
+    </div>
+
+    <div class="columns">
+      <div>
+        <div class="list-row"><div><div>Auctionator</div><div class="meta">Economy</div></div><span class="status info"><span class="dot info"></span>Loaded</span></div>
+        <div class="list-row"><div><div>Cheap Upgrades</div><div class="meta">Gear</div></div><span class="status bad"><span class="dot bad"></span>Not installed</span></div>
+        <div class="list-row"><div><div>DungeonJournal</div><div class="meta">Dungeons</div></div><span class="status bad"><span class="dot bad"></span>Not installed</span></div>
+        <div class="list-row"><div><div>Guild Roster Manager</div><div class="meta">Guild Leadership</div></div><span class="status bad"><span class="dot bad"></span>Not installed</span></div>
+        <div class="list-row"><div><div>Layer-Swap</div><div class="meta">Exploration</div></div><span class="status bad"><span class="dot bad"></span>Not installed</span></div>
+        <div class="list-row"><div><div>Spoken: English</div><div class="meta">Immersion</div></div><span class="status bad"><span class="dot bad"></span>Not installed</span></div>
+      </div>
+
+      <div class="card" style="margin:0;min-height:330px">
+        <h2 style="font-size:16px">Auctionator</h2>
+        <p style="font-size:11px;margin-bottom:6px">Economy &nbsp;|&nbsp; Optional</p>
+        <p style="color:var(--text)">Rewrites the auction house workflow: fast searches, shopping lists, posting and price history.</p>
+        <p style="margin-top:6px;color:var(--text)">Status: Loaded &nbsp;|&nbsp; version 358</p>
+        <h3>Why it helps</h3>
+        <p>The default auction house is slow and forgets everything. Auctionator remembers prices, so you know whether a listing is fair before you buy.</p>
+        <h3>What you get</h3>
+        <ul><li>Fast searches and saved shopping lists.</li><li>Price history and posting suggestions.</li><li>Bulk buying for profession materials.</li></ul>
+        <h3 style="color:var(--warn)">Do not double up</h3>
+        <p>It reads auction data and works on its own; Cheap Upgrades adds the upgrade decision around it.</p>
+        <h3>How to install</h3>
+        <p>Optional. Install from CurseForge. Open it with /auctionator.</p>
+        <p style="margin-top:8px;color:var(--dim);font-size:10px">CurseForge project 6124 &nbsp;|&nbsp; verified file 358 &nbsp;|&nbsp; checked 2026-11-28</p>
+        <div style="display:flex;gap:6px;margin-top:12px">
+          <button class="btn">Copy CurseForge link</button><button class="btn">Open</button>
+          <button class="btn" style="margin-left:auto">Ignore</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Optional addons installed: 1/6 &nbsp;|&nbsp; sharing on &nbsp;|&nbsp; /ge help</span>
+    <span>1.0.0</span>
+  </div>
+</div>
+<div class="caption">Recommended Addons tab · 300 px list, detail pane with overlap warning</div>
+
+</body>
+</html>

@@ -129,6 +129,12 @@ tools/                       linter, packager, icon generator
 docs/                        research, dependencies, CurseForge, testing
 ```
 
+## Design reference
+
+`docs/ui-preview.html` is a static layout reference for the Overview and Recommended Addons tabs,
+drawn from the same measurements as the Lua code. It is explicitly **not** a game screenshot;
+none exists yet.
+
 ## Status
 
 Version 1.0.0 is feature complete and passes the automated suite. It has **not** been executed in

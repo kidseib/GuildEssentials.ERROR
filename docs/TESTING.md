@@ -38,6 +38,13 @@ python3 tools/check_addon.py
 python3 tools/package.py
 ```
 
+## Layout reference
+
+`docs/ui-preview.html` renders the Overview and Recommended Addons tabs from the same
+measurements the Lua uses (760x560 default window, 50 px addon rows, 300 px catalog list). Use it
+to review spacing and hierarchy without a client. It is a hand-built HTML sketch, not a client
+screenshot, and it is labelled as such at the top of the file.
+
 ## What the automated suite cannot prove
 
 * The mock is not the client. Frame geometry (`GetStringHeight`, anchors) is approximated, so
