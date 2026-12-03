@@ -505,7 +505,7 @@ R.ENTRIES = {
         linkConfirmed = true,
     },
     {
-        key = "oneforall-forever",
+        key = "oneforall",
         job = "utility-panel",
         name = "OneForAll",
         required = false,
