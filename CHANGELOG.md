@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.2
+
+- Remove the mistakenly recommended database addon from the catalog and saved preferences.
+- Confirm FDB Loot Rolls project metadata and correct catalog project links.
+- Update documentation and catalog regression expectations; live client testing remains outstanding.
+
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 

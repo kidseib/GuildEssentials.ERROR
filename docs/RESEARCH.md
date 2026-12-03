@@ -28,7 +28,6 @@ and rate limited, guild roster read only on `GUILD_ROSTER_UPDATE` / tab open.
 | Addon | Slug | Project ID | Installed folder | TOC interface | Forever file verified |
 | --- | --- | --- | --- | --- | --- |
 | Profession Master | `profession-master` | 574050 | `ProfessionMaster` | multi-TOC incl. `ProfessionMaster_Camelot.toc` | 7.3.1 (file 9969134) lists `1.60.1` |
-| ForeverDB | `foreverdb` | 1725334 | `ForeverDB` (+ `ForeverDB_Helper`) | `ForeverDB.toc`, `ForeverDB_Camelot.toc` | 0.81.1 (file 9961174) lists `1.60.1` |
 | GuildTool | `guildtool` | 1791591 | `GuildTool` | `16001` | 1.15.9 (file 9936529) |
 
 Verification method: CurseForge metadata (`api.cfwidget.com`, which mirrors CurseForge
@@ -63,7 +62,6 @@ Notes:
 | Addon | Transitive requirements |
 | --- | --- |
 | Profession Master | none (bundles its own libraries) |
-| ForeverDB | ships `ForeverDB_Helper` as a second addon in the same ZIP; no external requirement |
 | GuildTool | bundles Ace3 (AceConsole, AceComm, AceSerializer, AceEvent, AceTimer) inside the ZIP |
 
 No transitive CurseForge project relation is needed for the three required addons. If a future
@@ -80,3 +78,6 @@ file adds one, it will be documented here and in `docs/CURSEFORGE.md`.
   (Relations tab) when the project is created - the `.pkgmeta` is the reproducible record.
 * Precedent: `forever-addon-hub` lists its Forever modules as Required Dependencies;
   `spoken-english` lists Spoken plus the English voice packs as Required Dependencies.
+
+## Catalog correction (1.7.2)
+FDB Loot Rolls: https://www.curseforge.com/wow/addons/fdb-loot-rolls, project ID 1818063, published v1.4.0 on 2026-12-02. Folder and client behavior not independently verified. Current direct project links are listed in README.md.

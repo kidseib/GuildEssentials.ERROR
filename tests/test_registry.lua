@@ -4,12 +4,11 @@ local F = require("framework")
 -- break the CurseForge relations or the dependency detection.
 local EXPECTED_REQUIRED = {
     { key = "professionmaster", slug = "profession-master", id = 574050, folder = "ProfessionMaster" },
-    { key = "fdblootrolls", slug = "fdb-loot-rolls", id = nil, folder = "FDBLootRolls" },
+    { key = "fdblootrolls", slug = "fdb-loot-rolls", id = 1818063, folder = "FDBLootRolls" },
     { key = "guildtool", slug = "guildtool", id = 1791591, folder = "GuildTool" },
 }
 
 local EXPECTED_RECOMMENDED = {
-    ["foreverdb"] = true,
     ["spoken-english"] = true,
     ["cheap-upgrades"] = true,
     ["layer"] = true,
@@ -19,16 +18,16 @@ local EXPECTED_RECOMMENDED = {
     ["trade-board"] = true,
     ["posty-forever"] = true,
     ["bug-grabber"] = true,
-    ["bug-sack"] = true,
+    ["bugsack"] = true,
     ["ready-forever"] = true,
-    ["dungeon-manager"] = true,
+    ["dungeonmanager"] = true,
     ["guildbymorricette"] = true,
-    ["open-map"] = true,
+    ["openmap"] = true,
     ["polestar"] = true,
     ["goblin-pawn-stars"] = true,
-    ["max-dps"] = true,
-    ["habibi-perf"] = true,
-    ["oneforall"] = true,
+    ["maxdps-rotation-helper"] = true,
+    ["habibi-perf-fps-ping-lag-addon-performance-monitor"] = true,
+    ["oneforall-forever"] = true,
     ["social-diary"] = true,
     ["snrn-rummage"] = true,
     ["questie"] = true,
@@ -54,7 +53,7 @@ F.describe("Registry", function()
 
     F.test("the recommended catalog has no required entries", function()
         local _, ns = F.NewAddon()
-        F.assertEquals(#ns.Registry.recommended, 26)
+        F.assertEquals(#ns.Registry.recommended, 25)
         local seen = {}
         for _, entry in ipairs(ns.Registry.recommended) do
             F.assertTrue(EXPECTED_RECOMMENDED[entry.slug] ~= nil, "unexpected recommendation " .. tostring(entry.slug))
@@ -63,6 +62,14 @@ F.describe("Registry", function()
         end
         for slug in pairs(EXPECTED_RECOMMENDED) do
             F.assertTrue(seen[slug], "missing recommendation " .. slug)
+        end
+    end)
+
+    F.test("removed database addon cannot be recommended; catalog uses direct project links", function()
+        local _, ns = F.NewAddon()
+        F.assertNil(ns.Registry.Get("foreverdb"))
+        for _, entry in ipairs(ns.Registry.ENTRIES) do
+            F.assertEquals(entry.linkUrl, entry.url, "direct project link for " .. entry.key)
         end
     end)
 
@@ -131,9 +138,9 @@ F.describe("Registry", function()
         local slugs = {}
         for _, entry in ipairs(result) do slugs[entry.slug] = true end
         F.assertTrue(slugs["dungeonjournal"])
-        F.assertTrue(slugs["dungeon-manager"])
+        F.assertTrue(slugs["dungeonmanager"])
         F.assertTrue(slugs["deadly-boss-mods"])
-        F.assertEquals(#ns.Registry.Filter("", "all"), 29)
+        F.assertEquals(#ns.Registry.Filter("", "all"), 28)
     end)
 
     F.test("verified metadata is present for every addon with a project id", function()

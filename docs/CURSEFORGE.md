@@ -24,10 +24,10 @@ credentials, so this is a prepared submission, not a published project.
 | Project | Slug | Type |
 | --- | --- | --- |
 | Profession Master | `profession-master` | Required Dependency |
-| FDB Loot Rolls | `fdb-loot-rolls` (unconfirmed) | Required Dependency |
+| FDB Loot Rolls | `fdb-loot-rolls` (1818063) | Required Dependency |
 | GuildTool | `guildtool` | Required Dependency |
 
-Nothing else. Do **not** add the six recommendations as relations. See `docs/DEPENDENCIES.md`
+Nothing else. Do **not** add the 25 recommendations as relations. See `docs/DEPENDENCIES.md`
 for the verified IDs, the `.pkgmeta` block and the exact click path.
 
 ## Project description (short, for the summary field)
@@ -55,7 +55,7 @@ week, and for players who want to keep their own UI and their own addons.
 * **A dashboard that tells the truth.** Loaded, enabled but not loaded, disabled, missing or
   incompatible - with the installed version when the client exposes it, and one concrete fix
   per problem.
-* **A catalog of optional extras.** Twenty-six recommendations, searchable and categorized, each
+* **A catalog of optional extras.** Twenty-five recommendations, searchable and categorized, each
   with exactly one job, what it does, why it might help and how to install it. Ignore
   the ones you do not want; nothing is ever installed for you and nothing affects your score.
 * **Guild readiness, only for people who opt in.** Guildmates who share see who has the three
@@ -79,9 +79,9 @@ This is not a Retail, Classic Era or 1.12 addon. It is free and open source unde
 
 ## Upload checklist
 
-1. `make package` and confirm `dist/GuildEssentialsERROR-1.0.0.zip` plus its `.sha256`.
+1. `make package` and confirm `dist/GuildEssentialsERROR-<version>.zip` plus its `.sha256`.
 2. Upload the ZIP to the project's **Files** tab, game version *WoW Forever* (interface 16001).
-3. Release type: **Release**. Changelog: copy from `CHANGELOG.md` (section 1.0.0).
+3. Release type: **Release**. Changelog: copy from `CHANGELOG.md` (current version section).
 4. Confirm the Relations tab still shows exactly the three required dependencies.
 5. Confirm the file page shows no "missing dependency" warning for the recommendations.
 6. After approval, verify from a clean CurseForge app profile that installing

@@ -20,7 +20,7 @@ because they are declared as required project relations on the CurseForge projec
 | Addon | CurseForge | Installed folder | Why the guild uses it |
 | --- | --- | --- | --- |
 | Profession Master | [profession-master](https://www.curseforge.com/wow/addons/profession-master) | `ProfessionMaster` | Guild crafting, recipes, cooldowns |
-| FDB Loot Rolls | search link in game (project unconfirmed) | `FDBLootRolls` | Loot rolls on one readable panel |
+| FDB Loot Rolls | [fdb-loot-rolls](https://www.curseforge.com/wow/addons/fdb-loot-rolls) | `FDBLootRolls` (folder alias, not independently verified) | Loot roll advice |
 | GuildTool | [guildtool](https://www.curseforge.com/wow/addons/guildtool) | `GuildTool` | Members, alts, trade board, group finder |
 
 The addon itself still loads when none of them are installed, and then explains what is missing
@@ -30,37 +30,33 @@ and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
 
 | Addon | CurseForge | Category |
 | --- | --- | --- |
+| Guild Roster Manager | [guild-roster-manager](https://www.curseforge.com/wow/addons/guild-roster-manager) | Guild Leadership |
 | Spoken: English | [spoken-english](https://www.curseforge.com/wow/addons/spoken-english) | Immersion |
 | Cheap Upgrades | [cheap-upgrades](https://www.curseforge.com/wow/addons/cheap-upgrades) | Gear |
 | Layer-Swap | [layer](https://www.curseforge.com/wow/addons/layer) | Exploration |
-| Guild Roster Manager | [guild-roster-manager](https://www.curseforge.com/wow/addons/guild-roster-manager) | Guild Leadership |
 | Auctionator | [auctionator](https://www.curseforge.com/wow/addons/auctionator) | Economy |
 | DungeonJournal | [dungeonjournal](https://www.curseforge.com/wow/addons/dungeonjournal) | Dungeons |
-| Trade Board | search link in game | Economy |
-| Posty Forever | search link in game | Guild Leadership |
-| Bug Grabber | search link in game | Immersion |
-| Bug Sack | search link in game | Immersion |
-| Ready Forever | search link in game | Guild Leadership |
-| Dungeon Manager | search link in game | Dungeons |
-| GuildByMorricette (GBM) | search link in game | Guild Leadership |
-| Open Map | search link in game | Exploration |
-| Polestar | search link in game | Exploration |
-| Goblin Pawn Stars | search link in game | Economy |
-| Max DPS | search link in game | Gear |
-| Habibi Perf | search link in game | Gear |
-| OneForAll | search link in game | Immersion |
-| Social Diary | search link in game | Immersion |
-| SNRN Rummage - Smart Consumables | search link in game | Gear |
-| Questie | search link in game | Immersion |
-| ForeverDB | [foreverdb](https://www.curseforge.com/wow/addons/foreverdb) | Exploration |
-| Baganator | search link in game | Gear |
-| Syndicator | search link in game | Gear |
-| Deadly Boss Mods | search link in game | Dungeons |
+| Trade Board | [trade-board](https://www.curseforge.com/wow/addons/trade-board) | Economy |
+| Posty Forever | [posty-forever](https://www.curseforge.com/wow/addons/posty-forever) | Guild Leadership |
+| Bug Grabber | [bug-grabber](https://www.curseforge.com/wow/addons/bug-grabber) | Immersion |
+| Bug Sack | [bugsack](https://www.curseforge.com/wow/addons/bugsack) | Immersion |
+| Ready Forever | [ready-forever](https://www.curseforge.com/wow/addons/ready-forever) | Guild Leadership |
+| Dungeon Manager | [dungeonmanager](https://www.curseforge.com/wow/addons/dungeonmanager) | Dungeons |
+| GuildByMorricette (GBM) | [guildbymorricette](https://www.curseforge.com/wow/addons/guildbymorricette) | Guild Leadership |
+| Open Map | [openmap](https://www.curseforge.com/wow/addons/openmap) | Exploration |
+| Polestar | [polestar](https://www.curseforge.com/wow/addons/polestar) | Exploration |
+| Goblin Pawn Stars | [goblin-pawn-stars](https://www.curseforge.com/wow/addons/goblin-pawn-stars) | Economy |
+| Max DPS | [maxdps-rotation-helper](https://www.curseforge.com/wow/addons/maxdps-rotation-helper) | Gear |
+| Habibi Perf | [habibi-perf-fps-ping-lag-addon-performance-monitor](https://www.curseforge.com/wow/addons/habibi-perf-fps-ping-lag-addon-performance-monitor) | Gear |
+| OneForAll | [oneforall-forever](https://www.curseforge.com/wow/addons/oneforall-forever) | Immersion |
+| Social Diary | [social-diary](https://www.curseforge.com/wow/addons/social-diary) | Immersion |
+| SNRN Rummage - Smart Consumables | [snrn-rummage](https://www.curseforge.com/wow/addons/snrn-rummage) | Gear |
+| Questie | [questie](https://www.curseforge.com/wow/addons/questie) | Immersion |
+| Deadly Boss Mods | [deadly-boss-mods](https://www.curseforge.com/wow/addons/deadly-boss-mods) | Dungeons |
+| Baganator | [baganator](https://www.curseforge.com/wow/addons/baganator) | Gear |
+| Syndicator | [syndicator](https://www.curseforge.com/wow/addons/syndicator) | Gear |
 
-The fifteen entries marked "search link in game" were requested by guildmates but their exact
-CurseForge project pages are not confirmed yet, so the catalog copies a CurseForge search link
-instead of guessing a project URL. Trade Board is listed because Profession Master uses it for
-some trade features; it stays a recommendation and is never installed for you.
+Project links are distinct from verified compatibility and version snapshots. Choose compatible Forever files. Trade Board stays optional and supports Profession Master.
 
 ## Outdated addons
 
@@ -113,7 +109,7 @@ Guild). A release can be pinned for everyone by setting `homeGuild` in
 When sharing is on, the addon sends exactly one small record over the guild addon channel:
 
 ```
-GEX1|S|111|3|7.3.1|0.81.1|1.15.9|1767225600|1.0.0
+GEX1|S|111|3|7.3.1|1.4.0|1.15.9|1767225600|1.0.0
  |   | |  |    |       |       |          |        addon version
  |   | |  |    |       |       |          +- when the state was measured
  |   | |  |    +-------+-------+------------ installed version per essential addon ("-" unknown)
@@ -172,8 +168,8 @@ Requires the Forever client (interface `16001`). It is not built for Retail, Cla
 
 ```bash
 make lint      # TOC, metadata, forbidden API and Lua 5.1 syntax checks
-make test      # mocked-client test suite (73 tests)
-make package   # dist/GuildEssentialsERROR-1.0.0.zip + SHA-256
+make test      # mocked-client test suite
+make package   # dist/GuildEssentialsERROR-<version>.zip + SHA-256
 make all       # lint, test, package
 ```
 
@@ -202,7 +198,7 @@ none exists yet.
 
 ## Status
 
-Version 1.0.0 is feature complete and passes the automated suite. It has **not** been executed in
+Version 1.7.2 updates the catalog and project links. It has **not** been executed in
 the live game client by this project: no screenshots, benchmarks or CurseForge installation
 results are claimed. See `docs/TESTING.md`.
 

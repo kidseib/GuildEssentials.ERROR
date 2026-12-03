@@ -207,7 +207,9 @@ function Tab:ShowDetail(key)
 
     local verified = entry.verified or {}
     local verifiedText
-    if entry.verifiedPending then
+    if entry.verifiedPending and entry.linkConfirmed then
+        verifiedText = "CurseForge project link confirmed; version and installed folder not verified"
+    elseif entry.verifiedPending then
         verifiedText = "CurseForge project not confirmed yet - use the search link, not a guessed project page"
     else
         verifiedText = "CurseForge project " .. tostring(entry.projectId or "unknown")

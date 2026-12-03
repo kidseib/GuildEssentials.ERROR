@@ -18,11 +18,10 @@ TOC_PATH = os.path.join(ADDON_DIR, "GuildEssentialsERROR.toc")
 REQUIRED_PROJECTS = [
     # (slug, project id, installed folder)
     ("profession-master", "574050", "ProfessionMaster"),
-    ("fdb-loot-rolls", None, "FDBLootRolls"),
+    ("fdb-loot-rolls", "1818063", "FDBLootRolls"),
     ("guildtool", "1791591", "GuildTool"),
 ]
 RECOMMENDED_PROJECTS = [
-    ("foreverdb", "ForeverDB"),
     ("spoken-english", "SpokenAll"),
     ("cheap-upgrades", "CheapUpgrades"),
     ("layer", "LayerSwap"),

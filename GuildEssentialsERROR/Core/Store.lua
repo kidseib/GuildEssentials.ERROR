@@ -81,6 +81,9 @@ function S.Normalize(raw)
     settings.catalogCategory = isString(settings.catalogCategory, defaults.settings.catalogCategory)
     if not isTable(settings.ignored) then settings.ignored = {} end
     if not isTable(settings.dismissed) then settings.dismissed = {} end
+    -- Remove obsolete catalog preferences without resetting unrelated settings.
+    settings.ignored.foreverdb = nil
+    settings.dismissed.foreverdb = nil
     if not isTable(settings.win) then settings.win = {} end
     settings.win.point = isString(settings.win.point, "CENTER")
     settings.win.x = isNumber(settings.win.x, 0, -4000, 4000)
