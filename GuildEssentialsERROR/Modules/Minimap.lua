@@ -29,7 +29,7 @@ end
 function M.Create()
     if button then return button end
 
-    button = CreateFrame("Frame", "GuildEssentialsERRORMinimapButton", Minimap, "BackdropTemplate")
+    button = CreateFrame("Button", "GuildEssentialsERRORMinimapButton", Minimap, "BackdropTemplate")
     button:SetSize(28, 28)
     button:SetFrameStrata("MEDIUM")
     button:SetBackdrop({
@@ -53,7 +53,9 @@ function M.Create()
     highlight:SetTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
     highlight:SetBlendMode("ADD")
 
-    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    if button.RegisterForClicks then
+        button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    end
     button:RegisterForDrag("LeftButton")
 
     button:SetScript("OnClick", function(_, mouse)

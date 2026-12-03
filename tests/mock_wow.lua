@@ -22,6 +22,14 @@ local function newFrame(kind, name)
         methods = {},
     }
 
+    -- Methods that only exist on Button/CheckButton in the real client. Calling them on a
+    -- plain Frame raises "attempt to call a nil value", which is exactly what we want to catch.
+    local BUTTON_ONLY = {
+        RegisterForClicks = true, SetButtonState = true, GetButtonState = true,
+        Click = true, SetNormalTexture = true, SetPushedTexture = true,
+        SetHighlightTexture = true, SetDisabledTexture = true,
+    }
+
     local function chain(key)
         frame.methods[key] = function(self, ...)
             if key == "SetShown" then
@@ -42,7 +50,12 @@ local function newFrame(kind, name)
             elseif key == "GetHeight" then
                 return self.height
             elseif key == "SetText" then
+                if self.kind == "FontString" and not self.fontSet then
+                    error("FontString:SetText(): Font not set", 2)
+                end
                 self.text = ...
+            elseif key == "SetFont" or key == "SetFontObject" then
+                self.fontSet = true
             elseif key == "GetText" then
                 return self.text
             elseif key == "GetStringHeight" then
@@ -82,6 +95,9 @@ local function newFrame(kind, name)
     setmetatable(frame, {
         __index = function(self, key)
             if type(key) ~= "string" then return nil end
+            if BUTTON_ONLY[key] and frame.kind ~= "Button" and frame.kind ~= "CheckButton" then
+                return nil
+            end
             if key == "CreateFontString" then
                 return function(_, _, _, template)
                     return newFrame("FontString")

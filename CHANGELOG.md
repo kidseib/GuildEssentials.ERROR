@@ -3,6 +3,21 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.0.2] - 2026-12-03
+
+### Fixed
+- Blank window. Button labels were given their text before a font was applied, and this
+  client rejects that with `FontString:SetText(): Font not set`. The error aborted the window
+  build, so only the header ever appeared. Labels are now styled first, and the test mock
+  raises the same error so the mistake cannot come back.
+- The minimap button was created as a plain `Frame` but called `RegisterForClicks`, which only
+  exists on buttons. That threw `attempt to call a nil value` on load and prevented the button
+  from appearing. It is a real `Button` now, and a minimap failure can no longer block startup.
+- `T.StyleText` no longer treats a `nil` return from `SetFont` as failure, which used to reset
+  every label to the default font object.
+- The `/ge debug` probe marks its frame resizable before testing `StartSizing`, so a healthy
+  client no longer reports a false failure.
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed

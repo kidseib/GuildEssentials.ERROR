@@ -66,8 +66,13 @@ function handlers:ADDON_LOADED(name)
     if name == addonName then
         GuildEssentialsERRORDB = ns.Store.Init(GuildEssentialsERRORDB or nil)
         ns.Comms.Register()
-        ns.Minimap.Create()
-        if ns.Minimap then ns.Minimap.Apply() end
+        -- A minimap button failure must never block the window or the store.
+        local ok, err = pcall(ns.Minimap.Create)
+        if not ok then
+            ns.Util.print("|cffff6060UI error|r minimap button: " .. tostring(err))
+        else
+            pcall(ns.Minimap.Apply)
+        end
         return
     end
     -- Another addon finished loading: its version or load state may have changed.

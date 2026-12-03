@@ -26,8 +26,8 @@ function W.Button(parent, text, width, onClick)
 
     local label = button:CreateFontString(nil, "OVERLAY")
     label:SetPoint("CENTER", 0, 0)
-    label:SetText(text or "")
     T.StyleText(label, T.color.text)
+    label:SetText(text or "")
     button.label = label
 
     local highlight = button:CreateTexture(nil, "HIGHLIGHT")
