@@ -106,7 +106,7 @@ function Tab:Build(host)
 
     self.teaserRows = {}
     for index = 1, 3 do
-        local row = CreateFrame("Frame", teaser)
+        local row = CreateFrame("Frame", nil, teaser)
         row:SetHeight(38)
 
         row.name = W.Label(row, "", T.color.text, 12)

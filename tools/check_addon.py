@@ -67,6 +67,19 @@ def read(path):
         return handle.read()
 
 
+def expected_version():
+    """The single source of truth is the newest changelog heading."""
+    with open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8") as handle:
+        for line in handle:
+            match = re.match(r"## \[([0-9]+\.[0-9]+\.[0-9]+)\]", line)
+            if match:
+                return match.group(1)
+    return "0.0.0"
+
+
+TOC_VERSION = expected_version()
+
+
 def check_toc():
     text = read(TOC_PATH)
     lines = [line.strip() for line in text.splitlines() if line.strip()]
@@ -85,7 +98,7 @@ def check_toc():
         "Interface": "16001",
         "Title": "GuildEssentials.ERROR",
         "Author": "Error.Seib",
-        "Version": "1.0.0",
+        "Version": TOC_VERSION,
         "SavedVariables": "GuildEssentialsERRORDB",
     }
     for key, value in expected.items():
@@ -105,6 +118,13 @@ def check_toc():
     for key in ("IconTexture", "Notes", "Category", "X-Website", "X-License", "AddonCompartmentFunc"):
         if key not in directives:
             fail(f"TOC is missing {key}")
+
+    util = read(os.path.join(ADDON_DIR, "Core", "Util.lua"))
+    fallback = re.search(r'ns\.version = tostring\(tocField\("Version"\) or "([0-9.]+)"\)', util)
+    if not fallback:
+        fail("Util.lua is missing the version fallback")
+    elif fallback.group(1) != TOC_VERSION:
+        fail(f"Util.lua version fallback {fallback.group(1)} does not match TOC {TOC_VERSION}")
 
     for entry in files:
         path = os.path.join(ADDON_DIR, entry.replace("\\", "/"))
@@ -133,6 +153,13 @@ def check_lua_syntax(files):
     if not luac:
         warn("luac 5.1 not found, syntax check skipped")
         return
+    util = read(os.path.join(ADDON_DIR, "Core", "Util.lua"))
+    fallback = re.search(r'ns\.version = tostring\(tocField\("Version"\) or "([0-9.]+)"\)', util)
+    if not fallback:
+        fail("Util.lua is missing the version fallback")
+    elif fallback.group(1) != TOC_VERSION:
+        fail(f"Util.lua version fallback {fallback.group(1)} does not match TOC {TOC_VERSION}")
+
     for entry in files:
         if not entry.lower().endswith(".lua"):
             continue
@@ -143,6 +170,13 @@ def check_lua_syntax(files):
 
 
 def check_forbidden_patterns(files):
+    util = read(os.path.join(ADDON_DIR, "Core", "Util.lua"))
+    fallback = re.search(r'ns\.version = tostring\(tocField\("Version"\) or "([0-9.]+)"\)', util)
+    if not fallback:
+        fail("Util.lua is missing the version fallback")
+    elif fallback.group(1) != TOC_VERSION:
+        fail(f"Util.lua version fallback {fallback.group(1)} does not match TOC {TOC_VERSION}")
+
     for entry in files:
         if not entry.lower().endswith(".lua"):
             continue

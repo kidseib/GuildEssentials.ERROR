@@ -3,6 +3,22 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.0.1] - 2026-12-03
+
+### Fixed
+- A malformed `CreateFrame` call in the Overview teaser rows passed a frame table as the
+  frame name, which can abort the tab build on a strict client.
+- The window no longer depends on one widget succeeding: header, tab bar, content, footer and
+  ESC handling each build in isolation, and a failing stage is reported instead of leaving a
+  blank panel.
+- Tab bar, content host and resize grip now get explicit frame levels above the window art.
+- `T.StyleText` falls back to `SetFontObject` when the client reports no usable font path.
+
+### Added
+- `/ge debug` prints window state, per-stage build errors and a client capability probe
+  (BackdropTemplate, ScrollFrame, Slider, fonts, timers, addon-message API).
+- Visible error banner and a chat line whenever a UI stage or tab build fails.
+
 ## [1.0.0] - 2026-12-03
 
 First release for World of Warcraft: Forever (interface 16001).

@@ -57,6 +57,12 @@ local function newFrame(kind, name)
                 self.enabled = ...
             elseif key == "GetVerticalScroll" then
                 return 0
+            elseif key == "GetFrameLevel" then
+                return self.level or 1
+            elseif key == "SetFrameLevel" then
+                self.level = ...
+            elseif key == "GetNumChildren" then
+                return #self.children
             elseif key == "GetPoint" then
                 local point = self.points[1]
                 if point then return point.point, point.relativeTo, point.relativePoint, point.x, point.y end
@@ -186,6 +192,13 @@ function Mock:Install()
     }
 
     _G.CreateFrame = function(kind, name, parent, template)
+        -- A real client rejects a non-string frame name and a non-frame parent.
+        if name ~= nil and type(name) ~= "string" then
+            error("CreateFrame: frameName must be a string or nil, got " .. type(name), 2)
+        end
+        if parent ~= nil and type(parent) ~= "table" then
+            error("CreateFrame: parentFrame must be a frame or nil, got " .. type(parent), 2)
+        end
         local frame = newFrame(kind, name)
         frame.parent = parent
         frame.template = template

@@ -36,8 +36,22 @@ F.describe("UI", function()
             ns.UI.Refresh()
         end
         ns.UI.Show("settings")
-        F.assertContains(ns.Tabs.settings.diag:GetText(), "GuildEssentials.ERROR 1.0.0")
+        F.assertContains(ns.Tabs.settings.diag:GetText(), "GuildEssentials.ERROR " .. ns.version)
         F.assertContains(ns.Tabs.settings.commandList:GetText(), "/ge help")
+    end)
+
+    F.test("the reported version matches the TOC", function()
+        local mock, ns = boot()
+        local handle = io.open("GuildEssentialsERROR/GuildEssentialsERROR.toc", "r")
+        F.assertNotNil(handle, "TOC must be readable")
+        local tocVersion, tocInterface
+        for line in handle:lines() do
+            tocVersion = tocVersion or line:match("^## Version:%s*(.+)$")
+            tocInterface = tocInterface or line:match("^## Interface:%s*(%d+)$")
+        end
+        handle:close()
+        F.assertEquals(ns.version, (tocVersion or ""):match("^%s*(.-)%s*$"))
+        F.assertEquals(ns.interfaceVersion, tonumber(tocInterface))
     end)
 
     F.test("overview shows one row per essential addon with real status", function()

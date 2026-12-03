@@ -71,8 +71,14 @@ function T.Divider(parent, yOffset)
 end
 
 function T.StyleText(fontString, color, size)
-    local font, baseSize = GameFontNormal:GetFont()
-    fontString:SetFont(font, size or baseSize, "OUTLINE")
+    local font, baseSize
+    if GameFontNormal and GameFontNormal.GetFont then
+        font, baseSize = GameFontNormal:GetFont()
+    end
+    local applied = font and fontString:SetFont(font, size or baseSize, "OUTLINE")
+    if not applied then
+        fontString:SetFontObject(GameFontNormal or GameFontHighlight)
+    end
     fontString:SetTextColor(T.Color(color or T.color.text))
 end
 

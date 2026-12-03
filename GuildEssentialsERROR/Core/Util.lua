@@ -163,5 +163,23 @@ ns.Events = {
     end,
 }
 
-ns.version = "1.0.0"
-ns.interfaceVersion = 16001
+--- Version comes from the TOC so a release cannot drift from its metadata.
+local function tocField(field)
+    local function read(getter, ...)
+        local ok, value = pcall(getter, ...)
+        if ok then return value end
+        return nil
+    end
+    if C_AddOns and C_AddOns.GetAddOnMetadata then
+        local value = read(C_AddOns.GetAddOnMetadata, addonName, field)
+        if value then return value end
+    end
+    if GetAddOnMetadata then
+        local value = read(GetAddOnMetadata, addonName, field)
+        if value then return value end
+    end
+    return nil
+end
+
+ns.version = tostring(tocField("Version") or "1.0.1")
+ns.interfaceVersion = tonumber(tocField("Interface")) or 16001

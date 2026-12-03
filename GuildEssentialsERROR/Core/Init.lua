@@ -154,6 +154,7 @@ local function printHelp()
     ns.Util.print("/ge minimap - toggle the minimap button")
     ns.Util.print("/ge reset - reset window position and the welcome card")
     ns.Util.print("/ge scan - rescan installed addons")
+    ns.Util.print("/ge debug - print what the addon and the client support")
 end
 
 local function handleSlash(message)
@@ -187,6 +188,11 @@ local function handleSlash(message)
         ns.Store.SetSetting("onboarded", false)
         ns.Util.print("Window position and welcome card reset.")
         if ns.UI then ns.UI.Refresh() end
+    elseif command == "debug" then
+        for line in tostring(ns.UI.DebugText()):gmatch("[^\n]+") do
+            ns.Util.print(line)
+        end
+        ns.Util.print("Client probe: " .. table.concat(ns.UI.Probe(), "  "))
     elseif command == "scan" then
         ns.Detect.Scan()
         ns.Detect.Invalidate()

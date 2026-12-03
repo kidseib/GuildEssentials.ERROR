@@ -2,6 +2,9 @@ local addonName, ns = ...
 
 --- Main window shell: header, tab bar, content host, footer. Tabs are built lazily on
 --- first open, so the addon costs nothing until a player looks at it.
+---
+--- Every build stage runs in its own pcall: if this client rejects one widget, the rest
+--- of the window still appears and the failure is printed instead of leaving a blank panel.
 local UI = {}
 ns.UI = UI
 
@@ -23,6 +26,7 @@ UI.frame = nil
 UI.hosts = {}
 UI.tabButtons = {}
 UI.activeKey = nil
+UI.errors = {}
 
 local function moduleFor(key)
     return ns.Tabs and ns.Tabs[key]
@@ -36,18 +40,33 @@ end
 function UI.UpdateHeader()
     if not UI.frame then return end
     local data = ns.Detect.Snapshot()
-    UI.frame.score:SetText(headerText())
-    local status = data.score == data.total and "loaded" or (data.score == 0 and "missing" or "incomplete")
-    UI.frame.scorePill:Set(status, headerText())
+    if UI.frame.score then UI.frame.score:SetText(headerText()) end
+    if UI.frame.scorePill then
+        local status = data.score == data.total and "loaded" or (data.score == 0 and "missing" or "incomplete")
+        UI.frame.scorePill:Set(status, headerText())
+    end
 
     local sharing = ns.Store.GetSetting("share") and "sharing on" or "sharing off"
     local installed = 0
     for _, resolved in ipairs(data.recommended) do
         if resolved.installed then installed = installed + 1 end
     end
-    UI.frame.footer:SetText(string.format(
-        "Optional addons installed: %d/%d  |  %s  |  /ge help",
-        installed, #data.recommended, sharing))
+    if UI.frame.footer then
+        UI.frame.footer:SetText(string.format(
+            "Optional addons installed: %d/%d  |  %s  |  /ge help",
+            installed, #data.recommended, sharing))
+    end
+end
+
+--- Runs one build stage. A failure is recorded and printed, never fatal for the window.
+local function section(name, fn)
+    local ok, err = pcall(fn)
+    if not ok then
+        local message = name .. ": " .. tostring(err)
+        UI.errors[#UI.errors + 1] = message
+        ns.Util.print("|cffff6060UI error|r " .. message)
+    end
+    return ok
 end
 
 local function selectTab(key)
@@ -63,11 +82,19 @@ local function selectTab(key)
     end
     for tabKey, button in pairs(UI.tabButtons) do
         local active = tabKey == key
-        button.underline:SetShown(active)
-        button.label:SetTextColor(T.Color(active and T.color.goldBright or T.color.muted))
+        if button.underline then button.underline:SetShown(active) end
+        if button.label then
+            button.label:SetTextColor(T.Color(active and T.color.goldBright or T.color.muted))
+        end
     end
 
-    if module.Refresh then module:Refresh() end
+    if module.Refresh then
+        local ok, err = pcall(module.Refresh, module)
+        if not ok then
+            UI.errors[#UI.errors + 1] = "refresh " .. key .. ": " .. tostring(err)
+            ns.Util.print("|cffff6060UI error|r refresh " .. key .. ": " .. tostring(err))
+        end
+    end
 end
 
 function UI.Select(key)
@@ -76,151 +103,196 @@ function UI.Select(key)
 end
 
 local function buildFrame()
-    local frame = CreateFrame("Frame", "GuildEssentialsERRORFrame", UIParent, "BackdropTemplate")
-    frame:SetSize(UI.DEFAULT_WIDTH, UI.DEFAULT_HEIGHT)
-    frame:SetFrameStrata("DIALOG")
-    frame:SetClampedToScreen(true)
-    frame:SetMovable(true)
-    frame:EnableMouse(true)
-    frame:SetResizable(true)
-    if frame.SetResizeBounds then
-        frame:SetResizeBounds(UI.MIN_WIDTH, UI.MIN_HEIGHT, UI.MAX_WIDTH, UI.MAX_HEIGHT)
-    end
-    frame:RegisterForDrag("LeftButton")
-    T.Panel(frame, T.color.bg)
-    T.Shadow(frame)
+    local frame
+    section("frame", function()
+        frame = CreateFrame("Frame", "GuildEssentialsERRORFrame", UIParent, "BackdropTemplate")
+        UI.frame = frame
+        frame:SetSize(UI.DEFAULT_WIDTH, UI.DEFAULT_HEIGHT)
+        frame:SetFrameStrata("DIALOG")
+        frame:SetClampedToScreen(true)
+        frame:SetMovable(true)
+        frame:EnableMouse(true)
+        frame:SetResizable(true)
+        if frame.SetResizeBounds then
+            frame:SetResizeBounds(UI.MIN_WIDTH, UI.MIN_HEIGHT, UI.MAX_WIDTH, UI.MAX_HEIGHT)
+        end
+        frame:RegisterForDrag("LeftButton")
+        T.Panel(frame, T.color.bg)
+        T.Shadow(frame)
 
-    local position = ns.Store.GetSetting("win") or { point = "CENTER", x = 0, y = 0 }
-    frame:SetPoint(position.point or "CENTER", UIParent, position.point or "CENTER", position.x or 0, position.y or 0)
-    frame:SetScript("OnDragStart", function(self)
-        self:StartMoving()
+        local position = ns.Store.GetSetting("win") or { point = "CENTER", x = 0, y = 0 }
+        frame:SetPoint(position.point or "CENTER", UIParent, position.point or "CENTER", position.x or 0, position.y or 0)
+        frame:SetScript("OnDragStart", function(self)
+            self:StartMoving()
+        end)
+        frame:SetScript("OnDragStop", function(self)
+            self:StopMovingOrSizing()
+            local point, _, _, x, y = self:GetPoint()
+            ns.Store.SetSetting("win", { point = point or "CENTER", x = math.floor(x or 0), y = math.floor(y or 0) })
+        end)
+        frame:SetScript("OnSizeChanged", function()
+            local active = moduleFor(UI.activeKey)
+            if active and active.Relayout then active:Relayout() end
+        end)
     end)
-    frame:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        local point, _, _, x, y = self:GetPoint()
-        ns.Store.SetSetting("win", { point = point or "CENTER", x = math.floor(x or 0), y = math.floor(y or 0) })
+    if not frame then return end
+
+    section("header", function()
+        local header = CreateFrame("Frame", nil, frame)
+        header:SetPoint("TOPLEFT", 14, -12)
+        header:SetPoint("TOPRIGHT", -14, -12)
+        header:SetHeight(42)
+        frame.header = header
+
+        local icon = header:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(32, 32)
+        icon:SetPoint("LEFT", 0, 0)
+        icon:SetTexture(T.Media("icon"))
+        frame.icon = icon
+
+        local title = W.Label(header, "GuildEssentials.ERROR", T.color.goldBright, 17)
+        title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 9, -1)
+        frame.title = title
+
+        local subtitle = W.Label(header, "Guild companion for World of Warcraft: Forever", T.color.muted, 11)
+        subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
+        frame.subtitle = subtitle
+
+        local scorePill = W.StatusPill(header)
+        scorePill:SetPoint("LEFT", title, "RIGHT", 12, -1)
+        scorePill:Set("incomplete", "Essentials 0/3")
+        frame.scorePill = scorePill
+        frame.score = scorePill.label
+
+        local close = W.Button(header, "x", 24, function() UI.Hide() end)
+        close:SetPoint("TOPRIGHT", 0, 0)
+        close:SetSize(24, 22)
+        frame.close = close
+
+        T.Divider(frame, -58)
     end)
 
-    -- Header
-    local header = CreateFrame("Frame", nil, frame)
-    header:SetPoint("TOPLEFT", 14, -12)
-    header:SetPoint("TOPRIGHT", -14, -12)
-    header:SetHeight(42)
-    frame.header = header
+    section("tabs", function()
+        local tabBar = CreateFrame("Frame", nil, frame)
+        tabBar:SetPoint("TOPLEFT", 14, -62)
+        tabBar:SetPoint("TOPRIGHT", -14, -62)
+        tabBar:SetHeight(30)
+        tabBar:SetFrameLevel((tonumber(frame:GetFrameLevel()) or 0) + 3)
+        frame.tabBar = tabBar
 
-    local icon = header:CreateTexture(nil, "ARTWORK")
-    icon:SetSize(32, 32)
-    icon:SetPoint("LEFT", 0, 0)
-    icon:SetTexture(T.Media("icon"))
-    frame.icon = icon
+        local previous
+        for _, tab in ipairs(UI.TABS) do
+            local button = CreateFrame("Frame", nil, tabBar)
+            button:SetSize(158, 28)
+            button:EnableMouse(true)
+            if previous then
+                button:SetPoint("LEFT", previous, "RIGHT", 6, 0)
+            else
+                button:SetPoint("LEFT", 0, 0)
+            end
 
-    local title = W.Label(header, "GuildEssentials.ERROR", T.color.goldBright, 17)
-    title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 9, -1)
-    frame.title = title
+            local label = W.Label(button, tab.label, T.color.muted, 12)
+            label:SetPoint("CENTER", 0, 2)
+            button.label = label
 
-    local subtitle = W.Label(header, "Guild companion for World of Warcraft: Forever", T.color.muted, 11)
-    subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2)
-    frame.subtitle = subtitle
+            local underline = button:CreateTexture(nil, "ARTWORK")
+            underline:SetPoint("BOTTOMLEFT", 0, 0)
+            underline:SetPoint("BOTTOMRIGHT", 0, 0)
+            underline:SetHeight(2)
+            underline:SetColorTexture(T.Color(T.color.gold))
+            underline:Hide()
+            button.underline = underline
 
-    local scorePill = W.StatusPill(header)
-    scorePill:SetPoint("LEFT", title, "RIGHT", 12, -1)
-    scorePill:Set("incomplete", "Essentials 0/3")
-    frame.scorePill = scorePill
-    frame.score = scorePill.label
+            local hover = button:CreateTexture(nil, "HIGHLIGHT")
+            hover:SetAllPoints()
+            hover:SetColorTexture(1, 1, 1, 0.04)
 
-    local close = W.Button(header, "x", 24, function() UI.Hide() end)
-    close:SetPoint("TOPRIGHT", 0, 0)
-    close:SetSize(24, 22)
-    frame.close = close
-
-    T.Divider(frame, -58)
-
-    -- Tab bar
-    local tabBar = CreateFrame("Frame", nil, frame)
-    tabBar:SetPoint("TOPLEFT", 14, -62)
-    tabBar:SetPoint("TOPRIGHT", -14, -62)
-    tabBar:SetHeight(30)
-    frame.tabBar = tabBar
-
-    local previous
-    for _, tab in ipairs(UI.TABS) do
-        local button = CreateFrame("Frame", nil, tabBar)
-        button:SetSize(150, 28)
-        button:EnableMouse(true)
-        if previous then
-            button:SetPoint("LEFT", previous, "RIGHT", 6, 0)
-        else
-            button:SetPoint("LEFT", 0, 0)
+            button:SetScript("OnMouseUp", function(_, mouse)
+                if mouse == "LeftButton" then selectTab(tab.key) end
+            end)
+            UI.tabButtons[tab.key] = button
+            previous = button
         end
 
-        local label = W.Label(button, tab.label, T.color.muted, 12)
-        label:SetPoint("CENTER", 0, 2)
-        button.label = label
+        T.Divider(frame, -94)
+    end)
 
-        local underline = button:CreateTexture(nil, "ARTWORK")
-        underline:SetPoint("BOTTOMLEFT", 0, 0)
-        underline:SetPoint("BOTTOMRIGHT", 0, 0)
-        underline:SetHeight(2)
-        underline:SetColorTexture(T.Color(T.color.gold))
-        underline:Hide()
-        button.underline = underline
+    section("content", function()
+        local content = CreateFrame("Frame", nil, frame)
+        content:SetPoint("TOPLEFT", 14, -100)
+        content:SetPoint("BOTTOMRIGHT", -14, 30)
+        content:SetFrameLevel((tonumber(frame:GetFrameLevel()) or 0) + 3)
+        frame.content = content
 
-        local hover = button:CreateTexture(nil, "HIGHLIGHT")
-        hover:SetAllPoints()
-        hover:SetColorTexture(1, 1, 1, 0.04)
-
-        button:SetScript("OnMouseUp", function(_, mouse)
-            if mouse == "LeftButton" then selectTab(tab.key) end
+        local grip = CreateFrame("Frame", nil, frame)
+        grip:SetSize(16, 16)
+        grip:SetPoint("BOTTOMRIGHT", -2, 2)
+        grip:SetFrameLevel((tonumber(frame:GetFrameLevel()) or 0) + 3)
+        grip:EnableMouse(true)
+        local gripTexture = grip:CreateTexture(nil, "ARTWORK")
+        gripTexture:SetAllPoints()
+        gripTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+        grip:SetScript("OnMouseDown", function()
+            frame:StartSizing("BOTTOMRIGHT")
         end)
-        UI.tabButtons[tab.key] = button
-        previous = button
+        grip:SetScript("OnMouseUp", function()
+            frame:StopMovingOrSizing()
+            local point, _, _, x, y = frame:GetPoint()
+            ns.Store.SetSetting("win", { point = point or "CENTER", x = math.floor(x or 0), y = math.floor(y or 0) })
+        end)
+        frame.grip = grip
+    end)
+
+    section("footer", function()
+        local footer = W.Label(frame, "", T.color.dim, 11)
+        footer:SetPoint("BOTTOMLEFT", 16, 10)
+        footer:SetPoint("RIGHT", frame, "RIGHT", -80, 0)
+        footer:SetJustifyH("LEFT")
+        frame.footer = footer
+    end)
+
+    section("esc", function()
+        if type(UISpecialFrames) == "table" then
+            local found = false
+            for _, name in ipairs(UISpecialFrames) do
+                if name == "GuildEssentialsERRORFrame" then found = true break end
+            end
+            if not found then table.insert(UISpecialFrames, "GuildEssentialsERRORFrame") end
+        end
+    end)
+
+    if #UI.errors > 0 then
+        section("error banner", function()
+            local banner = W.Label(frame, "UI error - type /ge debug and send the output", T.color.bad, 10)
+            banner:SetPoint("BOTTOMLEFT", 16, 22)
+            banner:SetPoint("RIGHT", frame, "RIGHT", -16, 0)
+            banner:SetJustifyH("LEFT")
+        end)
     end
-
-    T.Divider(frame, -94)
-
-    -- Content host
-    local content = CreateFrame("Frame", nil, frame)
-    content:SetPoint("TOPLEFT", 14, -100)
-    content:SetPoint("BOTTOMRIGHT", -14, 30)
-    frame.content = content
-
-    local grip = CreateFrame("Frame", nil, frame)
-    grip:SetSize(16, 16)
-    grip:SetPoint("BOTTOMRIGHT", -2, 2)
-    grip:EnableMouse(true)
-    local gripTexture = grip:CreateTexture(nil, "ARTWORK")
-    gripTexture:SetAllPoints()
-    gripTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
-    grip:SetScript("OnMouseDown", function()
-        frame:StartSizing("BOTTOMRIGHT")
-    end)
-    grip:SetScript("OnMouseUp", function()
-        frame:StopMovingOrSizing()
-        local point, _, _, x, y = frame:GetPoint()
-        ns.Store.SetSetting("win", { point = point or "CENTER", x = math.floor(x or 0), y = math.floor(y or 0) })
-    end)
-
-    local footer = W.Label(frame, "", T.color.dim, 11)
-    footer:SetPoint("BOTTOMLEFT", 16, 10)
-    frame.footer = footer
-
-    frame:SetScript("OnSizeChanged", function()
-        local active = moduleFor(UI.activeKey)
-        if active and active.Relayout then active:Relayout() end
-    end)
-
-    table.insert(UISpecialFrames, "GuildEssentialsERRORFrame")
-    UI.frame = frame
 end
 
 local function hostFor(key)
     local host = UI.hosts[key]
     if host then return host end
-    host = CreateFrame("Frame", nil, UI.frame.content)
+    local parent = UI.frame and UI.frame.content
+    if not parent then return nil end
+    host = CreateFrame("Frame", nil, parent)
     host:SetAllPoints()
+    host:SetFrameLevel((tonumber(parent:GetFrameLevel()) or 0) + 1)
     UI.hosts[key] = host
+
     local module = moduleFor(key)
-    if module and module.Build then module:Build(host) end
+    if module and module.Build then
+        local ok, err = pcall(module.Build, module, host)
+        if not ok then
+            UI.errors[#UI.errors + 1] = "build " .. key .. ": " .. tostring(err)
+            ns.Util.print("|cffff6060UI error|r build " .. key .. ": " .. tostring(err))
+            local failure = W.Body(host, "This tab could not be drawn on this client.\n"
+                .. tostring(err) .. "\n\nType /ge debug and send the output.", T.color.bad, 11)
+            failure:SetPoint("TOPLEFT", 8, -8)
+            failure:SetPoint("RIGHT", -8, 0)
+        end
+    end
     host:Hide()
     return host
 end
@@ -229,6 +301,10 @@ function UI.Show(tabKey)
     if not UI.frame then buildFrame() end
     tabKey = tabKey or ns.Store.GetSetting("lastTab") or "overview"
     if not moduleFor(tabKey) then tabKey = "overview" end
+    if not UI.frame then
+        ns.Util.print("The window could not be created on this client. Type /ge debug.")
+        return
+    end
 
     hostFor(tabKey)
     UI.frame:Show()
@@ -257,7 +333,10 @@ function UI.Refresh()
     if not UI.frame or not UI.frame:IsShown() then return end
     UI.UpdateHeader()
     local module = moduleFor(UI.activeKey)
-    if module and module.Refresh then module:Refresh() end
+    if module and module.Refresh then
+        local ok, err = pcall(module.Refresh, module)
+        if not ok then ns.Util.print("|cffff6060UI error|r refresh: " .. tostring(err)) end
+    end
     if ns.Onboarding then ns.Onboarding.RefreshVisibility() end
 end
 
@@ -266,4 +345,116 @@ function UI.ResetPosition()
     UI.frame:ClearAllPoints()
     UI.frame:SetPoint("CENTER")
     ns.Store.SetSetting("win", { point = "CENTER", x = 0, y = 0 })
+end
+
+--- Capability probe. Answers "does this client support what we use" in one command,
+--- so a report from a player is actionable instead of a screenshot of a blank window.
+function UI.Probe()
+    local report = {}
+    local function rec(name, ok, detail)
+        report[#report + 1] = name .. (ok and "=ok" or "=FAIL") .. (detail and ("[" .. detail .. "]") or "")
+    end
+
+    local probeFrame
+    rec("createFrame(BackdropTemplate)", pcall(function()
+        probeFrame = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+    end))
+
+    if probeFrame then
+        rec("SetBackdrop", pcall(function()
+            probeFrame:SetBackdrop({
+                bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+                edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+                tile = true, tileSize = 12, edgeSize = 12,
+                insets = { left = 3, right = 3, top = 3, bottom = 3 },
+            })
+            probeFrame:SetBackdropColor(0, 0, 0, 0.5)
+            probeFrame:SetBackdropBorderColor(1, 1, 1, 1)
+        end))
+
+        local font, size = nil, nil
+        if GameFontNormal and GameFontNormal.GetFont then
+            local ok, f, s = pcall(GameFontNormal.GetFont, GameFontNormal)
+            if ok then font, size = f, s end
+        end
+        rec("GameFontNormal", font ~= nil, tostring(font) .. "/" .. tostring(size))
+
+        rec("CreateFontString+SetFont", pcall(function()
+            local text = probeFrame:CreateFontString(nil, "OVERLAY")
+            if font then
+                text:SetFont(font, 12, "OUTLINE")
+            else
+                text:SetFontObject(GameFontNormal)
+            end
+            text:SetText("probe")
+            text:SetWidth(100)
+            text:GetStringHeight()
+        end))
+
+        rec("CreateTexture(HIGHLIGHT)", pcall(function()
+            local hover = probeFrame:CreateTexture(nil, "HIGHLIGHT")
+            hover:SetAllPoints()
+            hover:SetColorTexture(1, 1, 1, 0.05)
+        end))
+
+        rec("ScrollFrame", pcall(function()
+            local scroll = CreateFrame("ScrollFrame", nil, probeFrame)
+            local content = CreateFrame("Frame", nil, scroll)
+            scroll:SetScrollChild(content)
+            if scroll.SetClipsChildren then scroll:SetClipsChildren(true) end
+            scroll:SetVerticalScroll(0)
+            content:SetSize(10, 10)
+        end))
+
+        rec("Slider", pcall(function()
+            local bar = CreateFrame("Slider", nil, probeFrame, "BackdropTemplate")
+            bar:SetOrientation("VERTICAL")
+            bar:SetMinMaxValues(0, 0.01)
+            local thumb = bar:CreateTexture(nil, "ARTWORK")
+            thumb:SetColorTexture(1, 1, 1, 0.2)
+            bar:SetThumbTexture(thumb)
+        end))
+
+        rec("SetResizeBounds", pcall(function() probeFrame:SetResizeBounds(100, 100, 200, 200) end))
+        rec("StartSizing", pcall(function()
+            probeFrame:SetMovable(true)
+            probeFrame:StartSizing("BOTTOMRIGHT")
+            probeFrame:StopMovingOrSizing()
+        end))
+        rec("UISpecialFrames", type(UISpecialFrames) == "table")
+        rec("GetNumChildren", pcall(function() probeFrame:GetNumChildren() end))
+        rec("C_Timer.NewTimer", type(C_Timer) == "table" and type(C_Timer.NewTimer) == "function")
+        rec("C_ChatInfo.SendAddonMessage", C_ChatInfo and type(C_ChatInfo.SendAddonMessage) == "function")
+
+        probeFrame:Hide()
+    end
+
+    for _, key in ipairs({ "C_AddOns", "C_GuildInfo", "GetAddOnMetadata" }) do
+        rec(key, _G[key] ~= nil)
+    end
+    return report
+end
+
+--- Full state dump used by /ge debug.
+function UI.DebugText()
+    local lines = {}
+    lines[#lines + 1] = "GuildEssentials.ERROR " .. tostring(ns.version) .. " | interface " .. tostring(ns.interfaceVersion)
+    local frame = UI.frame
+    lines[#lines + 1] = "frame: " .. (frame and (frame:IsShown() and "shown" or "hidden") or "NOT CREATED")
+    if frame then
+        lines[#lines + 1] = string.format("size: %dx%d", math.floor(frame:GetWidth() or -1), math.floor(frame:GetHeight() or -1))
+        lines[#lines + 1] = "children: " .. tostring(frame:GetNumChildren())
+        lines[#lines + 1] = string.format("header=%s tabBar=%s content=%s footer=%s",
+            tostring(frame.header ~= nil), tostring(frame.tabBar ~= nil),
+            tostring(frame.content ~= nil), tostring(frame.footer ~= nil))
+    end
+    lines[#lines + 1] = "tab buttons: " .. tostring(ns.Util.count(UI.tabButtons)) .. " | active: " .. tostring(UI.activeKey)
+    local hosts = {}
+    for key, host in pairs(UI.hosts) do
+        hosts[#hosts + 1] = key .. (host:IsShown() and "+" or "-")
+    end
+    table.sort(hosts)
+    lines[#lines + 1] = "hosts: " .. (#hosts > 0 and table.concat(hosts, " ") or "none")
+    lines[#lines + 1] = "errors: " .. (#UI.errors > 0 and table.concat(UI.errors, " || ") or "none")
+    return table.concat(lines, "\n")
 end
