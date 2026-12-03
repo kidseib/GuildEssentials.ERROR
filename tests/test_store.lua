@@ -12,6 +12,19 @@ F.describe("Store", function()
         F.assertEquals(ns.Util.count(db.members), 0)
     end)
 
+    F.test("flags for a removed catalog entry are dropped on load", function()
+        local _, ns = F.NewAddon()
+        ns.Store.Init({
+            settings = { ignored = { foreverdb = true, auctionator = true },
+                         dismissed = { foreverdb = true, questie = true } },
+        })
+        F.assertFalse(ns.Store.IsIgnored("foreverdb"), "the removed entry is not ignored")
+        F.assertEquals(ns.Store.Settings().ignored.foreverdb, nil, "and the key is gone, not false")
+        F.assertTrue(ns.Store.IsIgnored("auctionator"), "a live entry keeps its flag")
+        F.assertEquals(ns.Store.Settings().dismissed.foreverdb, nil)
+        F.assertTrue(ns.Store.IsDismissed("questie"), "a live dismissal survives")
+    end)
+
     F.test("a corrupted file is repaired field by field, keeping valid data", function()
         local _, ns = F.NewAddon()
         local raw = {

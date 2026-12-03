@@ -112,8 +112,23 @@ function S.Normalize(raw)
     return db
 end
 
+--- Drops saved flags for catalog entries that no longer exist, so a removed recommendation
+--- cannot leave an "ignored" record behind in a player's saved variables forever.
+function S.PruneUnknownKeys()
+    local db = S.Get()
+    local known = {}
+    for key in pairs(ns.Registry.byKey) do known[key] = true end
+    for _, field in ipairs({ "ignored", "dismissed" }) do
+        local bucket = db.settings[field]
+        for key in pairs(bucket) do
+            if not known[key] then bucket[key] = nil end
+        end
+    end
+end
+
 function S.Init(raw)
     S.db = S.Normalize(raw)
+    S.PruneUnknownKeys()
     return S.db
 end
 
