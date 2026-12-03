@@ -80,7 +80,7 @@ function Tab:Build(host)
 
     self.dCopy = W.Button(self.detail, "Copy CurseForge link", 152, function()
         local entry = ns.Registry.Get(Tab.selectedKey)
-        if entry then W.ShowCopyDialog(entry.url, "CurseForge: " .. entry.name) end
+        if entry then W.ShowCopyDialog(entry.linkUrl or entry.url, "CurseForge: " .. entry.name) end
     end)
     self.dCopy:SetPoint("BOTTOMLEFT", 12, 10)
 
@@ -168,6 +168,9 @@ function Tab:ShowDetail(key)
 
     local statusLine = "Status: " .. (resolved and resolved.label or "not checked")
     if resolved and resolved.version then statusLine = statusLine .. "  |  version " .. resolved.version end
+    if resolved and resolved.outdated then
+        statusLine = statusLine .. "  |  update available, this build knows " .. resolved.knownVersion
+    end
     if ignored then statusLine = statusLine .. "  |  ignored in this catalog" end
     self.dSummary:SetText(entry.summary .. "\n" .. statusLine)
 
@@ -185,7 +188,12 @@ function Tab:ShowDetail(key)
     self.dOverlap:SetShown(overlapShown)
 
     local verified = entry.verified or {}
-    local verifiedText = "CurseForge project " .. tostring(entry.projectId or "unknown")
+    local verifiedText
+    if entry.verifiedPending then
+        verifiedText = "CurseForge project not confirmed yet - use the search link, not a guessed project page"
+    else
+        verifiedText = "CurseForge project " .. tostring(entry.projectId or "unknown")
+    end
     if verified.version then verifiedText = verifiedText .. "  |  verified file " .. verified.version end
     if verified.fileId then verifiedText = verifiedText .. " (file " .. tostring(verified.fileId) .. ")" end
     if verified.date then verifiedText = verifiedText .. "  |  checked " .. verified.date end

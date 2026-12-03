@@ -84,7 +84,7 @@ function Tab:Build(host)
 
         row.copy = W.Button(row, "Copy link", 76, function()
             local entry = ns.Registry.Get(row.entryKey)
-            W.ShowCopyDialog(entry.url, "CurseForge: " .. entry.name)
+            W.ShowCopyDialog(entry.linkUrl or entry.url, "CurseForge: " .. entry.name)
         end)
         row.copy:SetHeight(20)
         row.copy:SetPoint("RIGHT", row.open, "LEFT", -6, 0)
@@ -251,6 +251,9 @@ function Tab:Refresh()
             end
         else
             meta = resolved.hint
+        end
+        if resolved.outdated then
+            meta = meta .. " - update available (this build knows " .. resolved.knownVersion .. ")"
         end
         row.meta:SetText(meta)
         row.pill:Set(resolved.status, resolved.label)

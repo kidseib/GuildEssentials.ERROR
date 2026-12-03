@@ -33,6 +33,7 @@ function Tab:Build(host)
 
     local title = W.SectionTitle(host, "Guild readiness", nil)
     title:SetPoint("TOPLEFT", 2, 0)
+    self.title = title
 
     self.summary = W.Label(host, "", T.color.muted, 11)
     self.summary:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
@@ -179,8 +180,10 @@ function Tab:Refresh()
     if not self.list then return end
 
     local home = ns.Guild == nil or ns.Guild.IsHome()
-    for _, widget in ipairs({ self.title, self.summary, self.officer, self.share, self.refresh,
-        self.search, self.privacy, self.list.scroll }) do
+    local widgets = { self.summary, self.officer, self.share, self.refresh,
+        self.search, self.privacy, self.list.scroll }
+    if self.title then table.insert(widgets, 1, self.title) end
+    for _, widget in ipairs(widgets) do
         widget:SetShown(home)
     end
     self.lockCard:SetShown(not home)

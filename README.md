@@ -32,6 +32,33 @@ and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
 | Guild Roster Manager | [guild-roster-manager](https://www.curseforge.com/wow/addons/guild-roster-manager) | Guild Leadership |
 | Auctionator | [auctionator](https://www.curseforge.com/wow/addons/auctionator) | Economy |
 | DungeonJournal | [dungeonjournal](https://www.curseforge.com/wow/addons/dungeonjournal) | Dungeons |
+| Trade Board | search link in game | Economy |
+| Rec Posty Forever | search link in game | Guild Leadership |
+| Bug Grabber | search link in game | Immersion |
+| Bug Sack | search link in game | Immersion |
+| Ready Forever | search link in game | Guild Leadership |
+| Dungeon Manager | search link in game | Dungeons |
+| GuildByMorricette (GBM) | search link in game | Guild Leadership |
+| Open Map | search link in game | Exploration |
+| Polestar | search link in game | Exploration |
+| Goblin Pawn Stars | search link in game | Economy |
+| Max DPS | search link in game | Gear |
+| Habibi Perf | search link in game | Gear |
+| OneForAll | search link in game | Immersion |
+| Social Diary | search link in game | Immersion |
+| SNRN Ruumage | search link in game | Gear |
+
+The fifteen entries marked "search link in game" were requested by guildmates but their exact
+CurseForge project pages are not confirmed yet, so the catalog copies a CurseForge search link
+instead of guessing a project URL. Trade Board is listed because Profession Master uses it for
+some trade features; it stays a recommendation and is never installed for you.
+
+## Outdated addons
+
+The catalog compares each installed addon against the version this build was tested with. A
+version older than that snapshot is flagged as an update, with both numbers shown. Newer
+versions are not flagged, and the addon never claims to know the newest release because the
+client cannot query CurseForge.
 
 Spoken: English is listed as an optional recommendation precisely because it works best when the
 CurseForge app installs it and its voice packs. Adding it as a required relation of this addon

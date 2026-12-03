@@ -140,6 +140,18 @@ function D.Resolve(entry)
         ready = (status == D.STATUS.LOADED),
         required = entry.required and true or false,
     }
+
+    -- "Outdated" means older than the version this build of the addon was tested against.
+    -- CurseForge cannot be queried from inside the client, so we compare with the snapshot
+    -- in the registry and say so instead of pretending it is the newest release.
+    local known = entry.verified and entry.verified.version
+    if resolved.installed and resolved.version and known then
+        local comparison = ns.Util.compareVersions(resolved.version, known)
+        if comparison and comparison < 0 then
+            resolved.outdated = true
+            resolved.knownVersion = known
+        end
+    end
     return resolved
 end
 

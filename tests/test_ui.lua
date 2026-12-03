@@ -125,7 +125,7 @@ F.describe("UI", function()
         local catalog = ns.Tabs.catalog
         catalog.category = "economy"
         catalog:RefreshList()
-        F.assertEquals(catalog.list.count, 1)
+        F.assertEquals(catalog.list.count, 3)
         F.assertEquals(catalog.selectedKey, "auctionator")
 
         catalog:Focus("auctionator")
@@ -163,6 +163,19 @@ F.describe("UI", function()
         F.assertTrue(dialog:IsShown(), "copy dialog visible")
         F.assertEquals(dialog.edit:GetText(), entry.url)
         F.assertContains(entry.url, "curseforge.com/wow/addons/")
+    end)
+
+    F.test("switching tabs builds the tab that was never opened", function()
+        local _, ns = boot()
+        ns.UI.Show("overview")
+        F.assertNil(ns.Tabs.settings.rows, "settings must be lazy")
+        ns.UI.Select("settings")
+        F.assertNotNil(ns.Tabs.settings.rows, "settings built on switch")
+        F.assertTrue(ns.UI.hosts.settings:IsShown(), "settings host visible")
+        F.assertFalse(ns.UI.hosts.overview:IsShown(), "previous tab hidden")
+        ns.UI.Select("readiness")
+        F.assertNotNil(ns.Tabs.readiness.list, "readiness built on switch")
+        F.assertTrue(ns.UI.hosts.readiness:IsShown())
     end)
 
     F.test("the window can be closed from the header and the footer", function()

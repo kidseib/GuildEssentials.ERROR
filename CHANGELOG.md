@@ -3,6 +3,22 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.0.8] - 2026-12-03
+
+### Fixed
+- Tabs other than the one the window opened on stayed empty: switching now builds the tab on
+  first open. This is why Settings and Guild Readiness looked blank while Recommended Addons
+  worked - that tab was the one the window opened on.
+
+### Added
+- Fifteen requested recommendations: Trade Board, Rec Posty Forever, Bug Grabber, Bug Sack,
+  Ready Forever, Dungeon Manager, GuildByMorricette, Open Map, Polestar, Goblin Pawn Stars,
+  Max DPS, Habibi Perf, OneForAll, Social Diary, SNRN Ruumage. All optional, none installed
+  automatically, and all flagged as unconfirmed links so the catalog copies a CurseForge
+  search link instead of a guessed project page.
+- Outdated detection: an installed addon older than the version this build was tested with is
+  flagged in the dashboard and in the catalog detail, with both version numbers.
+
 ## [1.0.7] - 2026-12-03
 
 ### Changed

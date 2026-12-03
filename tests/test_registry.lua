@@ -16,6 +16,21 @@ local EXPECTED_RECOMMENDED = {
     ["guild-roster-manager"] = true,
     ["auctionator"] = true,
     ["dungeonjournal"] = true,
+    ["trade-board"] = true,
+    ["rec-posty-forever"] = true,
+    ["bug-grabber"] = true,
+    ["bug-sack"] = true,
+    ["ready-forever"] = true,
+    ["dungeon-manager"] = true,
+    ["guildbymorricette"] = true,
+    ["open-map"] = true,
+    ["polestar"] = true,
+    ["goblin-pawn-stars"] = true,
+    ["max-dps"] = true,
+    ["habibi-perf"] = true,
+    ["oneforall"] = true,
+    ["social-diary"] = true,
+    ["snrn-ruumage"] = true,
 }
 
 F.describe("Registry", function()
@@ -33,9 +48,9 @@ F.describe("Registry", function()
         end
     end)
 
-    F.test("six recommended addons, none of them required", function()
+    F.test("the recommended catalog has no required entries", function()
         local _, ns = F.NewAddon()
-        F.assertEquals(#ns.Registry.recommended, 7)
+        F.assertEquals(#ns.Registry.recommended, 22)
         local seen = {}
         for _, entry in ipairs(ns.Registry.recommended) do
             F.assertTrue(EXPECTED_RECOMMENDED[entry.slug] ~= nil, "unexpected recommendation " .. tostring(entry.slug))
@@ -97,9 +112,12 @@ F.describe("Registry", function()
     F.test("category filter returns only that category", function()
         local _, ns = F.NewAddon()
         local result = ns.Registry.Filter("", "dungeons")
-        F.assertEquals(#result, 1)
-        F.assertEquals(result[1].slug, "dungeonjournal")
-        F.assertEquals(#ns.Registry.Filter("", "all"), 10)
+        F.assertEquals(#result, 2)
+        local slugs = {}
+        for _, entry in ipairs(result) do slugs[entry.slug] = true end
+        F.assertTrue(slugs["dungeonjournal"])
+        F.assertTrue(slugs["dungeon-manager"])
+        F.assertEquals(#ns.Registry.Filter("", "all"), 25)
     end)
 
     F.test("verified metadata is present for every addon with a project id", function()

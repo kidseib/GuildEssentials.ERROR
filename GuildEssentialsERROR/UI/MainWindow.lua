@@ -87,10 +87,16 @@ local function section(name, fn)
     return ok
 end
 
+local hostFor
+
 local function selectTab(key)
     if not UI.frame then return end
     local module = moduleFor(key)
     if not module then return end
+
+    -- Build the tab the first time it is opened. Without this, switching tabs showed an
+    -- empty host for every tab except the one the window opened on.
+    hostFor(key)
 
     UI.activeKey = key
     ns.Store.SetSetting("lastTab", key)
@@ -297,7 +303,7 @@ local function buildFrame()
     end
 end
 
-local function hostFor(key)
+hostFor = function(key)
     local host = UI.hosts[key]
     if host then return host end
     local parent = UI.frame and UI.frame.content
