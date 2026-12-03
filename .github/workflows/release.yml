@@ -3,6 +3,10 @@ name: Release
 on:
   push:
     tags: ["v*"]
+    branches: ["main"]
+    paths:
+      - GuildEssentialsERROR/GuildEssentialsERROR.toc
+      - .github/workflows/release.yml
   workflow_dispatch:
     inputs:
       tag:
@@ -11,6 +15,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: guildessentials-release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -38,15 +46,23 @@ jobs:
           cd dist
           sha256sum -c ./*.zip.sha256
 
-      - name: Resolve version from tag
+      - name: Resolve and validate version
         id: version
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
         run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          VERSION="${TAG#v}"
+          VERSION=$(sed -n 's/^## Version: //p' GuildEssentialsERROR/GuildEssentialsERROR.toc | tr -d '\r')
+          TAG="v$VERSION"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            test "$GITHUB_REF_NAME" = "$TAG"
+          fi
+          if [[ -n "$REQUESTED_TAG" ]]; then
+            test "$REQUESTED_TAG" = "$TAG"
+          fi
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          test -f "dist/GuildEssentialsERROR-$VERSION.zip" || {
-            echo "No archive built for $VERSION"; ls -l dist; exit 1; }
+          test -f "dist/GuildEssentialsERROR-$VERSION.zip"
 
       - name: Publish release
         env:
@@ -54,9 +70,19 @@ jobs:
           TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          NOTES=$(awk -v v="$VERSION" '$0 ~ "^## \\["v"\\]" {flag=1} flag' CHANGELOG.md)
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; preserving published assets."
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            git fetch origin "refs/tags/$TAG"
+            test "$(git rev-parse FETCH_HEAD^{commit})" = "$GITHUB_SHA"
+          fi
+          NOTES=$(awk -v v="$VERSION" '$0 ~ /^## / {if (flag) exit; if ($2 == "["v"]") flag=1} flag' CHANGELOG.md)
           gh release create "$TAG" \
             "dist/GuildEssentialsERROR-$VERSION.zip" \
             "dist/GuildEssentialsERROR-$VERSION.zip.sha256" \
+            --target "$GITHUB_SHA" \
+            --latest \
             --title "GuildEssentials.ERROR $VERSION" \
             --notes "${NOTES:-Release $VERSION}"
