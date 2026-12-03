@@ -186,15 +186,13 @@ Guild). A release can be pinned for everyone by setting `homeGuild` in
 When sharing is on, the addon sends exactly one small record over the guild addon channel:
 
 ```
-GEX1|S|111|3|7.3.1|1.4.0|1.15.9|1767225600|1.0.0
- |   | |  |    |       |       |          |        addon version
- |   | |  |    |       |       |          +- when the state was measured
- |   | |  |    +-------+-------+------------ installed version per essential addon ("-" unknown)
- |   | |  +-------------------------------- essentials that are loaded (0-3)
- |   | +----------------------------------- 1 loaded, 2 installed but unusable, 0 missing
- |   +------------------------------------- S = state, H = probe
- +----------------------------------------- protocol header
+GEX1|S|111|3|7.3.1|1.4.0|1.15.9|1767225600|1.10.0
 ```
+
+Field by field: `GEX1` protocol header · `S` state report (`H` is a probe) · `111` per-essential
+status, where 1 is loaded, 2 installed but not usable and 0 missing · `3` how many are loaded ·
+`7.3.1` `1.4.0` `1.15.9` the installed versions (`-` when unknown) · `1767225600` when the state
+was measured · `1.10.0` the version of this addon that sent it.
 
 Status digits: `1` loaded, `2` installed but not usable (disabled, incompatible or not loaded),
 `0` missing. No name, level, class, gear, location, note, play time or target is ever sent.

@@ -38,45 +38,9 @@ for the verified IDs, the `.pkgmeta` block and the exact click path.
 
 ## Project description (long, for the Description tab)
 
-```markdown
-# GuildEssentials.ERROR
-
-**One link. One installation. Three essentials. A curated set of optional extras.**
-
-GuildEssentials.ERROR is a guild companion for World of Warcraft: Forever. It is built for
-guilds that mix veterans, returning players and people who installed their first addon last
-week, and for players who want to keep their own UI and their own addons.
-
-## What you get
-
-* **The three essentials, installed with this addon.** Profession Master, FDB Loot Rolls and
-  GuildTool are required project dependencies, so the CurseForge app downloads them for you.
-  This addon never enables, disables or reconfigures them.
-* **A dashboard that tells the truth.** Loaded, enabled but not loaded, disabled, missing or
-  incompatible - with the installed version when the client exposes it, and one concrete fix
-  per problem.
-* **A catalog of optional extras.** Twenty-four recommendations, searchable and categorized
-  (Guild Leadership, Immersion, Gear, Economy, Exploration, Dungeons, Debug & Performance), each
-  with exactly one job, what it does, why it might help and how to install it. Ignore
-  the ones you do not want; nothing is ever installed for you and nothing affects your score.
-* **Guild readiness, only for people who opt in.** Guildmates who share see who has the three
-  essentials and which versions. Members without this addon are never listed and never marked
-  as missing anything. There is no enforcement, no ranking and no shaming.
-
-## Privacy
-
-The only data that ever leaves your client is one short guild message: three status digits,
-three version numbers, a timestamp and this addon's version. No name, level, class, gear,
-location, note or play time. It is sent client to client inside the game; there is no server.
-Turning it off takes one click in Settings or `/ge share off`.
-
-## Requirements
-
-* World of Warcraft: Forever (interface 16001)
-* The three essential addons, installed automatically through CurseForge
-
-This is not a Retail, Classic Era or 1.12 addon. It is free and open source under MIT.
-```
+The description lives in [`docs/CURSEFORGE-DESCRIPTION.md`](CURSEFORGE-DESCRIPTION.md) and is
+pasted into the Description tab as-is (Markdown). Keep that file as the single source of truth -
+the copy in this document went stale once already, which is why it moved.
 
 ## Upload checklist
 
