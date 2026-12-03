@@ -122,6 +122,7 @@ generated and why that matters for the listing).
 | 2 | `02-first-launch.png` | First launch: what is required, what is optional, what is shared |
 | 3 | `03-recommended-addons.png` | The optional catalog: searchable, categorised, never forced |
 | 4 | `04-guild-readiness.png` | Guild readiness from members who opted in |
+| 4b | `06-whole-guild-audit.png` | Whole guild audit: who is in, and who has not answered yet |
 | 5 | `05-settings.png` | Sharing, pinning and diagnostics |
 
 Caption rule: unless the image is a real capture, the caption must not imply it was taken in game.

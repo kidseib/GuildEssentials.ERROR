@@ -52,5 +52,5 @@ and the catalog count is allowed to grow without touching them.
 
 Conventional prefixes (`fix:`, `feat:`, `docs:`, `chore:`) with a body that says what broke and
 why. The version lives in `GuildEssentialsERROR/GuildEssentialsERROR.toc`; the release workflow
-publishes on a tag that matches it (`v1.9.0`), runs lint and the tests first, and attaches the ZIP
+publishes on a tag that matches it (`v1.10.0`), runs lint and the tests first, and attaches the ZIP
 plus its SHA-256.

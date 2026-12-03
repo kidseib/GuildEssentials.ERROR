@@ -11,7 +11,7 @@
 <a href="https://github.com/kidseib/GuildEssentials.ERROR/actions/workflows/ci.yml"><img src="https://github.com/kidseib/GuildEssentials.ERROR/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
 <a href="https://github.com/kidseib/GuildEssentials.ERROR/releases/latest"><img src="https://img.shields.io/github/v/release/kidseib/GuildEssentials.ERROR?label=release&color=d6ab54" alt="Latest release"></a>
 <img src="https://img.shields.io/badge/interface-16001-d6ab54" alt="Interface 16001">
-<img src="https://img.shields.io/badge/tests-152%20passing-6bc278" alt="152 tests passing">
+<img src="https://img.shields.io/badge/tests-165%20passing-6bc278" alt="165 tests passing">
 <img src="https://img.shields.io/badge/Lua-5.1-8cb3eb" alt="Lua 5.1">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
 
@@ -27,7 +27,7 @@ another addon - CurseForge delivers the essentials, the addon only reads what is
 | --- | --- |
 | **Version** | 1.10.0 ([release notes](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest) · [changelog](CHANGELOG.md)) |
 | **Client** | WoW Forever, interface `16001` (not Retail, not Classic Era, not 1.12) |
-| **Install size** | 21 files, 68 KB |
+| **Install size** | 22 files, 71 KB |
 | **Dependencies** | 3 required project relations on CurseForge, 24 optional recommendations |
 | **Data sent** | Three status digits and three version numbers, guild channel only, opt-out |
 | **Licence** | MIT |
@@ -39,7 +39,7 @@ another addon - CurseForge delivers the essentials, the addon only reads what is
 
 ## Install
 
-**GitHub release (available now).** Download `GuildEssentialsERROR-1.9.0.zip` from the
+**GitHub release (available now).** Download `GuildEssentialsERROR-1.10.0.zip` from the
 [latest release](https://github.com/kidseib/GuildEssentials.ERROR/releases/latest), check it against
 the `.sha256` published next to it, and unzip into `Interface/AddOns/` so you end up with
 `Interface/AddOns/GuildEssentialsERROR/`. Then install the three essentials below.
@@ -106,7 +106,7 @@ matching the addon title, and says so in its own detail panel.
 
 It works best when the CurseForge app installs it and its voice packs. The project holds no code
 or audio of its own; the app resolves the English packs from its own dependencies. Adding it as a
-required relation here would drag several gigabytes of audio into every installation of a 68 KB
+required relation here would drag several gigabytes of audio into every installation of a 71 KB
 addon.
 
 ### Outdated addons
@@ -230,7 +230,7 @@ automatically when the window has no drawing area, and `/ge simple` switches bac
 
 ```bash
 make lint      # TOC, metadata, forbidden API and Lua 5.1 syntax checks
-make test      # mocked-client test suite (152 tests, 1422 assertions)
+make test      # mocked-client test suite (165 tests, 1476 assertions)
 make package   # dist/GuildEssentialsERROR-<version>.zip + SHA-256
 make all       # lint, test, package
 ```
@@ -269,11 +269,16 @@ docs/                        research, dependencies, CurseForge, testing, screen
 
 | | |
 | --- | --- |
-| **1.9.0 shipped on GitHub** | ZIP, `.sha256` and release notes published by CI |
+| **1.10.0 shipped on GitHub** | ZIP, `.sha256` and release notes published by CI |
 | **CurseForge listing** | Prepared, awaiting review - the three required relations are a website step |
 | **In-game verification** | **Not done.** No WoW Forever client exists in the build environment |
 
-Version 1.9.0 comes from four QA passes over 1.8.2. Every recommended addon's published package
+Version 1.10.0 adds the whole guild audit: the readiness tab can now list the entire roster, with
+answered members keeping their real state and everyone else shown as one neutral **No data** row -
+no score, no verdict, because a silent member may be not installed, have sharing off, or simply not
+have logged in since the request. It is off by default and sends nothing.
+
+Version 1.9.0 came from four QA passes over 1.8.2. Every recommended addon's published package
 was downloaded and its TOC read, so detection knows the folder each one really installs into, and
 loose title patterns that could match the wrong addon (`^Bug`, `^Trade`, `^Dungeon`) are anchored
 and specific. Guild readiness keeps every version a member reports even when one essential is
@@ -287,8 +292,9 @@ in a TOC title defeated title matching, a window-wide gold rule floated over the
 status pills wrapped onto two lines, and the category chips overlapped.
 
 **Honest limits.** No screenshot, benchmark or CurseForge installation result is claimed here. The
-152 automated tests run against a mock, not the game. The seven checks in
-[`docs/TESTING.md`](docs/TESTING.md#190-regression-checks) are what a human still has to run.
+165 automated tests run against a mock, not the game. The checks in
+[`docs/TESTING.md`](docs/TESTING.md) - [1.10.0](docs/TESTING.md#1100-regression-checks---whole-guild-audit)
+and [1.9.0](docs/TESTING.md#190-regression-checks) - are what a human still has to run.
 
 ## Contributing
 

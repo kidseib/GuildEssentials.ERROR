@@ -38,7 +38,7 @@ body:
     attributes:
       label: Addon version
       description: The version in the window footer or the ZIP file name.
-      placeholder: "1.9.0"
+      placeholder: "1.10.0"
     validations:
       required: true
   - type: dropdown
