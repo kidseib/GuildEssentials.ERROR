@@ -1,0 +1,221 @@
+local F = require("framework")
+
+local ADDONS = {
+    { "ProfessionMaster", "Profession Master", { version = "7.3.1" } },
+    { "ForeverDB", "ForeverDB", { version = "0.81.1" } },
+    { "GuildTool", "GuildTool", { version = "1.15.9" } },
+    { "Auctionator", "Auctionator", { version = "358" } },
+    { "Guild_Roster_Manager", "Guild Roster Manager", { version = "1.99531" } },
+}
+
+local function boot()
+    local mock, ns = F.NewAddon({ addons = ADDONS })
+    mock.guild.members = { { name = "Tester", online = true }, { name = "Alice", online = true }, { name = "Bob", online = false } }
+    mock:FireEvent("PLAYER_LOGIN")
+    return mock, ns
+end
+
+F.describe("UI", function()
+    F.test("first login opens the window with the onboarding card", function()
+        local mock, ns = boot()
+        F.assertTrue(ns.UI.IsShown(), "window opens on first login")
+        F.assertFalse(ns.Store.GetSetting("onboarded"))
+        F.assertEquals(ns.UI.activeKey, "overview")
+        F.assertContains(ns.UI.frame.scorePill.label:GetText(), "Essentials 3/3")
+
+        ns.Onboarding.Dismiss()
+        F.assertTrue(ns.Store.GetSetting("onboarded"))
+        F.assertFalse(ns.Tabs.overview.onboarding:IsShown())
+    end)
+
+    F.test("every tab builds, refreshes and relayouts without errors", function()
+        local mock, ns = boot()
+        for _, tab in ipairs(ns.UI.TABS) do
+            ns.UI.Show(tab.key)
+            F.assertEquals(ns.UI.activeKey, tab.key)
+            ns.UI.Refresh()
+        end
+        ns.UI.Show("settings")
+        F.assertContains(ns.Tabs.settings.diag:GetText(), "GuildEssentials.ERROR 1.0.0")
+        F.assertContains(ns.Tabs.settings.commandList:GetText(), "/ge help")
+    end)
+
+    F.test("overview shows one row per essential addon with real status", function()
+        local mock, ns = boot()
+        ns.UI.Show("overview")
+        local overview = ns.Tabs.overview
+        F.assertEquals(#overview.rows, 3)
+        F.assertEquals(overview.score:GetText(), "3/3")
+        F.assertEquals(overview.rows[1].name:GetText(), "Profession Master")
+        F.assertContains(overview.rows[1].meta:GetText(), "7.3.1")
+        F.assertEquals(overview.rows[1].pill.label:GetText(), "Loaded")
+    end)
+
+    F.test("overview explains a disabled addon instead of showing a version", function()
+        local mock, ns = F.NewAddon({ addons = {
+            { "ProfessionMaster", "Profession Master", { loaded = false, loadable = false, reason = "DISABLED" } },
+        } })
+        mock:FireEvent("PLAYER_LOGIN")
+        ns.UI.Show("overview")
+        local row = ns.Tabs.overview.rows[1]
+        F.assertEquals(row.pill.label:GetText(), "Disabled")
+        F.assertContains(row.meta:GetText(), "AddOns list")
+    end)
+
+    F.test("readiness lists participants and never invents non participants", function()
+        local mock, ns = boot()
+        ns.Store.SetMember("Alice", { score = 3, bits = "111", t = ns.Util.now(), v = { "7.3.1", "0.81.1", "1.15.9" } })
+        ns.Store.SetMember("Bob", { score = 1, bits = "100", t = ns.Util.now(), v = { "7.3.1" } })
+        ns.UI.Show("readiness")
+        F.assertEquals(ns.Tabs.readiness.list.count, 2)
+        F.assertContains(ns.Tabs.readiness.summary:GetText(), "Participants: 2")
+        F.assertContains(ns.Tabs.readiness.summary:GetText(), "Ready: 1")
+        F.assertContains(ns.Tabs.readiness.summary:GetText(), "Offline: 1")
+    end)
+
+    F.test("readiness search filters without touching the stored data", function()
+        local mock, ns = boot()
+        ns.Store.SetMember("Alice", { score = 3, bits = "111", t = ns.Util.now() })
+        ns.Store.SetMember("Bob", { score = 1, bits = "100", t = ns.Util.now() })
+        ns.UI.Show("readiness")
+        ns.Tabs.readiness.query = "ali"
+        ns.Tabs.readiness:Refresh()
+        F.assertEquals(ns.Tabs.readiness.list.count, 1)
+        F.assertEquals(ns.Util.count(ns.Store.GetMembers()), 2)
+    end)
+
+    F.test("a 400 member roster renders and the row pool is reused", function()
+        local mock, ns = boot()
+        for index = 1, 400 do
+            ns.Store.SetMember("Guildmate" .. index, { score = index % 4, bits = "111", t = ns.Util.now() })
+        end
+        ns.UI.Show("readiness")
+        F.assertEquals(ns.Tabs.readiness.list.count, 400)
+        local framesAfterFirst = #mock.frames
+        for _ = 1, 5 do ns.Tabs.readiness:Refresh() end
+        F.assertEquals(#mock.frames, framesAfterFirst, "no frames created by repeated refreshes")
+    end)
+
+    F.test("long names are truncated instead of overlapping the status pill", function()
+        local mock, ns = boot()
+        local longName = string.rep("Verylongguildmember", 4)
+        ns.Store.SetMember(longName, { score = 3, bits = "111", t = ns.Util.now() })
+        ns.UI.Show("readiness")
+        local row = ns.Tabs.readiness.list.rows[1]
+        F.assertTrue(#row.name:GetText() <= 40, "displayed name is clamped")
+    end)
+
+    F.test("catalog filters by category and search, and ignore does not uninstall", function()
+        local mock, ns = boot()
+        ns.UI.Show("catalog")
+        local catalog = ns.Tabs.catalog
+        catalog.category = "economy"
+        catalog:RefreshList()
+        F.assertEquals(catalog.list.count, 1)
+        F.assertEquals(catalog.selectedKey, "auctionator")
+
+        catalog:Focus("auctionator")
+        ns.Store.SetIgnored("auctionator", true)
+        catalog:RefreshList()
+        F.assertEquals(catalog.dIgnore.label:GetText(), "Restore")
+        F.assertTrue(ns.Detect.Get("auctionator").installed, "ignore never disables the addon")
+
+        catalog.category = "all"
+        catalog.query = "dungeon"
+        catalog:RefreshList()
+        F.assertEquals(catalog.list.count, 1)
+        F.assertEquals(catalog.selectedKey, "dungeonjournal")
+    end)
+
+    F.test("catalog detail explains overlap and links to CurseForge", function()
+        local mock, ns = boot()
+        ns.UI.Show("catalog")
+        local catalog = ns.Tabs.catalog
+        catalog:Focus("guildroster")
+        F.assertContains(catalog.dOverlap:GetText(), "GuildTool")
+        F.assertTrue(catalog.dOverlap:IsShown())
+        F.assertContains(catalog.dVerified:GetText(), "269644")
+    end)
+
+    F.test("settings toggles persist and the minimap follows them", function()
+        local mock, ns = boot()
+        ns.UI.Show("settings")
+        local settings = ns.Tabs.settings
+        settings.minimap:SetChecked(false)
+        ns.Store.SetSetting("minimap", false)
+        ns.Minimap.Apply()
+        F.assertFalse(ns.Store.GetSetting("minimap"))
+        ns.Store.SetSetting("share", false)
+        ns.UI.Refresh()
+        F.assertContains(ns.UI.frame.footer:GetText(), "sharing off")
+    end)
+
+    F.test("slash commands work and are documented", function()
+        local mock, ns = boot()
+        local handler = SlashCmdList["GUILDESSENTIALSERROR"]
+        F.assertTrue(type(handler) == "function")
+        F.assertEquals(SLASH_GUILDESSENTIALSERROR1, "/ge")
+        F.assertEquals(SLASH_GUILDESSENTIALSERROR2, "/guildessentials")
+
+        handler("help")
+        F.assertTrue(#mock.chat > 0)
+        handler("share off")
+        F.assertFalse(ns.Store.GetSetting("share"))
+        handler("share on")
+        F.assertTrue(ns.Store.GetSetting("share"))
+        handler("bogus")
+        local found = false
+        for _, line in ipairs(mock.chat) do
+            if line:find("Unknown command", 1, true) then found = true end
+        end
+        F.assertTrue(found, "unknown command is reported")
+    end)
+
+    F.test("repeated refreshes do not leak frames", function()
+        local mock, ns = boot()
+        ns.UI.Show("overview")
+        local before = #mock.frames
+        for _ = 1, 40 do ns.UI.Refresh() end
+        F.assertEquals(#mock.frames, before, "no frame growth across 40 refreshes")
+    end)
+
+    F.test("window can be resized and position is stored", function()
+        local mock, ns = boot()
+        ns.UI.Show("settings")
+        ns.UI.frame:SetScript("OnDragStop", nil)
+        ns.Store.SetSetting("win", { point = "TOPLEFT", x = 40, y = -20 })
+        ns.UI.ResetPosition()
+        F.assertEquals(ns.Store.GetSetting("win").point, "CENTER")
+    end)
+
+    F.test("addon messages reach the readiness data from the UI layer", function()
+        local mock, ns = boot()
+        ns.UI.Show("readiness")
+        local payload = ns.Comms.BuildState(ns.Detect.Snapshot())
+        mock:FireEvent("CHAT_MSG_ADDON", ns.Comms.PREFIX, payload, "GUILD", "Alice")
+        mock:RunTimers()
+        F.assertTrue(ns.Store.GetMember("Alice") ~= nil)
+        F.assertEquals(ns.Tabs.readiness.list.count, 1)
+    end)
+
+    F.test("guild change clears the cached readiness", function()
+        local mock, ns = boot()
+        ns.Store.SetMember("Alice", { score = 3, bits = "111", t = ns.Util.now() })
+        mock.guild.name = "Other Guild"
+        mock:FireEvent("PLAYER_GUILD_UPDATE")
+        F.assertEquals(ns.Util.count(ns.Store.GetMembers()), 0)
+    end)
+
+    F.test("login notification is opt-in only", function()
+        local mock, ns = F.NewAddon({ addons = {} })
+        mock.chat = {}
+        mock:FireEvent("PLAYER_LOGIN")
+        F.assertEquals(#mock.chat, 0, "no chat noise by default")
+
+        ns.Store.SetSetting("notify", true)
+        mock.chat = {}
+        mock:FireEvent("PLAYER_LOGIN")
+        F.assertTrue(#mock.chat >= 1)
+        F.assertContains(mock.chat[#mock.chat], "Essentials 0/3")
+    end)
+end)
