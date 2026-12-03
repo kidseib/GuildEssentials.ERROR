@@ -3,6 +3,15 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.6.0] - 2026-12-03
+
+### Changed
+- Catalog follows the guild's own tool choices: AtlasLoot, Postal and Bagnon are gone, replaced
+  by Baganator and Syndicator from the same family.
+- Polestar now states plainly that it handles getting somewhere, so no separate dungeon
+  navigation addon is recommended next to it.
+- Posty Forever explains that it already covers mail, which is why no mailbox addon is listed.
+
 ## [1.5.0] - 2026-12-03
 
 ### Added

@@ -125,7 +125,7 @@ F.describe("UI", function()
         local _, fresh = F.NewAddon({ addons = {} })
         fresh.UI.Show("catalog")
         F.assertEquals(fresh.Tabs.catalog.category, "all")
-        F.assertEquals(fresh.Tabs.catalog.list.count, 29)
+        F.assertEquals(fresh.Tabs.catalog.list.count, 28)
     end)
 
     F.test("catalog filters by category and search, and ignore does not uninstall", function()
@@ -134,7 +134,7 @@ F.describe("UI", function()
         local catalog = ns.Tabs.catalog
         catalog.category = "economy"
         catalog:RefreshList()
-        F.assertEquals(catalog.list.count, 4)
+        F.assertEquals(catalog.list.count, 3)
         F.assertEquals(catalog.selectedKey, "auctionator")
 
         catalog:Focus("auctionator")
@@ -153,10 +153,10 @@ F.describe("UI", function()
         end
         F.assertTrue(found, "the journal is found by its own name")
 
-        catalog.query = "browsable"
+        catalog.query = "character owns"
         catalog:RefreshList()
         F.assertEquals(catalog.list.count, 1)
-        F.assertEquals(catalog.selectedKey, "atlasloot")
+        F.assertEquals(catalog.selectedKey, "syndicator")
     end)
 
     F.test("catalog detail explains overlap and links to CurseForge", function()

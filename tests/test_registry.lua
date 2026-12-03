@@ -32,9 +32,8 @@ local EXPECTED_RECOMMENDED = {
     ["social-diary"] = true,
     ["snrn-rummage"] = true,
     ["questie"] = true,
-    ["atlasloot"] = true,
-    ["bagnon"] = true,
-    ["postal"] = true,
+    ["baganator"] = true,
+    ["syndicator"] = true,
     ["deadly-boss-mods"] = true,
     ["leatrix-plus"] = true,
     ["guild-calendar"] = true,
@@ -57,7 +56,7 @@ F.describe("Registry", function()
 
     F.test("the recommended catalog has no required entries", function()
         local _, ns = F.NewAddon()
-        F.assertEquals(#ns.Registry.recommended, 29)
+        F.assertEquals(#ns.Registry.recommended, 28)
         local seen = {}
         for _, entry in ipairs(ns.Registry.recommended) do
             F.assertTrue(EXPECTED_RECOMMENDED[entry.slug] ~= nil, "unexpected recommendation " .. tostring(entry.slug))
@@ -119,14 +118,13 @@ F.describe("Registry", function()
     F.test("category filter returns only that category", function()
         local _, ns = F.NewAddon()
         local result = ns.Registry.Filter("", "dungeons")
-        F.assertEquals(#result, 4)
+        F.assertEquals(#result, 3)
         local slugs = {}
         for _, entry in ipairs(result) do slugs[entry.slug] = true end
         F.assertTrue(slugs["dungeonjournal"])
         F.assertTrue(slugs["dungeon-manager"])
-        F.assertTrue(slugs["atlasloot"])
         F.assertTrue(slugs["deadly-boss-mods"])
-        F.assertEquals(#ns.Registry.Filter("", "all"), 32)
+        F.assertEquals(#ns.Registry.Filter("", "all"), 31)
     end)
 
     F.test("verified metadata is present for every addon with a project id", function()

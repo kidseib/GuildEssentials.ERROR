@@ -48,9 +48,8 @@ and how to fix it. Nothing is ever enabled, configured or edited on your behalf.
 | Social Diary | search link in game | Immersion |
 | SNRN Rummage - Smart Consumables | search link in game | Gear |
 | Questie | search link in game | Immersion |
-| AtlasLoot | search link in game | Dungeons |
-| Bagnon | search link in game | Gear |
-| Postal | search link in game | Economy |
+| Baganator | search link in game | Gear |
+| Syndicator | search link in game | Gear |
 | Deadly Boss Mods | search link in game | Dungeons |
 | Leatrix Plus | search link in game | Immersion |
 | Guild Calendar | search link in game | Guild Leadership |
