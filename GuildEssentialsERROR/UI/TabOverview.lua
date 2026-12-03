@@ -9,7 +9,7 @@ ns.Tabs.overview = Tab
 local T = ns.Theme
 local W = ns.Widgets
 
-local ROW_HEIGHT = 50
+local ROW_HEIGHT = 54
 
 local function scoreWord(score, total)
     if score >= total then return "All set", T.color.ok end
@@ -105,9 +105,10 @@ function Tab:Build(host)
     self.teaserHint = W.Body(teaser, "Optional extras. Never installed for you, never counted against you.", T.color.muted, 11)
 
     self.teaserRows = {}
+    self.teaserCount = 0
     for index = 1, 3 do
         local row = CreateFrame("Frame", nil, teaser)
-        row:SetHeight(38)
+        row:SetHeight(42)
 
         row.name = W.Label(row, "", T.color.text, 12)
         row.name:SetPoint("TOPLEFT", 0, -4)
@@ -118,8 +119,8 @@ function Tab:Build(host)
         row.detail:SetJustifyH("LEFT")
 
         row.pill = W.StatusPill(row)
-        row.pill:SetSize(140, 19)
-        row.pill:SetPoint("TOPRIGHT", 0, -3)
+        row.pill:SetSize(124, 18)
+        row.pill:SetPoint("TOPRIGHT", -92, -4)
 
         row.info = W.Button(row, "Details", 84, function()
             ns.UI.Show("catalog")
@@ -127,7 +128,8 @@ function Tab:Build(host)
                 ns.Tabs.catalog:Focus(row.entryKey)
             end
         end)
-        row.info:SetPoint("TOPRIGHT", row.pill, "BOTTOMRIGHT", 0, -2)
+        row.info:SetSize(84, 22)
+        row.info:SetPoint("TOPRIGHT", 0, -2)
 
         self.teaserRows[index] = row
     end
@@ -186,7 +188,8 @@ function Tab:Layout()
     self.teaser:ClearAllPoints()
     self.teaser:SetPoint("TOPLEFT", 0, -y)
     self.teaser:SetPoint("TOPRIGHT", 0, -y)
-    local teaserHeight = 96 + 3 * 38
+    local shown = math.max(1, self.teaserCount or 0)
+    local teaserHeight = 64 + shown * 42 + 48
     self.teaser:SetHeight(teaserHeight)
 
     self.teaserHint:ClearAllPoints()
@@ -195,8 +198,8 @@ function Tab:Layout()
 
     for index, row in ipairs(self.teaserRows) do
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", 16, -(58 + (index - 1) * 38))
-        row:SetPoint("TOPRIGHT", -16, -(58 + (index - 1) * 38))
+        row:SetPoint("TOPLEFT", 16, -(64 + (index - 1) * 42))
+        row:SetPoint("TOPRIGHT", -16, -(64 + (index - 1) * 42))
     end
 
     y = y + teaserHeight + 12
@@ -286,6 +289,7 @@ function Tab:Refresh()
     for index = shown + 1, #self.teaserRows do
         self.teaserRows[index]:Hide()
     end
+    self.teaserCount = shown
 
     self:Layout()
 end

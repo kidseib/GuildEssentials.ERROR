@@ -379,4 +379,73 @@ F.describe("UI", function()
         F.assertTrue(#mock.chat >= 1)
         F.assertContains(mock.chat[#mock.chat], "Essentials 0/3")
     end)
+
+    F.test("tabs fit inside the bar at the minimum window width", function()
+        local mock, ns = boot()
+        local frame = ns.UI.frame
+        frame:SetSize(ns.UI.MIN_WIDTH, ns.UI.MIN_HEIGHT)
+        frame.scripts.OnSizeChanged(frame)
+        local bar = frame.tabBar
+        local barWidth = bar:GetWidth() or (frame:GetWidth() - 28)
+        local total = 0
+        for index, tab in ipairs(ns.UI.TABS) do
+            local width = ns.UI.tabButtons[tab.key]:GetWidth()
+            F.assertTrue(width >= 96, "tab " .. tab.key .. " keeps a clickable width")
+            total = total + width + (index > 1 and 6 or 0)
+        end
+        F.assertTrue(total <= barWidth,
+            string.format("tab row is %d px wide but the bar is %d px", total, barWidth))
+    end)
+
+    F.test("window size survives a reload", function()
+        local mock, ns = boot()
+        local frame = ns.UI.frame
+        frame:SetSize(920, 700)
+        frame.scripts.OnDragStop(frame)
+        F.assertEquals(ns.Store.GetSetting("win").w, 920)
+        F.assertEquals(ns.Store.GetSetting("win").h, 700)
+
+        -- Rebuild the shell the way a /reload does: a fresh frame reading saved variables.
+        frame:Hide()
+        ns.UI.frame = nil
+        ns.UI.hosts = {}
+        ns.UI.tabButtons = {}
+        ns.UI.Show("overview")
+        F.assertEquals(ns.UI.frame:GetWidth(), 920)
+        F.assertEquals(ns.UI.frame:GetHeight(), 700)
+    end)
+
+    F.test("a saved window size outside the bounds is clamped, not trusted", function()
+        local mock, ns = boot()
+        ns.Store.SetSetting("win", { point = "CENTER", x = 0, y = 0, w = 5000, h = 10 })
+        ns.UI.frame:Hide()
+        ns.UI.frame = nil
+        ns.UI.hosts = {}
+        ns.UI.tabButtons = {}
+        ns.UI.Show("overview")
+        F.assertEquals(ns.UI.frame:GetWidth(), ns.UI.MAX_WIDTH)
+        F.assertEquals(ns.UI.frame:GetHeight(), ns.UI.MIN_HEIGHT)
+    end)
+
+    F.test("overview rows are spaced at least as tall as the rows themselves", function()
+        local mock, ns = boot()
+        local tab = ns.Tabs.overview
+        local row = tab.rows[1]
+        F.assertTrue(tab.ROW_HEIGHT >= row:GetHeight(),
+            string.format("row height %s exceeds spacing %s", tostring(row:GetHeight()), tostring(tab.ROW_HEIGHT)))
+        -- Teaser rows hold a 22px button and an 18px pill; the row must clear both.
+        F.assertTrue(tab.teaserRows[1]:GetHeight() >= 42, "teaser row fits its controls")
+        F.assertTrue(tab.teaser:GetHeight() >= 64 + 3 * 42 + 48, "teaser card fits its rows and button")
+    end)
+
+    F.test("a UI error is reported in the footer, not over the tab content", function()
+        local mock, ns = boot()
+        ns.UI.ShowError("synthetic failure for the test")
+        local footer = ns.UI.frame.footer:GetText()
+        F.assertContains(footer, "UI error")
+        F.assertContains(footer, "/ge debug")
+        F.assertEquals(ns.UI.banner, nil, "no overlay banner covers the first row")
+        ns.UI.UpdateHeader()
+        F.assertContains(ns.UI.frame.footer:GetText(), "Optional addons installed")
+    end)
 end)

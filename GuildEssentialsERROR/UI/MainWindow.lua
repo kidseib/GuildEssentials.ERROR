@@ -32,6 +32,58 @@ local function moduleFor(key)
     return ns.Tabs and ns.Tabs[key]
 end
 
+local function clampNumber(value, low, high, fallback)
+    if type(value) ~= "number" or value ~= value then return fallback end
+    if value < low then return low end
+    if value > high then return high end
+    return value
+end
+
+--- Remembers the frame position and size. Size used to be dropped on reload, so a player who
+--- resized the window got the default size back on every login.
+local function saveGeometry(frame)
+    local point, _, _, x, y = frame:GetPoint()
+    ns.Store.SetSetting("win", {
+        point = point or "CENTER",
+        x = math.floor(x or 0),
+        y = math.floor(y or 0),
+        w = math.floor(frame:GetWidth() or UI.DEFAULT_WIDTH),
+        h = math.floor(frame:GetHeight() or UI.DEFAULT_HEIGHT),
+    })
+end
+
+--- Tabs share the bar width evenly. Fixed widths overflowed the 660px minimum and clipped the
+--- last tab against the frame edge.
+function UI.LayoutTabs()
+    local bar = UI.frame and UI.frame.tabBar
+    if not bar then return end
+    local count = #UI.TABS
+    local gap = 6
+    -- A client that resolves TOPLEFT/TOPRIGHT anchors reports the bar width. Until it does, set
+    -- it explicitly from the frame, which is the same geometry: the bar is inset 14px per side.
+    local frameWidth = UI.frame:GetWidth() or UI.DEFAULT_WIDTH
+    -- Keep the bar's own width in step with the frame. On a live client the two anchors already
+    -- stretch it, so this is a no-op there and the source of truth everywhere else.
+    bar:SetWidth(frameWidth - 28)
+    local barWidth = bar:GetWidth() or (frameWidth - 28)
+    local available = barWidth - gap * (count - 1)
+    local width = math.max(96, math.floor(available / count))
+    local previous
+    for _, tab in ipairs(UI.TABS) do
+        local button = UI.tabButtons[tab.key]
+        if button then
+            button:ClearAllPoints()
+            button:SetSize(width, 28)
+            if previous then
+                button:SetPoint("LEFT", previous, "RIGHT", gap, 0)
+            else
+                button:SetPoint("LEFT", 0, 0)
+            end
+            previous = button
+        end
+    end
+end
+
 local function headerText()
     local data = ns.Detect.Snapshot()
     return string.format("Essentials %d/%d", data.score, data.total)
@@ -57,6 +109,10 @@ function UI.UpdateHeader()
         if resolved.installed then installed = installed + 1 end
     end
     if UI.frame.footer then
+        if UI.footerError then
+            UI.footerError = nil
+            UI.frame.footer:SetTextColor(T.Color(T.color.dim))
+        end
         UI.frame.footer:SetText(string.format(
             "Optional addons installed: %d/%d  |  %s  |  /ge help",
             installed, #data.recommended, sharing))
@@ -68,16 +124,12 @@ end
 function UI.ShowError(message)
     UI.errors[#UI.errors + 1] = message
     ns.Util.print("|cffff6060UI error|r " .. tostring(message))
-    if not UI.frame then return end
-    if not UI.banner then
-        local banner = W.Label(UI.frame, "", T.color.bad, 11)
-        banner:SetPoint("TOPLEFT", 16, -104)
-        banner:SetPoint("RIGHT", UI.frame, "RIGHT", -16, 0)
-        banner:SetJustifyH("LEFT")
-        UI.banner = banner
-    end
-    UI.banner:SetText("UI error: " .. tostring(message):sub(1, 150))
-    UI.banner:Show()
+    if not UI.frame or not UI.frame.footer then return end
+    -- The footer already spans the bottom of the window: no tab content is covered, and the
+    -- message is visible without hunting for a banner that overlapped the first row.
+    UI.frame.footer:SetTextColor(T.Color(T.color.bad))
+    UI.frame.footer:SetText("UI error: " .. tostring(message):sub(1, 140) .. "  |  /ge debug")
+    UI.footerError = true
 end
 
 --- Runs one build stage. A failure is recorded and printed, never fatal for the window.
@@ -164,6 +216,7 @@ end
 
 function UI.relayoutAll()
     if not UI.frame then return end
+    UI.LayoutTabs()
     for key, host in pairs(UI.hosts) do
         if host.ClearAllPoints then
             host:ClearAllPoints()
@@ -265,32 +318,38 @@ local function buildFrame()
     section("frame", function()
         frame = CreateFrame("Frame", "GuildEssentialsERRORFrame", UIParent, "BackdropTemplate")
         UI.frame = frame
-        frame:SetSize(UI.DEFAULT_WIDTH, UI.DEFAULT_HEIGHT)
+        local saved = ns.Store.GetSetting("win") or {}
+        frame:SetSize(clampNumber(saved.w, UI.MIN_WIDTH, UI.MAX_WIDTH, UI.DEFAULT_WIDTH),
+            clampNumber(saved.h, UI.MIN_HEIGHT, UI.MAX_HEIGHT, UI.DEFAULT_HEIGHT))
         frame:SetFrameStrata("DIALOG")
         frame:SetClampedToScreen(true)
         frame:SetMovable(true)
         frame:EnableMouse(true)
         frame:SetResizable(true)
+        -- 8.0+ uses SetResizeBounds, 5.x-7.x uses the min/max caps. Both are optional.
         if frame.SetResizeBounds then
             frame:SetResizeBounds(UI.MIN_WIDTH, UI.MIN_HEIGHT, UI.MAX_WIDTH, UI.MAX_HEIGHT)
+        else
+            if frame.SetMinResize then frame:SetMinResize(UI.MIN_WIDTH, UI.MIN_HEIGHT) end
+            if frame.SetMaxResize then frame:SetMaxResize(UI.MAX_WIDTH, UI.MAX_HEIGHT) end
         end
         frame:RegisterForDrag("LeftButton")
         T.Panel(frame, T.color.bg)
         T.Shadow(frame)
 
-        local position = ns.Store.GetSetting("win") or { point = "CENTER", x = 0, y = 0 }
+        local position = saved
         frame:SetPoint(position.point or "CENTER", UIParent, position.point or "CENTER", position.x or 0, position.y or 0)
         frame:SetScript("OnDragStart", function(self)
             self:StartMoving()
         end)
         frame:SetScript("OnDragStop", function(self)
             self:StopMovingOrSizing()
-            local point, _, _, x, y = self:GetPoint()
-            ns.Store.SetSetting("win", { point = point or "CENTER", x = math.floor(x or 0), y = math.floor(y or 0) })
+            saveGeometry(self)
         end)
         frame:SetScript("OnSizeChanged", function()
+            UI.LayoutTabs()
             local active = moduleFor(UI.activeKey)
-            if active and active.Relayout then active:Relayout() end
+            if active and active.Relayout then pcall(active.Relayout, active) end
         end)
     end)
     if not frame then return end
@@ -372,6 +431,7 @@ local function buildFrame()
             UI.tabButtons[tab.key] = button
             previous = button
         end
+        UI.LayoutTabs()
 
         T.Divider(frame, -94)
     end)
@@ -396,8 +456,7 @@ local function buildFrame()
         end)
         grip:SetScript("OnMouseUp", function()
             frame:StopMovingOrSizing()
-            local point, _, _, x, y = frame:GetPoint()
-            ns.Store.SetSetting("win", { point = point or "CENTER", x = math.floor(x or 0), y = math.floor(y or 0) })
+            saveGeometry(frame)
         end)
         frame.grip = grip
     end)
