@@ -12,7 +12,9 @@ local W = ns.Widgets
 function Tab:Build(host)
     self.host = host
     self.query = ""
-    self.category = ns.Store.GetSetting("catalogCategory") or "all"
+    -- Never restored from SavedVariables: a filter left over from a previous session silently
+    -- hides addons, which reads as "the new entries are missing".
+    self.category = "all"
     self.selectedKey = nil
 
     local title = W.SectionTitle(host, "Recommended addons", nil)
@@ -48,6 +50,9 @@ function Tab:Build(host)
         self.categoryButtons[category.key] = button
         previous = button
     end
+
+    self.count = W.Label(host, "", T.color.dim, 10)
+    self.count:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -2, 2)
 
     self.list = W.List(host, 40)
     self.list.scroll:SetPoint("TOPLEFT", 0, -74)
@@ -265,6 +270,13 @@ function Tab:RefreshList()
     end
 
     self.list:SetData(entries, buildRow, "No recommended addon matches this search. Try 'All' or a different word.")
+    if self.count then
+        local total = #ns.Registry.recommended
+        local filtered = (self.category ~= "all") or (ns.Util.trim(self.query or "") ~= "")
+        self.count:SetText(filtered and string.format("Showing %d of %d", #entries, total)
+            or string.format("%d optional addons", total))
+        self.count:SetTextColor(T.Color(filtered and T.color.warn or T.color.dim))
+    end
 
     local visible = false
     for _, entry in ipairs(entries) do

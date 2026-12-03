@@ -3,6 +3,14 @@
 All notable changes to GuildEssentials.ERROR are documented here.
 Format follows Keep a Changelog; the project uses semantic versioning.
 
+## [1.1.1] - 2026-12-03
+
+### Fixed
+- The catalog's category filter was restored from SavedVariables, so a category clicked once
+  hid every addon in the other categories on later logins - which looks exactly like the new
+  entries never being added. The filter now always starts on "All", and the list shows
+  "Showing N of 22" whenever a filter or search is active.
+
 ## [1.1.0] - 2026-12-03
 
 ### Added
