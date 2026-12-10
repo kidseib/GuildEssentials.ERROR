@@ -13,7 +13,7 @@ local W = ns.Widgets
 
 UI.MIN_WIDTH, UI.MIN_HEIGHT = 660, 460
 UI.DEFAULT_WIDTH, UI.DEFAULT_HEIGHT = 760, 560
-UI.MAX_WIDTH, UI.MAX_HEIGHT = 10080, 800
+UI.MAX_WIDTH, UI.MAX_HEIGHT = 1040, 800
 
 UI.TABS = {
     { key = "overview", label = "Overview" },
