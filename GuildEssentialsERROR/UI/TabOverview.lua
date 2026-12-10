@@ -72,7 +72,6 @@ function Tab:Build(host)
 
         row.meta = W.Label(row, "", T.color.muted, 11)
         row.meta:SetPoint("TOPLEFT", row.name, "BOTTOMLEFT", 0, -2)
-        row.meta:SetPoint("RIGHT", row.pill, "LEFT", -8, 0)
         row.meta:SetJustifyH("LEFT")
 
         row.open = W.Button(row, "Open", 70, function()
@@ -90,6 +89,9 @@ function Tab:Build(host)
         end)
         row.copy:SetHeight(20)
         row.copy:SetPoint("RIGHT", row.open, "LEFT", -6, 0)
+        -- Bound the meta line by the Copy link button, not the pill: the longer "older than the
+        -- version" sentence wraps to a second line, and that line ran under the row's buttons.
+        row.meta:SetPoint("RIGHT", row.copy, "LEFT", -8, 0)
 
         self.rows[index] = row
     end

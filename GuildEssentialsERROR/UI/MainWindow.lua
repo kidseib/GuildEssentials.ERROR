@@ -494,14 +494,8 @@ local function buildFrame()
         end
     end)
 
-    if #UI.errors > 0 then
-        section("error banner", function()
-            local banner = W.Label(frame, "UI error - type /ge debug and send the output", T.color.bad, 10)
-            banner:SetPoint("BOTTOMLEFT", 16, 22)
-            banner:SetPoint("RIGHT", frame, "RIGHT", -16, 0)
-            banner:SetJustifyH("LEFT")
-        end)
-    end
+    -- No separate error banner: the footer already carries the error text (see UI.ShowError).
+    -- A banner anchored above the footer ran into the footer line and the Close button.
 end
 
 hostFor = function(key)

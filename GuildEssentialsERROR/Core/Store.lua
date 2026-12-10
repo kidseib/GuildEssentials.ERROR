@@ -247,9 +247,13 @@ function S.ClearMembers()
 end
 
 --- Called whenever the guild identity is known. Clears shared data when the guild changed.
+--- An empty key means "this client has not told us yet", not "the player left the guild".
+--- Treating the two the same wiped every cached record on a login where the guild loads a
+--- moment after PLAYER_LOGIN, so the player came back to an empty Guild Readiness tab.
 function S.SyncGuild(guildKey)
     local db = S.Get()
     guildKey = guildKey or ""
+    if guildKey == "" then return false end
     if db.meta.guildKey ~= guildKey then
         db.meta.guildKey = guildKey
         db.members = {}

@@ -57,7 +57,8 @@ function Tab:Build(host)
         Tab:Flash(checked and "Login notes on." or "Login notes off.")
     end), 20, 2)
 
-    row(W.Label(content, "Off by default. When on, one short chat line on login if something is missing or disabled.", T.color.dim, 10), 14, 8)
+    self.notifyHint = W.Label(content, "Off by default. When on, one short chat line on login if something is missing or disabled.", T.color.dim, 10)
+    row(self.notifyHint, 14, 8, true)
 
     self.simple = row(W.Checkbox(content, "Use the plain window instead of tabs", ns.Store.GetSetting("simpleUI") and true or false, function(checked)
         ns.Store.SetSetting("simpleUI", checked and true or false)
@@ -68,8 +69,9 @@ function Tab:Build(host)
         end
     end), 20, 2)
 
-    row(W.Label(content, "A single scrolling page with the same facts. Use it if the tabbed window draws badly on your client.",
-        T.color.dim, 10), 14, 10)
+    self.simpleHint = W.Label(content, "A single scrolling page with the same facts. Use it if the tabbed window draws badly on your client.",
+        T.color.dim, 10)
+    row(self.simpleHint, 14, 10, true)
 
     row(W.Button(content, "Reset window position", 170, function()
         ns.UI.ResetPosition()
@@ -208,6 +210,9 @@ function Tab:ApplyLayout()
         local frame = item.frame
         frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", 0, -y)
+        -- Wrapping rows follow the tab width, so a long sentence cannot run under the scroll bar
+        -- at the minimum window size.
+        if item.auto and frame.SetWidth then frame:SetWidth(width) end
         local height = item.height
         if item.auto and frame.GetStringHeight then
             height = math.max(height, frame:GetStringHeight() or 0)
@@ -259,7 +264,8 @@ function Tab:Refresh()
         "/ge scan - rescan installed addons",
         "/guildessentials - same as /ge",
     }, "\n"))
-    self.wide = { self.status, self.lockText, self.shareText, self.diag, self.commandList }
+    self.wide = { self.status, self.lockText, self.shareText, self.diag, self.commandList,
+        self.notifyHint, self.simpleHint }
     self:ApplyLayout()
 end
 
