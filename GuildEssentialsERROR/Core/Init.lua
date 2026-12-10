@@ -9,10 +9,14 @@ local REFRESH_DELAY = 0.5
 local refreshTimer
 local helloDelay
 
+--- "" means "not known yet". Both halves are required: a missing realm would turn the key
+--- into "Name-" for one login and "Name-Realm" for the next, which reads as a guild change
+--- and clears every cached readiness record.
 local function guildKey()
     local name = GetGuildInfo and GetGuildInfo("player")
-    if not name then return "" end
+    if not name or name == "" then return "" end
     local realm = GetRealmName and GetRealmName() or ""
+    if realm == "" then return "" end
     return name .. "-" .. realm
 end
 
