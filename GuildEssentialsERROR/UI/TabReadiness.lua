@@ -47,7 +47,9 @@ function Tab:Build(host)
         Tab:Refresh()
         if ns.UI then ns.UI.UpdateHeader() end
     end)
-    self.share:SetPoint("TOPRIGHT", -110, -2)
+    -- Far enough left that the whole "[x] Share mine" label ends before the Refresh button: the
+    -- label grows to the right of its 18px box, and at -110 it was drawn under Refresh.
+    self.share:SetPoint("TOPRIGHT", -200, -2)
     W.Tooltip(self.share, "Share your readiness",
         { "Sends which of the three essentials you have loaded, and their versions.",
           "Nothing else leaves your client. Turn it off to stop sharing entirely." })
@@ -93,6 +95,8 @@ function Tab:Build(host)
     -- Shown while the request is in flight, so the answer does not have to be a chat message.
     self.waiting = W.Label(host, "", T.color.gold, 11)
     self.waiting:SetPoint("TOPLEFT", self.search, "TOPRIGHT", 12, -7)
+    -- Stop before the right-hand column, whatever the window width is.
+    self.waiting:SetPoint("RIGHT", self.whole, "LEFT", -8, 0)
     self.waiting:Hide()
 
     self.privacy = W.Body(host, PRIVACY, T.color.dim, 11)
@@ -298,9 +302,11 @@ function Tab:Refresh()
     if waiting then
         local answered = ns.Util.count(ns.Store.GetMembers()) - (self.waitBefore or 0)
         if answered < 0 then answered = 0 end
+        -- Short on purpose: this line shares its band with the "Whole guild" checkbox, and the
+        -- old "replies arrive over the next few seconds" ran under it.
         self.waiting:SetText(answered > 0
             and string.format("Asking the guild... %d answered so far.", answered)
-            or "Asking the guild... replies arrive over the next few seconds.")
+            or "Asking the guild...")
     end
     if self.waiting then ns.Util.show(self.waiting, waiting) end
 
