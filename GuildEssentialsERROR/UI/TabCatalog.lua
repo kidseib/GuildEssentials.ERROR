@@ -23,6 +23,9 @@ function Tab:Build(host)
     self.hint = W.Label(host, "Optional. Install what you like, ignore the rest - it never affects your readiness score.",
         T.color.muted, 11)
     self.hint:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
+    -- Stop before the search field: a long one-line hint used to run underneath it.
+    self.hint:SetPoint("RIGHT", self.search, "LEFT", -12, 0)
+    self.hint:SetWordWrap(true)
 
     self.search = W.Search(host, 240, "Search addons", function(text)
         Tab.query = text
@@ -43,13 +46,13 @@ function Tab:Build(host)
         self.categoryButtons[category.key] = button
     end
 
-    -- Sits in its own strip below the list; anchored to the host's bottom edge it covered the
-    -- last row of the list.
-    self.count = W.Label(host, "", T.color.dim, 10)
-    self.count:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", -2, 1)
-
     self.list = W.List(host, 40)
     self.list.scroll:SetWidth(300)
+
+    -- Its own strip under the list column. Anchored to the host's bottom-right it was drawn over
+    -- the detail panel's Ignore button; anchored to the list's bottom it covers nothing.
+    self.count = W.Label(host, "", T.color.dim, 10)
+    self.count:SetPoint("TOPLEFT", self.list.scroll, "BOTTOMLEFT", 0, -2)
 
     self.detail = W.Card(host)
     self.detail:SetPoint("TOPLEFT", self.list.scroll, "TOPRIGHT", 10, 0)
@@ -79,7 +82,9 @@ function Tab:Build(host)
     self.dEvidence = W.Body(content, "", T.color.dim, 10)
     self.dEvidence:SetWordWrap(true)
 
-    self.dCopy = W.Button(self.detail, "Copy CurseForge link", 152, function()
+    -- "Copy link", like the Overview rows: the three buttons must fit the detail pane at the
+    -- 660px minimum width, where the longer label pushed Ignore on top of Open.
+    self.dCopy = W.Button(self.detail, "Copy link", 92, function()
         local entry = ns.Registry.Get(Tab.selectedKey)
         if entry then W.ShowCopyDialog(entry.linkUrl or entry.url, "CurseForge: " .. entry.name) end
     end)
@@ -250,7 +255,8 @@ function Tab:ShowDetail(key)
 end
 
 function Tab:layoutDetail()
-    local width = (self.detailScroll:GetWidth() or 300) - 4
+    -- Leave room for the scroll bar in the scroll frame's gutter, not just for the border.
+    local width = (self.detailScroll:GetWidth() or 300) - 12
     if width < 80 then width = 300 end
 
     local y = 0
@@ -312,7 +318,9 @@ function Tab:LayoutCategories(width)
         local listTop = top - (self.categoryRows - 1) * rowHeight - 26
         self.list.scroll:ClearAllPoints()
         self.list.scroll:SetPoint("TOPLEFT", 0, listTop)
-        self.list.scroll:SetPoint("BOTTOMLEFT", self.host, "BOTTOM", 0, 16)
+        -- BOTTOMLEFT, not BOTTOM: BOTTOM is the middle of the host's bottom edge, so the second
+        -- anchor pulled the list's left edge to the middle of the tab while TOPLEFT held it left.
+        self.list.scroll:SetPoint("BOTTOMLEFT", self.host, "BOTTOMLEFT", 0, 16)
     end
     return self.categoryRows
 end
