@@ -13,7 +13,7 @@ local W = ns.Widgets
 
 UI.MIN_WIDTH, UI.MIN_HEIGHT = 660, 460
 UI.DEFAULT_WIDTH, UI.DEFAULT_HEIGHT = 760, 560
-UI.MAX_WIDTH, UI.MAX_HEIGHT = 1040, 800
+UI.MAX_WIDTH, UI.MAX_HEIGHT = 10080, 800
 
 UI.TABS = {
     { key = "overview", label = "Overview" },
@@ -494,14 +494,8 @@ local function buildFrame()
         end
     end)
 
-    if #UI.errors > 0 then
-        section("error banner", function()
-            local banner = W.Label(frame, "UI error - type /ge debug and send the output", T.color.bad, 10)
-            banner:SetPoint("BOTTOMLEFT", 16, 22)
-            banner:SetPoint("RIGHT", frame, "RIGHT", -16, 0)
-            banner:SetJustifyH("LEFT")
-        end)
-    end
+    -- No separate error banner: the footer already carries the error text (see UI.ShowError).
+    -- A banner anchored above the footer ran into the footer line and the Close button.
 end
 
 hostFor = function(key)
