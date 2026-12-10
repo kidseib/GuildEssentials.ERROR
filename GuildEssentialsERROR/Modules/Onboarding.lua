@@ -63,6 +63,9 @@ local function layout()
 
     card.shareHint:SetPoint("TOPLEFT", 42, -y)
     y = y + 16 + 12
+    -- The two buttons are anchored to the card's bottom edge. Reserve their band here, or the
+    -- last line of text is drawn underneath them.
+    y = y + 34
 
     if math.abs((card:GetHeight() or 0) - y) >= 1 then
         card:SetHeight(y)
